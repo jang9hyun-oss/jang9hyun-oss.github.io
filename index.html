@@ -576,18 +576,20 @@ function render(){
   } else if(state.cur===4){
     root.innerHTML = `<div class="card">
       <h2>STAGE 4 · @fs_prime_ 비밀 기록실</h2>
-      <p class="desc">방(<b>@fs_prime_</b> 게시글)마다 숨은 숫자가 하나씩 있어요. 아래 기록을 보고 그 숫자를 알아내, <b>세 방의 숫자를 더해 17이 되는 방 번호</b>를 작은 수부터 적으세요!</p>
+      <p class="desc">방(<b>@fs_prime_</b> 게시글)마다 숨은 숫자가 하나씩 있어요. 아래 기록을 보고 그 숫자를 알아내, <b>세 방의 숫자를 더해 46이 되는 방 번호</b>를 작은 수부터 적으세요!</p>
       <div class="clue-box">
+        <div class="s1-row"><div class="s1-txt"><b>1호</b> · 현 고양불스 위민 감독 · 23~24 FK CUP 최우수지도자상 경력의 코치님을 소개하는 글</div></div>
         <div class="s1-row"><div class="s1-txt"><b>2호</b> · 강아지들과 만나고, 코치님과 1:2 레슨부터 자체 5:5 경기까지 진행했던 월간 기록</div></div>
         <div class="s1-row"><div class="s1-txt"><b>3호</b> · 훈련 인원 미달로 스쿼시를 해 보고, 액체류 덕분에 랜덤 화채도 먹었던 월간 기록</div></div>
         <div class="s1-row"><div class="s1-txt"><b>4호</b> · @fs_yasupa 팀과 우면 구장에서 존 디펜스와 맨투 수비를 연달아 시험했던 매치 기록</div></div>
         <div class="s1-row"><div class="s1-txt"><b>5호</b> · 구력 제한 없이 월 2회 이상 참여 가능한 분들을 위해 회비와 훈련 시간을 안내하는 모집 글</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>6호</b> · 프라임의 다채로운 한 달을 모아 기록하는 ‘월간’ 시리즈 대표 게시글</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>7호</b> · 2026년의 마지막 달, 한 해를 마무리하며 올린 프라임의 연말 결산 기록</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>6호</b> · 여름의 프라임은 우면과 함께! 하절기 다목적구장 오전 훈련과 매치팀을 구하던 월간 기록</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>7호</b> · 프라임의 다채로운 한 달을 모아 기록하는 ‘월간’ 시리즈 대표 게시글</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>8호</b> · 2026년의 마지막 달, 한 해를 마무리하며 올린 프라임의 연말 결산 기록</div></div>
         <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #B9D6C4;font-weight:800;color:#0D2E1D;">
           📌 기록<br>
-          · 2호 + 5호 + 6호 = 33<br>
-          · 3호 + 4호 + 5호 = 34
+          · 2호 + 5호 + 7호 = 33<br>
+          · 3호 + 4호 + 8호 = 25
         </div>
       </div>
       ${(state.hintOpen&&state.hintOpen[4])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> @fs_prime_ = 10</div>':''}
@@ -612,7 +614,7 @@ function render(){
       <h2>STAGE 5 · 피치 위에 숨겨진 한 줄</h2>
       <p class="desc">네 가지 풋살 수수께끼의 답을 피치 위에서 찾아 줄을 그어 보세요. 남은 글자를 입력하면 마지막 힌트가 열립니다!</p>
       <div class="clue-box">
-        <div class="s1-row"><div class="s1-txt">1. 성동구 한강변에 있는 우리가 자주 잡는 전철역 이름 구장 (3글자)</div></div>
+        <div class="s1-row"><div class="s1-txt">1. 우리가 자주 실패하는 구장 예약... 성동구 한강변 전철역 이름 구장 (3글자)</div></div>
         <div class="s1-row"><div class="s1-txt">2. 풋살에서 장갑을 끼고 골문을 지키는 수호신 포지션 (4글자)</div></div>
         <div class="s1-row"><div class="s1-txt">3. 일요일마다 우리 발자국이 가장 많이 찍히는 1순위 구장 (4글자)</div></div>
         <div class="s1-row"><div class="s1-txt">4. 코트 한가운데를 가로지르는 중앙선 (4글자)</div></div>
@@ -675,7 +677,7 @@ function check3(){
 }
 function check4(){
   if(getRemain()>0) return;
-  if(norm(document.getElementById("ans4").value)==="367"){
+  if(norm(document.getElementById("ans4").value)==="157"){
     state.done[3]=true; state.cur=5; save(); render();
   } else { startCooldown(); }
 }
