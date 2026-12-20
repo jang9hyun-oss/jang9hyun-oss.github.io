@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FS PRIME 2027 신년회 · 풋살 방탈출</title>
+<style>
+  :root {
+    --pitch-dark: #0D2E1D;
+    --pitch-mid: #14472D;
+    --pitch-light: #1C603D;
+    --line: rgba(255,255,255,0.22);
+    --card: #F8FBF9;
+    --card-border: #C9DFD2;
+    --ink: #102419;
+    --muted: #4E6B5A;
+    --accent: #1B7A46;
+    --accent-dark: #135933;
+    --warn: #C93338;
+    --gold: #E6B800;
+    --gold-bg: #FFF7D6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 36px,
+        transparent 36px,
+        transparent 72px
+      ),
+      radial-gradient(circle at 50% 0%, #237A4B 0%, var(--pitch-mid) 45%, var(--pitch-dark) 100%);
+    color: var(--ink); min-height: 100vh; padding: 14px 12px 48px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .hero {
+    position: relative; overflow: hidden;
+    background: rgba(11, 38, 24, 0.78);
+    border: 2px solid rgba(255,255,255,0.32);
+    border-radius: 20px; padding: 16px 16px 14px; color: #FFFFFF; margin-bottom: 12px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+  }
+  .pitch-svg {
+    width: 100%; height: 86px; display: block; margin-bottom: 10px; border-radius: 12px;
+    background: linear-gradient(90deg, #165B37 0%, #1F7347 50%, #165B37 100%);
+    border: 1.5px solid rgba(255,255,255,0.55);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32);
+    color: #E3FFEF; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  }
+  .hero h1 { font-size: 20px; margin: 8px 0 4px; font-weight: 800; letter-spacing: -0.3px; }
+  .hero p { font-size: 12.5px; margin: 0; color: #CBE8D7; line-height: 1.45; }
+  .progress-bar {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px;
+  }
+  .step-pill {
+    text-align: center; padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.68); border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer; transition: 0.15s;
+  }
+  .step-pill.active { background: #FFFFFF; color: var(--pitch-dark); border-color: #FFFFFF; box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
+  .step-pill.done { background: #26A65B; color: #fff; border-color: #34C76F; }
+  .card {
+    background: var(--card); border: 2px solid var(--card-border); border-radius: 20px;
+    padding: 18px 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.28); margin-bottom: 12px;
+  }
+  .stage-tag {
+    display: inline-block; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .card h2 { font-size: 18px; margin: 0 0 6px; color: var(--ink); font-weight: 800; }
+  .desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0 0 12px; }
+  .clue-box {
+    background: #FFFFFF; border: 1.5px solid #CFE3D7; border-radius: 14px; padding: 12px 13px;
+    margin-bottom: 12px; font-size: 13px; line-height: 1.65;
+  }
+  .clue-box b, .em { color: #0F6A3B; font-weight: 800; }
+  .s1-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 3px 0; }
+  .s1-txt { flex: 1; }
+  .s1-hint { flex-shrink: 0; background: #FFF3C4; border: 1px solid #E6B800; color: #7A5400; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+  .qr-gate { text-align: center; padding: 14px 6px; }
+  .qr-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 16px;
+    padding: 15px 26px; border-radius: 14px; cursor: pointer; margin: 12px 0 8px;
+    box-shadow: 0 6px 16px rgba(27,122,70,0.3);
+  }
+  .qr-btn input { display: none; }
+  .qr-fallback { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #CFE3D7; font-size: 12px; color: var(--muted); }
+  .hint-bar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 10px; }
+  .hint-btn { background: #FFF8D6; border: 1.5px solid #E6B800; color: #6B4D00; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .hint-btn:disabled { background: #E9EFEA; border-color: #C9DFD2; color: #7C9285; cursor: not-allowed; }
+  .drawer-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px;
+    background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+    padding: 10px; border-radius: 14px; border: 2px solid #475569;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.45), 0 4px 12px rgba(15,23,42,0.22);
+  }
+  .drawer-btn {
+    position: relative;
+    background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+    border: 1.5px solid #64748B; border-radius: 8px;
+    padding: 9px 2px 11px; text-align: center; cursor: pointer; font-weight: 800; font-size: 13px;
+    color: #F8FAFC; transition: 0.12s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 3px rgba(0,0,0,0.3);
+  }
+  .drawer-btn::after {
+    content: ""; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+    width: 14px; height: 2.5px; border-radius: 2px; background: #94A3B8;
+  }
+  .drawer-btn .num { display: block; font-size: 9.5px; color: #94A3B8; font-weight: 700; margin-bottom: 1px; }
+  .drawer-btn.open {
+    background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+    border-color: #D97706; color: #78350F;
+    box-shadow: inset 0 2px 5px rgba(180,83,9,0.25);
+  }
+  .drawer-btn.open::after { background: #B45309; }
+  .drawer-btn.open .num { color: #92400E; }
+  .ox-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }
+  .ox-table th, .ox-table td { border: 1px solid #C5DDD0; padding: 6px 3px; text-align: center; }
+  .ox-table th { background: #E3F0E8; color: var(--ink); font-weight: 800; }
+  .ox-cell { cursor: pointer; font-weight: 800; font-size: 13px; background: #fff; user-select: none; }
+  .ox-cell[data-v="O"] { background: #DEF5E7; color: #126E3C; }
+  .ox-cell[data-v="X"] { background: #FDE8E8; color: var(--warn); }
+  .board-5x6 {
+    position: relative;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
+    background: repeating-linear-gradient(90deg, #145A32 0, #145A32 16.666%, #196F3D 16.666%, #196F3D 33.333%);
+    padding: 12px; border-radius: 14px; border: 2.5px solid #FFFFFF;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28), 0 4px 14px rgba(10,46,27,0.28);
+  }
+  .board-5x6::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+    background: rgba(255,255,255,0.38); transform: translateX(-50%); pointer-events: none;
+  }
+  .board-5x6::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 76px; height: 76px;
+    border: 2px solid rgba(255,255,255,0.38); border-radius: 50%;
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .tile-btn {
+    position: relative; z-index: 1; background: rgba(247,251,248,0.92); border: 1.5px solid rgba(255,255,255,0.85); border-radius: 10px;
+    aspect-ratio: 1 / 1; font-size: 16px; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+  }
+  .tile-btn.star { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(230,184,0,0.45); background: #FFFBEB; }
+  .tile-btn.star::after {
+    content: "★"; position: absolute; top: 2px; left: 4px; font-size: 10px; color: #B88600;
+  }
+  .tile-btn.crossed { background: #0E3E25; color: #699C80; border-color: #2B6D4A; text-decoration: line-through; text-decoration-color: #FF6B6B; text-decoration-thickness: 2.5px; }
+  .ans-row { display: flex; gap: 8px; margin-top: 8px; }
+  input.ans-in {
+    flex: 1; padding: 11px 12px; border: 2px solid #B8D4C3; border-radius: 12px;
+    font-size: 15px; font-weight: 700; background: #fff; color: var(--ink); outline: none;
+  }
+  input.ans-in:focus { border-color: var(--accent); }
+  input.ans-in:disabled { background: #E9EFEA; color: #7C9285; }
+  button.go-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 0 18px;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  button.go-btn:active { background: var(--accent-dark); }
+  button.go-btn:disabled { background: #8FA899; cursor: not-allowed; }
+  .msg { margin-top: 9px; font-size: 12.5px; font-weight: 700; line-height: 1.45; }
+  .msg.err { color: var(--warn); }
+  .msg.ok { color: var(--accent); }
+  .msg.cooldown {
+    background: #FFF0F0; border: 1.5px solid #F2B8B8; color: #A61B21;
+    padding: 9px 12px; border-radius: 12px; margin-top: 9px; font-size: 12.5px; font-weight: 700;
+  }
+  .msg.hintbox {
+    background: #FFF8D6; border: 1.5px solid #E6B800; color: #6B4D00;
+    padding: 10px 12px; border-radius: 12px; margin-top: 10px; font-size: 12.5px; line-height: 1.55;
+  }
+  .mission-box {
+    background: #E3F5EB; border: 1.5px solid #8AC9A6; border-radius: 14px;
+    padding: 11px 12px; margin-bottom: 12px; font-size: 12.5px; color: #0F3D24; line-height: 1.55;
+  }
+  .clear-banner { text-align: center; padding: 24px 16px; }
+  .clear-banner h2 { font-size: 22px; color: var(--accent); margin: 8px 0; }
+  .reset-link {
+    display: inline-block; margin-top: 12px; font-size: 12px; color: rgba(255,255,255,0.68);
+    text-decoration: underline; cursor: pointer; background: none; border: none;
+  }
+.diary-paper{background:#faf6ec;color:#1f2937;border-radius:12px;padding:16px 16px 14px 20px;border-left:5px solid #b91c1c;box-shadow:0 4px 12px rgba(0,0,0,.22);background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(180,165,140,.28) 28px);line-height:28px;font-size:13.5px;margin:10px 0 12px}
+.diary-title{text-align:center;font-weight:900;font-size:15px;color:#111827;margin-bottom:6px;letter-spacing:-.2px}
+.diary-line{margin:2px 0}
+.diary-em{color:#b91c1c;font-weight:900;letter-spacing:.5px}
+.diary-foot{border-top:1px dashed #d6cbb5;margin-top:8px;padding-top:6px;font-size:12px;color:#b91c1c;font-weight:800;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <svg class="pitch-svg" id="hero-pitch" viewBox="0 0 400 90" xmlns="http://www.w3.org/2000/svg">
+      <!-- grass stripes -->
+      <rect x="0" y="0" width="50" height="90" fill="rgba(255,255,255,0.05)"/>
+      <rect x="100" y="0" width="50" height="90" fill="rgba(255,255,255,0.05)"/>
+      <rect x="200" y="0" width="50" height="90" fill="rgba(255,255,255,0.05)"/>
+      <rect x="300" y="0" width="50" height="90" fill="rgba(255,255,255,0.05)"/>
+      <!-- pitch lines -->
+      <rect x="8" y="8" width="384" height="74" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+      <line x1="200" y1="8" x2="200" y2="82" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+      <circle cx="200" cy="45" r="20" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+      <circle cx="200" cy="45" r="2.5" fill="#fff"/>
+      <!-- penalty boxes -->
+      <path d="M8,25 A20,20 0 0,1 8,65" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+      <path d="M392,25 A20,20 0 0,0 392,65" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+      <!-- soccer ball & players -->
+      <circle cx="200" cy="45" r="6" fill="#fff" stroke="#102419" stroke-width="1.5"/>
+      <text x="112" y="50" font-size="11" font-weight="800" fill="#FFE97D" text-anchor="middle">FS PRIME</text>
+      <text x="288" y="50" font-size="11" font-weight="800" fill="#E3FFEF" text-anchor="middle">OHOO ARENA</text>
+    </svg>
+    <div class="hero-badge">⚽ FS PRIME 신년회 · 풋살 방탈출</div>
+    <h1>OHOO ARENA 5단계 작전</h1>
+    <p><b>숨겨진 보물을 찾아라!</b><br>민경 · 성연 · 민정 · 연주 · 영원 · 다은 · 홍인 (7인 협력)</p>
+    <div class="progress-bar" id="prog"></div>
+  </div>
+  <div id="stage-root"></div>
+  <div style="text-align:center">
+    <button class="reset-link" onclick="resetGame()">진행 초기화</button>
+  </div>
+</div>
+
+<script src="jsQR.js"></script>
+<script>
+const DRAWERS = {
+  1:"가", 2:"레", 3:"공", 4:"슛", 5:"보", 6:"피",
+  7:"팀", 8:"승", 9:"킥", 10:"플", 11:"골", 12:"패",
+  13:"수", 14:"전", 15:"축", 16:"풋", 17:"컵", 18:"장",
+  19:"화", 20:"별", 21:"이", 22:"꿈", 23:"빛", 24:"땀",
+  25:"런", 26:"원", 27:"홈", 28:"달", 29:"팬", 30:"날"
+};
+
+const OX_ROWS = ["민경","성연","연주","다은","민정"];
+const OX_COLS = ["①거실","②부엌","③1호실","④2호실","⑤뒷마당"];
+
+const BOARD = [
+  ["골","레","이","로","우","마"],
+  ["리","우","승","까","루","지"],
+  ["쭉","가","자","공","프","라"],
+  ["임","짱","원","옥","수","역"],
+  ["하","프","라","인","이","야"]
+];
+
+let state = JSON.parse(localStorage.getItem("fsprime_esc_2027_v4") || "null") || {
+  cur: 1, done: [false,false,false,false,false],
+  drawers: [], ox: {}, crossed: [], trapFound: false, lockUntil: 0,
+  stageStart: {}, hintOpen: {}, qrUnlocked: {}, s3MissionDone: false
+};
+function save(){ localStorage.setItem("fsprime_esc_2027_v4", JSON.stringify(state)); }
+function norm(s){ return (s||"").replace(/[\s!！?？.,]/g,"").toLowerCase(); }
+
+let cdTimer = null;
+let hTimer = null;
+function openHint(st){
+  const stTime = (state.stageStart && state.stageStart[st]) || Date.now();
+  if(Date.now() < stTime + 180000) return;
+  if(!state.hintOpen) state.hintOpen = {};
+  state.hintOpen[st] = true; save(); render();
+}
+function tickHint(){
+  if(hTimer){ clearInterval(hTimer); hTimer = null; }
+  const st = state.cur;
+  if(st < 1 || st > 5) return;
+  const btn = document.getElementById("hbtn");
+  if(!btn) return;
+  if(!state.stageStart) state.stageStart = {};
+  if(!state.stageStart[st]){ state.stageStart[st] = Date.now(); save(); }
+  const startMs = state.stageStart[st];
+  const opened = state.hintOpen && state.hintOpen[st];
+  const upd = ()=>{
+    const b = document.getElementById("hbtn");
+    if(!b){ clearInterval(hTimer); hTimer=null; return; }
+    if(opened){
+      b.disabled = true; b.innerText = "💡 힌트 열림";
+      clearInterval(hTimer); hTimer=null; return;
+    }
+    const rem = Math.max(0, Math.ceil(((startMs + 180000) - Date.now())/1000));
+    if(rem > 0){
+      const mm = Math.floor(rem/60), ss = String(rem%60).padStart(2,"0");
+      b.disabled = true; b.innerText = `🔒 힌트 (${mm}분 ${ss}초 후)`;
+    } else {
+      b.disabled = false; b.innerText = "💡 힌트 보기";
+      clearInterval(hTimer); hTimer=null;
+    }
+  };
+  upd();
+  if(!opened && (startMs + 180000 > Date.now())){
+    hTimer = setInterval(upd, 500);
+  }
+}
+function startCooldown(){
+  state.lockUntil = Date.now() + 20000;
+  save();
+  tickCooldown();
+  tickHint();
+}
+function getRemain(){
+  return Math.max(0, Math.ceil((state.lockUntil - Date.now()) / 1000));
+}
+function tickCooldown(){
+  if(cdTimer) clearInterval(cdTimer);
+  const updateUI = ()=>{
+    const rem = getRemain();
+    const inp = document.querySelector(".ans-in");
+    const btn = document.querySelector(".go-btn");
+    const m = document.getElementById("cd-msg");
+    if(rem > 0){
+      if(inp) inp.disabled = true;
+      if(btn) btn.disabled = true;
+      if(m){ m.className = "msg cooldown"; m.innerText = `⏳ 오답 페널티! ${rem}초 뒤에 다시 입력할 수 있어요.`; }
+    } else {
+      if(inp) inp.disabled = false;
+      if(btn) btn.disabled = false;
+      if(m && m.className.includes("cooldown")){ m.className = "msg"; m.innerText = ""; }
+      if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
+    }
+  };
+  updateUI();
+  if(getRemain() > 0){
+    cdTimer = setInterval(updateUI, 250);
+  }
+}
+
+function maxUnlocked(){
+  let m = 1;
+  for(let i=0;i<4;i++){ if(state.done[i]) m = i+2; else break; }
+  return m;
+}
+function renderProg(){
+  const p = document.getElementById("prog");
+  const maxU = maxUnlocked();
+  p.innerHTML = [1,2,3,4,5].map(i=>{
+    const unlocked = i <= maxU;
+    const cls = state.done[i-1] ? "done" : (state.cur===i ? "active" : "");
+    const label = unlocked ? `STAGE ${i}` : `🔒 ${i}`;
+    return `<div class="step-pill ${cls}" style="${unlocked?'':'opacity:0.45;cursor:not-allowed'}" onclick="go(${i})">${label}</div>`;
+  }).join("");
+}
+function go(i){
+  if(i > maxUnlocked()) return;
+  state.cur=i; save(); render();
+}
+
+let resetArmed = false;
+function resetGame(){
+  const btn = document.querySelector(".reset-link");
+  if(!resetArmed){
+    resetArmed = true;
+    btn.innerText = "한 번 더 누르면 초기화됩니다";
+    setTimeout(()=>{ resetArmed=false; if(btn) btn.innerText="진행 초기화"; }, 3000);
+    return;
+  }
+  resetArmed = false;
+  state = { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, qrUnlocked:{} };
+  save(); render();
+}
+
+function render(){
+  renderProg();
+  const hp = document.getElementById("hero-pitch");
+  if(hp) hp.style.display = (state.cur===1 && !(state.qrUnlocked && state.qrUnlocked[1])) ? "none" : "block";
+  const root = document.getElementById("stage-root");
+  if(state.cur===6 || (state.done.every(Boolean) && state.cur===5 && state.clearedNow)){
+    root.innerHTML = `<div class="card clear-banner">
+      <div style="font-size:46px">🏆🔐✨</div>
+      <h2>보물상자의 암호를 풀어라!</h2>
+      <p class="desc">7명 모두의 팀워크로 다섯 자물쇠를 완벽히 뚫었어요!<br>이제 진짜 보물을 열 차례입니다.</p>
+      <div style="margin:14px 0;padding:16px 14px;border-radius:14px;background:linear-gradient(135deg,#0D2E1D,#164D31);color:#fff;border:2px solid #E6B800;box-shadow:0 6px 18px rgba(13,46,29,0.25);">
+        <div style="font-size:12px;font-weight:800;color:#FFE066;margin-bottom:8px;">🔐 FINAL LOCK · 숨겨진 보물을 찾아라!</div>
+        <div style="font-size:15px;font-weight:800;line-height:1.7;letter-spacing:-0.2px;color:#FFFFFF;">
+          민경 + 성연 + 민정 + 연주 + 수현<br>+ 영원 + 다은 + 홍인 + 은희 + 지안<br>+ 지원 + 하은 + 소현
+        </div>
+        <div style="margin-top:12px;font-size:13.5px;color:#FFE066;font-weight:800;line-height:1.5;">
+          🛋️ 이제 모두 거실로 모여 주세요!<br>수현 코치가 준비한 보물상자를 함께 열어 봅시다 🎁
+        </div>
+      </div>
+      <button class="go-btn" style="padding:11px 20px" onclick="go(1)">1단계부터 다시 보기</button>
+    </div>`;
+    return;
+  }
+
+  if(state.cur>=1 && state.cur<=5 && !(state.qrUnlocked && state.qrUnlocked[state.cur])){
+    const st = state.cur;
+    if(st===1){
+      root.innerHTML = `<div class="card qr-gate" style="background:linear-gradient(180deg,#0F3823 0%,#164D31 100%);color:#fff;border-color:rgba(255,255,255,0.28);">
+        <div class="stage-tag" style="background:#E6B800;color:#0D2E1D;">⚽ KICK OFF · 경기 시작 전</div>
+        <img src="fsprime_emblem_gold.png" alt="FS PRIME 공식 로고" style="height:66px;width:auto;display:block;margin:8px auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.45));">
+        <div style="margin:6px auto 8px;max-width:268px;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.45);border-radius:14px;padding:10px 12px;">
+          <svg viewBox="0 0 220 96" style="width:100%;height:auto;display:block">
+            <defs>
+              <radialGradient id="ballGrad" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="72%" stop-color="#E6ECE8"/>
+                <stop offset="100%" stop-color="#BAC7BF"/>
+              </radialGradient>
+            </defs>
+            <rect x="4" y="4" width="212" height="88" rx="6" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+            <line x1="110" y1="4" x2="110" y2="92" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+            <circle cx="110" cy="48" r="24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+            <rect x="4" y="25" width="24" height="46" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.8"/>
+            <rect x="192" y="25" width="24" height="46" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.8"/>
+            <!-- ball shadow -->
+            <ellipse cx="110" cy="64" rx="13" ry="3.5" fill="rgba(0,0,0,0.35)"/>
+            <!-- realistic futsal ball -->
+            <circle cx="110" cy="48" r="15" fill="url(#ballGrad)" stroke="#0D2E1D" stroke-width="1.8"/>
+            <!-- seams -->
+            <line x1="110" y1="41" x2="110" y2="33" stroke="#0D2E1D" stroke-width="1.2"/>
+            <line x1="116" y1="46" x2="124" y2="43" stroke="#0D2E1D" stroke-width="1.2"/>
+            <line x1="114" y1="53" x2="119" y2="60" stroke="#0D2E1D" stroke-width="1.2"/>
+            <line x1="106" y1="53" x2="101" y2="60" stroke="#0D2E1D" stroke-width="1.2"/>
+            <line x1="104" y1="46" x2="96" y2="43" stroke="#0D2E1D" stroke-width="1.2"/>
+            <!-- center pentagon -->
+            <polygon points="110,41 116.5,45.8 114,53.5 106,53.5 103.5,45.8" fill="#102419"/>
+            <!-- outer edge pentagons -->
+            <polygon points="110,33 114,35 106,35" fill="#102419"/>
+            <polygon points="124,43 123,48 120,44" fill="#102419"/>
+            <polygon points="96,43 97,48 100,44" fill="#102419"/>
+            <polygon points="119,60 115,62 117,58" fill="#102419"/>
+            <polygon points="101,60 105,62 103,58" fill="#102419"/>
+            <!-- highlight -->
+            <circle cx="104" cy="41" r="2.2" fill="rgba(255,255,255,0.75)"/>
+          </svg>
+        </div>
+        <h2 style="color:#FFFFFF;font-size:21px;margin:8px 0 6px;">FS PRIME 라커룸 입장!</h2>
+        <p class="desc" style="color:#CBE8D7;">7명의 팀워크로 다섯 자물쇠를 뚫는 풋살 방탈출.<br>주최자 <b style="color:#FFE066">수현 코치</b>가 보여 주는 <b style="color:#FFFFFF">킥오프 QR</b>을 찍으면<br>휘슬과 함께 경기가 시작됩니다!</p>
+        <label class="qr-btn" style="background:#E6B800;color:#0D2E1D;box-shadow:0 6px 18px rgba(0,0,0,0.35);">📷 QR 찍고 킥오프!<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, 1)"></label>
+        <div id="qr-msg" class="msg" style="color:#FFE066"></div>
+        <div class="qr-fallback" style="border-top-color:rgba(255,255,255,0.2);color:#A8D5BA;">
+          인식이 안 될 때는 QR 아래 입장 코드 입력
+          <div class="ans-row" style="margin-top:6px">
+            <input class="ans-in" id="qr-code-in" placeholder="예: PRIME1" style="background:rgba(255,255,255,0.95);color:#102419;">
+            <button class="go-btn" style="background:#26A65B;" onclick="unlockByCode(1)">입장</button>
+          </div>
+        </div>
+      </div>`;
+      return;
+    }
+    const QR_SPOT_HINTS = {
+      2: { icon: "🧊", title: "QR 숨겨진 곳 힌트", text: "시원하고 맛있는 게 가득 들어 있는 차가운 비밀 상자 속을 열어 보세요!" },
+      3: { icon: "🪞", title: "QR 숨겨진 곳 힌트", text: "거울아 거울아, 이 세상에서 프라임이 제일 예쁘니? 내 얼굴이 비치는 곳을 찾아보세요!" },
+      4: { icon: "👟", title: "QR 숨겨진 곳 힌트", text: "풋살하러 나갈 때 가장 먼저 들르는 곳, 신발을 신기 전에 주변을 살펴보세요!" },
+      5: { icon: "🛋️", title: "QR 숨겨진 곳 힌트", text: "다 같이 모여 앉아 수다 떨던 폭신한 자리, 푹신한 쿠션 아래를 들춰 보세요!" }
+    };
+    const spot = QR_SPOT_HINTS[st];
+    root.innerHTML = `<div class="card qr-gate">
+      <div class="stage-tag">STAGE ${st} · 입장 QR 필요</div>
+      <h2>🔒 STAGE ${st} 잠금 해제</h2>
+      <p class="desc">이전 단계를 풀었어요!<br>숙소 어딘가에 숨겨진 <b>STAGE ${st} QR 코드</b>를 찾아<br>아래 버튼으로 찍으면 다음 문제가 열립니다.</p>
+      ${spot ? `<div style="margin:10px auto 4px;max-width:340px;background:#FFF8D6;border:1.5px solid #E6B800;border-radius:12px;padding:10px 12px;text-align:left;color:#5C4300;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px;">${spot.icon} ${spot.title}</div>
+        <div style="font-size:13px;font-weight:700;line-height:1.45;">"${spot.text}"</div>
+      </div>` : ""}
+      <label class="qr-btn">📷 STAGE ${st} QR 찍기<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, ${st})"></label>
+      <div id="qr-msg" class="msg"></div>
+      <div class="qr-fallback">
+        인식이 안 될 때는 QR 아래 입장 코드 입력
+        <div class="ans-row" style="margin-top:6px">
+          <input class="ans-in" id="qr-code-in" placeholder="예: PRIME${st}">
+          <button class="go-btn" onclick="unlockByCode(${st})">확인</button>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  if(state.cur===1){
+    const grid = Array.from({length:30},(_,k)=>k+1).map(n=>{
+      const open = state.drawers.includes(n);
+      return `<div class="drawer-btn ${open?'open':''}" onclick="toggleDrawer(${n})"><span class="num">${n}</span>${open?DRAWERS[n]:'🔒'}</div>`;
+    }).join("");
+    root.innerHTML = `<div class="card">
+      <h2>STAGE 1 · 라커룸 서랍의 비밀</h2>
+      <p class="desc">다섯 문장이 암시하는 숫자를 떠올려 아래 서랍을 순서대로 열어 보세요.</p>
+      <div class="clue-box">
+        <div class="s1-row"><div class="s1-txt">1. 심판의 휘슬이 울린 뒤, 키커와 골키퍼가 단둘이 숨을 고르며 마주 서는 가장 가까운 결투의 거리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0m</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">2. 휘슬이 불면 코트 위로 발을 내딛는, 같은 심장을 달고 함께 숨 쉬는 한 팀의 숫자</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0명</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">3. 일요일 아침, 프라임의 주말이 본격적으로 시작되는 휘슬 시각</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00시</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">4. 낯선 게스트가 '우리 편'으로 불리기 위해 한 달 동안 최소로 함께 공을 차야 하는 횟수</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0회</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">5. 창단 멤버 네 명이 처음 공을 함께 찼던 그해의 마지막 두 자리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00년</span>':''}</div>
+      </div>
+      <div class="hint-bar">
+        <button class="hint-btn" id="hbtn" onclick="openHint(1)"></button>
+      </div>
+      <div class="drawer-grid">${grid}</div>
+      <div class="ans-row">
+        <input class="ans-in" id="ans1" placeholder="5글자 정답 입력">
+        <button class="go-btn" onclick="check1()">열기</button>
+      </div>
+      <div id="cd-msg" class="msg"></div>
+    </div>`;
+  } else if(state.cur===2){
+    let tbl = `<table class="ox-table"><tr><th>이름</th>${OX_COLS.map(c=>`<th>${c}</th>`).join("")}</tr>`;
+    OX_ROWS.forEach(r=>{
+      tbl += `<tr><th>${r}</th>` + OX_COLS.map((c,ci)=>{
+        const k = r+"_"+ci; const v = state.ox[k]||"";
+        return `<td class="ox-cell" data-v="${v}" onclick="toggleOX('${k}')">${v||"·"}</td>`;
+      }).join("") + `</tr>`;
+    });
+    tbl += `</table>`;
+    root.innerHTML = `<div class="card">
+      <h2>STAGE 2 · 5인의 거짓말쟁이</h2>
+      <p class="desc">5명 중 <b>딱 1명만</b> 두 말 모두 거짓말이에요! 표를 탭해 O/X로 추리하고 민경·성연·연주·다은·민정 순서 장소 번호 5자리를 입력하세요.</p>
+      <img src="stage2_rooms.png" alt="OHOO HOUSE 평면도" style="width:100%;border-radius:14px;border:1.5px solid #CFE3D7;margin-bottom:10px;display:block;">
+      <div class="clue-box">
+        <div class="s1-row"><div class="s1-txt">· <b>민경</b>: "나는 <span class="em">[바깥 공기가 닿는 뜰]</span>에 있었어." / "민정은 <span class="em">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">뜰=⑤</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">· <b>성연</b>: "<span class="em">[유니폼 14번]</span>은 ③번에 있었어." / "나는 <span class="em">[유니폼 11번]</span>보다 큰 번호에 있었어."</div>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">14번=민정</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">· <b>연주</b>: "나는 <span class="em">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어." / "다은은 ④번에 있지 않았어."</div>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">8인=①</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">· <b>다은</b>: "<span class="em">[유니폼 13번]</span>은 나 바로 앞 번호에 있었어." / "연주와 나는 양 끝에 있었어."</div>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">13번=성연</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">· <b>민정</b>: "민경은 <span class="em">[맛있는 요리가 시작되는 곳]</span>에 있었어." / "나는 ①번에 있지 않았어."</div>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">부엌=②</span>':''}</div>
+      </div>
+      <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button></div>
+      ${tbl}
+      <div class="ans-row">
+        <input class="ans-in" id="ans2" placeholder="예: 12345" inputmode="numeric">
+        <button class="go-btn" onclick="check2()">열기</button>
+      </div>
+      <div id="cd-msg" class="msg"></div>
+    </div>`;
+  } else if(state.cur===3){
+    root.innerHTML = `<div class="card">
+      <h2>STAGE 3 · 수현이의 비밀 일기</h2>
+      <p class="desc">누군가의 풋살 가방 밑에 낡은 일기장이 떨어져 있다. 수현이의 글씨인데, 중요한 말은 모두 이상한 자음으로 적혀 있다.</p>
+      <div class="diary-paper">
+        <div class="diary-title">— 수현이의 비밀 일기 —</div>
+        <div class="diary-line">1. <span class="diary-em">[ㅇㅇㅇ]</span> 아침 10시, 공을 차러 나서는 발걸음이 가볍다.</div>
+        <div class="diary-line">2. <span class="diary-em">[ㅂㅁㄴㅈ]</span> 풋살장에 모여서 다 같이 몸을 풀었다.</div>
+        <div class="diary-line">3. <span class="diary-em">[ㅊㄹㄱ]</span> 에 붙은 등번호를 볼 때마다 괜히 든든해진다.</div>
+        <div class="diary-line">4. <span class="diary-em">[ㅈㅋㅌㅎㅍㅁ]</span> 에게 오늘도 멋진 전술들을 배웠다.</div>
+        <div class="diary-line" style="margin-top:6px;font-style:italic">오랜만에 모두가 모이는 2027년의 첫 축제, 설레는 마음을 담아 몰래 적어 둔다: <span class="diary-em">[ㄷㅇㅌㅋㅂㄹ]</span></div>
+        <div class="diary-foot">※ 14자음 순서(ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ)에서 어떤 단어부터는 자음이 점점 더 밀려 있는 것 같다.</div>
+      </div>
+      ${(state.hintOpen&&state.hintOpen[3])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> 각 자음을 14자음 순서에서 앞으로 조금씩 돌려 보세요!</div>':''}
+      <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(3)"></button></div>
+      <div class="ans-row">
+        <input class="ans-in" id="ans3" placeholder="6글자 정답 입력">
+        <button class="go-btn" onclick="check3()">열기</button>
+      </div>
+      <div id="cd-msg" class="msg"></div>
+    </div>`;
+  } else if(state.cur===4){
+    root.innerHTML = `<div class="card">
+      <h2>STAGE 4 · @fs_prime_ 비밀 기록실</h2>
+      <p class="desc">방(<b>@fs_prime_</b> 게시글)마다 숨은 숫자가 하나씩 있어요. 아래 기록을 보고 그 숫자를 알아내, <b>세 방의 숫자를 더해 17이 되는 방 번호</b>를 작은 수부터 적으세요!</p>
+      <div class="clue-box">
+        <div class="s1-row"><div class="s1-txt"><b>2호</b> · 강아지들과 만나고, 코치님과 1:2 레슨부터 자체 5:5 경기까지 진행했던 월간 기록</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>3호</b> · 훈련 인원 미달로 스쿼시를 해 보고, 액체류 덕분에 랜덤 화채도 먹었던 월간 기록</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>4호</b> · @fs_yasupa 팀과 우면 구장에서 존 디펜스와 맨투 수비를 연달아 시험했던 매치 기록</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>5호</b> · 구력 제한 없이 월 2회 이상 참여 가능한 분들을 위해 회비와 훈련 시간을 안내하는 모집 글</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>6호</b> · 프라임의 다채로운 한 달을 모아 기록하는 ‘월간’ 시리즈 대표 게시글</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>7호</b> · 2026년의 마지막 달, 한 해를 마무리하며 올린 프라임의 연말 결산 기록</div></div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #B9D6C4;font-weight:800;color:#0D2E1D;">
+          📌 기록<br>
+          · 2호 + 5호 + 6호 = 33<br>
+          · 3호 + 4호 + 5호 = 34
+        </div>
+      </div>
+      ${(state.hintOpen&&state.hintOpen[4])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> @fs_prime_ = 10</div>':''}
+      <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(4)"></button></div>
+      <div class="ans-row">
+        <input class="ans-in" id="ans4" placeholder="세 자리 숫자 (예: 123)" inputmode="numeric">
+        <button class="go-btn" onclick="check4()">열기</button>
+      </div>
+      <div id="cd-msg" class="msg"></div>
+    </div>`;
+  } else if(state.cur===5){
+    let bhtml = "";
+    for(let r=0;r<5;r++){
+      for(let c=0;c<6;c++){
+        const k = r+"_"+c;
+        const cr = state.crossed.includes(k);
+        const st = (r===1 && c===0);
+        bhtml += `<div class="tile-btn ${cr?'crossed':''} ${st?'star':''}" onclick="toggleTile('${k}')">${BOARD[r][c]}</div>`;
+      }
+    }
+    root.innerHTML = `<div class="card">
+      <h2>STAGE 5 · 피치 위에 숨겨진 한 줄</h2>
+      <p class="desc">네 가지 풋살 수수께끼의 답을 피치 위에서 찾아 줄을 그어 보세요. 남은 글자를 입력하면 마지막 힌트가 열립니다!</p>
+      <div class="clue-box">
+        <div class="s1-row"><div class="s1-txt">1. 성동구 한강변에 있는 우리가 자주 잡는 전철역 이름 구장 (3글자)</div></div>
+        <div class="s1-row"><div class="s1-txt">2. 풋살에서 장갑을 끼고 골문을 지키는 수호신 포지션 (4글자)</div></div>
+        <div class="s1-row"><div class="s1-txt">3. 일요일마다 우리 발자국이 가장 많이 찍히는 1순위 구장 (4글자)</div></div>
+        <div class="s1-row"><div class="s1-txt">4. 코트 한가운데를 가로지르는 중앙선 (4글자)</div></div>
+      </div>
+      <div class="board-5x6">${bhtml}</div>
+      <div class="ans-row">
+        <input class="ans-in" id="ans5" placeholder="남은 글자 또는 진짜 비밀번호 입력">
+        <button class="go-btn" onclick="check5()">열기</button>
+      </div>
+      ${state.trapFound ? `<div class="msg hintbox">💌 <b>"우리 우승까지 쭉 가자 프라임 짱이야"</b><br>이건 프라임에게 수현이 전하고 싶은 마음이에요❤️ 비밀번호는 <b>⭐️부터 단어 방향대로 따라가보세요!</b></div>` : ""}
+      <div id="cd-msg" class="msg"></div>
+    </div>`;
+  }
+  tickCooldown();
+  tickHint();
+}
+
+function toggleDrawer(n){
+  const i = state.drawers.indexOf(n);
+  if(i>=0) state.drawers.splice(i,1); else state.drawers.push(n);
+  save(); render();
+}
+function toggleOX(k){
+  const cur = state.ox[k]||"";
+  state.ox[k] = cur===""?"O":(cur==="O"?"X":"");
+  save(); render();
+}
+function toggleTile(k){
+  const i = state.crossed.indexOf(k);
+  if(i>=0) state.crossed.splice(i,1); else state.crossed.push(k);
+  save(); render();
+}
+
+function check1(){
+  if(getRemain()>0) return;
+  if(norm(document.getElementById("ans1").value)==="피보플레이"){
+    state.done[0]=true; state.cur=2; save(); render();
+  } else { startCooldown(); }
+}
+function check2(){
+  if(getRemain()>0) return;
+  if(norm(document.getElementById("ans2").value)==="24153"){
+    state.done[1]=true; state.cur=3; save(); render();
+  } else { startCooldown(); }
+}
+function check3Mission(){
+  if(getRemain()>0) return;
+  if(norm(document.getElementById("ans3m").value)==="2027"){
+    state.s3MissionDone = true;
+    if(!state.stageStart) state.stageStart = {};
+    state.stageStart[3] = Date.now();
+    save(); render();
+  } else { startCooldown(); }
+}
+function check3(){
+  if(getRemain()>0) return;
+  if(norm(document.getElementById("ans3").value)==="프라임신년회"){
+    state.done[2]=true; state.cur=4; save(); render();
+  } else { startCooldown(); }
+}
+function check4(){
+  if(getRemain()>0) return;
+  if(norm(document.getElementById("ans4").value)==="367"){
+    state.done[3]=true; state.cur=5; save(); render();
+  } else { startCooldown(); }
+}
+function check5(){
+  if(getRemain()>0) return;
+  const v = norm(document.getElementById("ans5").value);
+  if(v==="우리우승까지쭉가자프라임짱이야"){
+    state.trapFound = true; save(); render();
+  } else if(v==="우승가자"){
+    state.done[4]=true; state.clearedNow=true; state.cur=6; save(); render();
+  } else { startCooldown(); }
+}
+
+function unlockStage(st){
+  if(!state.qrUnlocked) state.qrUnlocked = {1:true};
+  state.qrUnlocked[st] = true;
+  if(!state.stageStart) state.stageStart = {};
+  if(!state.stageStart[st]) state.stageStart[st] = Date.now();
+  save(); render();
+}
+function unlockByCode(st){
+  const v = norm(document.getElementById("qr-code-in").value).toUpperCase();
+  if(v === "PRIME" + st || v === "FSPRIMESTAGE" + st){
+    unlockStage(st);
+  } else {
+    const m = document.getElementById("qr-msg");
+    m.className = "msg cooldown";
+    m.innerText = "입장 코드가 맞지 않아요!";
+  }
+}
+function scanQR(input, st){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const m = document.getElementById("qr-msg");
+  m.className = "msg"; m.innerText = "QR 읽는 중...";
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const tryDecode = (maxDim)=>{
+        let w = img.width, h = img.height;
+        if(maxDim && Math.max(w,h) > maxDim){
+          const r = maxDim / Math.max(w,h);
+          w = Math.round(w*r); h = Math.round(h*r);
+        }
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const idata = ctx.getImageData(0, 0, w, h);
+        return window.jsQR ? jsQR(idata.data, w, h, {inversionAttempts:"attemptBoth"}) : null;
+      };
+      const res = tryDecode(1000) || tryDecode(600) || tryDecode(0);
+      if(!res){
+        m.className = "msg cooldown";
+        m.innerText = "QR이 잘 안 보였어요. 가까이서 밝게 다시 찍어 주세요!";
+        input.value = "";
+        return;
+      }
+      const txt = (res.data || "").trim().toUpperCase();
+      if(txt === "FSPRIME-STAGE-" + st){
+        unlockStage(st);
+      } else {
+        m.className = "msg cooldown";
+        m.innerText = "앗, 이건 STAGE " + st + "용 QR이 아니에요! 다른 QR을 찾아 주세요.";
+        input.value = "";
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+render();
+</script>
+</body>
+</html>
