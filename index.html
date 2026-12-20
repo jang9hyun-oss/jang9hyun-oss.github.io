@@ -230,11 +230,12 @@
 <script src="jsQR.js"></script>
 <script>
 const DRAWERS = {
-  1:"가", 2:"레", 3:"공", 4:"슛", 5:"보", 6:"피",
-  7:"팀", 8:"승", 9:"킥", 10:"플", 11:"골", 12:"패",
-  13:"수", 14:"전", 15:"축", 16:"풋", 17:"컵", 18:"장",
-  19:"화", 20:"별", 21:"이", 22:"꿈", 23:"빛", 24:"땀",
-  25:"런", 26:"원", 27:"홈", 28:"달", 29:"팬", 30:"날"
+  1:"골", 2:"레", 3:"이", 4:"로", 5:"보",
+  6:"피", 7:"구", 8:"풋", 9:"살", 10:"플",
+  11:"패", 12:"스", 13:"슈", 14:"팅", 15:"공",
+  16:"전", 17:"반", 18:"후", 19:"반", 20:"골",
+  21:"이", 22:"벤", 23:"트", 24:"파", 25:"티",
+  26:"우", 27:"승", 28:"컵", 29:"축", 30:"제"
 };
 
 const OX_ROWS = ["민경","성연","연주","다은","민정"];
@@ -472,8 +473,8 @@ function render(){
 
   if(state.cur===1){
     const grid = Array.from({length:30},(_,k)=>k+1).map(n=>{
-      const open = state.drawers.includes(n);
-      return `<div class="drawer-btn ${open?'open':''}" onclick="toggleDrawer(${n})"><span class="num">${n}</span>${open?DRAWERS[n]:'🔒'}</div>`;
+      const picked = state.drawers.includes(n);
+      return `<div class="drawer-btn open" style="${picked?'border-color:#E6B800;box-shadow:0 0 0 2px rgba(230,184,0,0.45);':''}" onclick="toggleDrawer(${n})"><span class="num">${n}</span>${DRAWERS[n]}</div>`;
     }).join("");
     root.innerHTML = `<div class="card">
       <h2>STAGE 1 · 라커룸 서랍의 비밀</h2>
