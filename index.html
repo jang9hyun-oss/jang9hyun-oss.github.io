@@ -489,11 +489,11 @@ function render(){
       <h2>STAGE 1 · 라커룸 서랍의 비밀</h2>
       <p class="desc">다섯 문장이 암시하는 숫자를 떠올려 아래 서랍에서 글자를 순서대로 찾아 보세요.</p>
       <div class="clue-box">
-        <div class="s1-row"><div class="s1-txt">1. 심판의 휘슬이 울린 뒤, 키커와 골키퍼가 단둘이 숨을 고르며 마주 서는 가장 가까운 결투의 거리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0m</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">2. 휘슬이 불면 코트 위로 발을 내딛는, 같은 심장을 달고 함께 숨 쉬는 한 팀의 숫자</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0명</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">3. 일요일 아침, 프라임의 주말이 본격적으로 시작되는 휘슬 시각</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00시</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">4. 낯선 게스트가 '우리 편'으로 불리기 위해 한 달 동안 최소로 함께 공을 차야 하는 횟수</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0회</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">5. 창단 멤버 네 명이 처음 공을 함께 찼던 그해의 마지막 두 자리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00년</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">1. 심판의 휘슬이 울린 뒤, 키커와 골키퍼가 단둘이 숨을 고르며 마주 서는 가장 가까운 결투의 거리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">단위: m</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">2. 휘슬이 불면 코트 위로 발을 내딛는, 같은 심장을 달고 함께 숨 쉬는 한 팀의 숫자</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">한 팀 인원</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">3. 일요일 아침, 프라임의 주말이 본격적으로 시작되는 휘슬 시각</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">오전 두 자리</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">4. 낯선 게스트가 '우리 편'으로 불리기 위해 한 달 동안 최소로 함께 공을 차야 하는 횟수</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">월 최소</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">5. 창단 멤버 네 명이 처음 공을 함께 찼던 그해의 마지막 두 자리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">20○○</span>':''}</div>
       </div>
       <div class="hint-bar">
         <button class="hint-btn" id="hbtn" onclick="openHint(1)"></button>
@@ -520,27 +520,27 @@ function render(){
       <img src="stage2_rooms.png" alt="OHOO HOUSE 평면도" style="width:100%;border-radius:14px;border:1.5px solid #CFE3D7;margin-bottom:10px;display:block;">
       <div class="talk-list">
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 민경</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">뜰=⑤</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 민경</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">평면도 끝</span>':''}</div>
           <div class="talk-line">"나는 <span class="em-red">[바깥 공기가 닿는 뜰]</span>에 있었어."</div>
           <div class="talk-line">"민정은 <span class="em-red">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 성연</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">14번=민정</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 성연</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">명부 확인</span>':''}</div>
           <div class="talk-line">"<span class="em-red">[유니폼 14번]</span>은 ③번에 있었어."</div>
           <div class="talk-line">"나는 <span class="em-red">[유니폼 11번]</span>보다 큰 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 연주</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">8인=①</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 연주</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">가장 넓은 곳</span>':''}</div>
           <div class="talk-line">"나는 <span class="em-red">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>
           <div class="talk-line">"다은은 ④번에 있지 않았어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 다은</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">13번=성연</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 다은</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">명부 확인</span>':''}</div>
           <div class="talk-line">"<span class="em-red">[유니폼 13번]</span>은 나 바로 앞 번호에 있었어."</div>
           <div class="talk-line">"연주와 나는 양 끝에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 민정</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">부엌=②</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 민정</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">냉장고 앞</span>':''}</div>
           <div class="talk-line">"민경은 <span class="em-red">[맛있는 요리가 시작되는 곳]</span>에 있었어."</div>
           <div class="talk-line">"나는 ①번에 있지 않았어."</div>
         </div>
@@ -565,7 +565,7 @@ function render(){
         <div class="diary-line">4. <span class="diary-em">[ㅈㅋㅌㅎㅍㅁ]</span> 에게 오늘도 멋진 전술들을 배웠다.</div>
         <div class="diary-line" style="margin-top:6px;font-style:italic">오랜만에 모두가 모이는 2027년의 첫 축제, 설레는 마음을 담아 몰래 적어 둔다: <span class="diary-em">[ㄷㅇㅌㅋㅂㄹ]</span></div>
       </div>
-      ${(state.hintOpen&&state.hintOpen[3])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> 각 자음을 14자음 순서에서 앞으로 조금씩 돌려 보세요!</div>':''}
+      ${(state.hintOpen&&state.hintOpen[3])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> 자음이 제자리에 있지 않다. 줄이 내려갈수록 조금씩 더 어긋나고 있다.</div>':''}
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(3)"></button></div>
       <div class="ans-row">
         <input class="ans-in" id="ans3" placeholder="6글자 정답 입력">
@@ -578,14 +578,14 @@ function render(){
       <h2>STAGE 4 · @fs_prime_ 비밀 기록실</h2>
       <p class="desc">방(<b>@fs_prime_</b> 게시글)마다 숨은 숫자가 하나씩 있어요. 아래 기록을 보고 그 숫자를 알아내, <b>세 방의 숫자를 더해 46이 되는 방 번호</b>를 작은 수부터 적으세요!</p>
       <div class="clue-box">
-        <div class="s1-row"><div class="s1-txt"><b>1호</b> · 현 고양불스 위민 감독 · 23~24 FK CUP 최우수지도자상 경력의 코치님을 소개하는 글</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>2호</b> · 강아지들과 만나고, 코치님과 1:2 레슨부터 자체 5:5 경기까지 진행했던 월간 기록</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>3호</b> · 훈련 인원 미달로 스쿼시를 해 보고, 액체류 덕분에 랜덤 화채도 먹었던 월간 기록</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>4호</b> · @fs_yasupa 팀과 우면 구장에서 존 디펜스와 맨투 수비를 연달아 시험했던 매치 기록</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>5호</b> · 구력 제한 없이 월 2회 이상 참여 가능한 분들을 위해 회비와 훈련 시간을 안내하는 모집 글</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>6호</b> · 여름의 프라임은 우면과 함께! 하절기 다목적구장 오전 훈련과 매치팀을 구하던 월간 기록</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>7호</b> · 프라임의 다채로운 한 달을 모아 기록하는 ‘월간’ 시리즈 대표 게시글</div></div>
-        <div class="s1-row"><div class="s1-txt"><b>8호</b> · 2026년의 마지막 달, 한 해를 마무리하며 올린 프라임의 연말 결산 기록</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>1호</b> · 고양불스 위민 감독 코치님 소개 글</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>2호</b> · 강아지, 1:2 레슨, 자체 5:5 경기</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>3호</b> · 스쿼시 + 랜덤 화채 데이</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>4호</b> · @fs_yasupa 우면 구장 매치</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>5호</b> · 신입회원 회비·훈련 시간 안내</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>6호</b> · 우면 다목적구장 오전 매치팀 모집</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>7호</b> · ‘월간’ 시리즈 대표 게시글</div></div>
+        <div class="s1-row"><div class="s1-txt"><b>8호</b> · 2026년 연말 결산 기록</div></div>
         <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #B9D6C4;font-weight:800;color:#0D2E1D;">
           📌 기록<br>
           · 2호 + 5호 + 7호 = 33<br>
