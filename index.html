@@ -500,7 +500,7 @@ function render(){
       </div>
       <div class="drawer-grid">${grid}</div>
       <div class="ans-row">
-        <input class="ans-in" id="ans1" placeholder="5글자 정답 입력">
+        <input class="ans-in" id="ans1" placeholder="정답 입력">
         <button class="go-btn" onclick="check1()">열기</button>
       </div>
       <div id="cd-msg" class="msg"></div>
@@ -548,7 +548,7 @@ function render(){
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button></div>
       ${tbl}
       <div class="ans-row">
-        <input class="ans-in" id="ans2" placeholder="예: 12345" inputmode="numeric">
+        <input class="ans-in" id="ans2" placeholder="정답 입력">
         <button class="go-btn" onclick="check2()">열기</button>
       </div>
       <div id="cd-msg" class="msg"></div>
@@ -568,7 +568,7 @@ function render(){
       ${(state.hintOpen&&state.hintOpen[3])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> 각 자음을 14자음 순서에서 앞으로 조금씩 돌려 보세요!</div>':''}
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(3)"></button></div>
       <div class="ans-row">
-        <input class="ans-in" id="ans3" placeholder="6글자 정답 입력">
+        <input class="ans-in" id="ans3" placeholder="정답 입력">
         <button class="go-btn" onclick="check3()">열기</button>
       </div>
       <div id="cd-msg" class="msg"></div>
@@ -595,7 +595,7 @@ function render(){
       ${(state.hintOpen&&state.hintOpen[4])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> @fs_prime_ = 10</div>':''}
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(4)"></button></div>
       <div class="ans-row">
-        <input class="ans-in" id="ans4" placeholder="세 자리 숫자 (예: 123)" inputmode="numeric">
+        <input class="ans-in" id="ans4" placeholder="정답 입력">
         <button class="go-btn" onclick="check4()">열기</button>
       </div>
       <div id="cd-msg" class="msg"></div>
@@ -621,7 +621,7 @@ function render(){
       </div>
       <div class="board-5x6">${bhtml}</div>
       <div class="ans-row">
-        <input class="ans-in" id="ans5" placeholder="남은 글자 또는 진짜 비밀번호 입력">
+        <input class="ans-in" id="ans5" placeholder="정답 입력">
         <button class="go-btn" onclick="check5()">열기</button>
       </div>
       ${state.trapFound ? `<div class="msg hintbox">💌 <b>"우리 우승까지 쭉 가자 프라임 짱이야"</b><br>이건 프라임에게 수현이 전하고 싶은 마음이에요❤️ 비밀번호는 <b>⭐️부터 단어 방향대로 따라가보세요!</b></div>` : ""}
