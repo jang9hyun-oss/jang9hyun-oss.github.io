@@ -180,6 +180,7 @@
   .ox-table th { background: #E3F0E8; color: var(--ink); font-weight: 800; }
   .ox-cell { cursor: pointer; font-weight: 800; font-size: 13px; background: #fff; user-select: none; }
   .ox-cell[data-v="O"] { background: #DEF5E7; color: #126E3C; }
+  .ox-cell[data-v="△"] { background: #FFF4D6; color: #B45309; border-color: #E8B33A; box-shadow: inset 0 0 0 1.5px rgba(230,184,0,0.55); }
   .ox-cell[data-v="X"] { background: #FDE8E8; color: var(--warn); }
   .board-5x6 {
     position: relative;
@@ -945,13 +946,13 @@ function render(){
     OX_ROWS.forEach(r=>{
       tbl += `<tr><th>${r}</th>` + OX_COLS.map((c,ci)=>{
         const k = r+"_"+ci; const v = state.ox[k]||"";
-        return `<td class="ox-cell" data-v="${v}" onclick="toggleOX('${k}')">${v||"·"}</td>`;
+        return `<td class="ox-cell" data-v="${v}" aria-label="${r} ${c} ${v||"빈칸"}" onclick="toggleOX('${k}')">${v||"·"}</td>`;
       }).join("") + `</tr>`;
     });
     tbl += `</table>`;
     root.innerHTML = `<div class="card">
       <h2>2쿼터 · 5인의 거짓말쟁이</h2>
-      <p class="desc">5명 중 <b>딱 1명만</b> 두 말 모두 거짓말이에요! 표를 탭해 O/X로 추리하고 성연·연주·민경·다은·민정 순서 장소 번호 5자리를 입력하세요.</p>
+      <p class="desc">5명 중 <b>딱 1명만</b> 두 말 모두 거짓말이에요! 표를 탭해 O/△/X로 추리하고 성연·연주·민경·다은·민정 순서 장소 번호 5자리를 입력하세요.</p>
       <img src="stage2_rooms.png" alt="OHOO HOUSE 평면도" style="width:100%;border-radius:14px;border:1.5px solid #CFE3D7;margin-bottom:10px;display:block;">
       <div class="talk-list">
         <div class="talk-card">
@@ -1075,7 +1076,7 @@ function toggleDrawer(n){
 }
 function toggleOX(k){
   const cur = state.ox[k]||"";
-  state.ox[k] = cur===""?"O":(cur==="O"?"X":"");
+  state.ox[k] = cur===""?"O":(cur==="O"?"△":(cur==="△"?"X":""));
   save(); render();
 }
 function toggleTile(k){
