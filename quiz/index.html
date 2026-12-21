@@ -599,12 +599,66 @@ let s4Draft = { rk: "", choice: "", reason: "" }; // STAGE 4 작성 중인 선�
 // LAST STAGE(라스트 스테이지) 진행 중에는 상단 pill에서 점수를 숨겨 점수 변동을 눈치채지 못하게 한다(final에서 공개)
 const LAST_STAGE_STATES = ["s4_intro", "s4", "s4_goal_vote", "s4_goal_result", "s4_pre_rank"];
 
+let reconnectDelayMs = 0;
+
+function clearReconnectTimer() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  reconnectDelayMs = 0;
+}
+
+// 재연결 예약은 최대 900ms까지만 — 앱을 오갔다 돌아왔을 때 2~3초를 기다리지 않도록 빠르게 붙인다.
 function scheduleReconnect(ms) {
-  if (reconnectTimer) return;
+  const delay = Math.max(0, Math.min(Number(ms) || 0, 900));
+  if (reconnectTimer) {
+    if (reconnectDelayMs <= delay) return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  reconnectDelayMs = delay;
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
-    connectToHost();
-  }, ms);
+    reconnectDelayMs = 0;
+    retryConnect();
+  }, delay);
+}
+
+// 지금 상태(peer/conn)에 맞춰 즉시 다시 시도한다. 타이머를 기다리지 않고 부를 수 있다.
+function retryConnect() {
+  if (conn && conn.open) return;
+  if (!peer || peer.destroyed) {
+    initPeer(); // Peer 자체가 죽었으면 새로 만든다 → open 이벤트에서 connectToHost
+    return;
+  }
+  if (peer.disconnected) {
+    // 시그널 서버 연결이 끊긴 상태 — 바로 reconnect() 시도하고, 열리면 open 이벤트가 connectToHost를 부른다
+    try { peer.reconnect(); } catch (e) {}
+    scheduleReconnect(900);
+    return;
+  }
+  if (peer.open) {
+    connectToHost(); // peer는 살아 있고 conn만 닫힌 경우 즉시 다시 연결
+    return;
+  }
+  scheduleReconnect(900);
+}
+
+// 다른 앱을 보다가 사파리/브라우저로 돌아온 순간: 타이머를 기다리지 않고 바로 복구한다.
+function wakeReconnect() {
+  if (document.visibilityState && document.visibilityState !== "visible") return;
+  if (conn && conn.open) {
+    // 이미 연결돼 있으면 '연결 중' 배너 없이 최신 상태만 한 번 요청
+    const wasDown = !connected;
+    connected = true;
+    requestSync();
+    if (wasDown) render();
+    return;
+  }
+  connected = false;
+  clearReconnectTimer();
+  retryConnect();
 }
 
 function sendJoin() {
@@ -623,22 +677,26 @@ function initPeer() {
   peer.on("disconnected", () => {
     if (peer && !peer.destroyed) {
       try { peer.reconnect(); } catch (e) {}
+      scheduleReconnect(900);
     }
   });
   peer.on("error", () => {
     connected = false;
     render();
-    if (peer && peer.open) scheduleReconnect(2500);
+    scheduleReconnect(900);
   });
 }
 
 function connectToHost() {
   if (!peer || peer.destroyed || !peer.open) return;
   if (conn && conn.open) return;
+  const prev = conn;
   const c = peer.connect(HOST_PEER_ID, { reliable: true });
   conn = c;
+  if (prev && prev !== c) { try { prev.close(); } catch (e) {} }
   c.on("open", () => {
     if (conn !== c) return;
+    clearReconnectTimer();
     connected = true;
     sendJoin();
     render();
@@ -678,7 +736,7 @@ function connectToHost() {
     connected = false;
     conn = null;
     render();
-    scheduleReconnect(2000);
+    scheduleReconnect(900);
   };
   c.on("close", onDown);
   c.on("error", onDown);
@@ -712,7 +770,7 @@ function handleKicked() {
   document.getElementById("playCard").classList.add("hidden");
   updateJoinCard();
   render();
-  scheduleReconnect(1500);
+  scheduleReconnect(900);
 }
 
 function findOtherPlayerByName(name) {
@@ -1597,8 +1655,10 @@ function render() {
 
 document.getElementById("btnJoin").addEventListener("click", joinGame);
 document.getElementById("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") joinGame(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) requestSync(); });
-window.addEventListener("focus", requestSync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeReconnect(); });
+window.addEventListener("pageshow", wakeReconnect);
+window.addEventListener("focus", wakeReconnect);
+window.addEventListener("online", wakeReconnect);
 if (playerName) {
   document.getElementById("nameInput").value = playerName;
   document.getElementById("joinCard").classList.add("hidden");
