@@ -708,6 +708,18 @@
   }
   .qr-empty { color: var(--muted); font-size: 14px; font-weight: 600; }
 
+  /* ── 중간 순위 화면: 오른쪽 실시간 순위표 사이드바를 숨기고 본문 순위표만 넓게 ── */
+  body.rank-stage .layout { max-width: 1720px; grid-template-columns: 1fr; }
+  body.rank-stage .side-card { display: none; }
+  .midrank-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+  .midrank-list .rank-row { min-width: 0; }
+  .midrank-list .rank-row .mr-name { font-weight: 900; display: inline-block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .midrank-list .rank-row > span:first-child { min-width: 0; display: inline-flex; align-items: center; gap: 4px; }
+  .midrank-list .rank-row > div { flex: none; }
+  @media (max-width: 1100px) {
+    .midrank-list { grid-template-columns: 1fr; }
+  }
+
   /* ── 최종 순위 시상식 역순 공개 화면 ── */
   body.final-stage .layout { max-width: 1720px; grid-template-columns: 1fr; }
   body.final-stage .side-card { display: none; }
@@ -989,13 +1001,8 @@ function initPeer() {
       if (!msg || typeof msg !== "object") return;
       if (msg.type === "sync_request") {
         if (conn.open) conn.send({ type: "state", state });
-      } else if (msg.type === "join" && msg.pid && msg.name) {
-        const prev = state.players[msg.pid];
-        state.players[msg.pid] = {
-          name: msg.name,
-          score: prev ? Number(prev.score || 0) : 0
-        };
-        saveAndBroadcast();
+      } else if ((msg.type === "join" || msg.type === "rename") && msg.pid && msg.name) {
+        upsertPlayer(conn, msg);
       } else if (msg.type === "vote" && msg.pid && msg.roundKey) {
         if (state.revealed && msg.roundKey === currentRoundKey()) return;
         if (!state.votes[msg.roundKey]) state.votes[msg.roundKey] = {};
@@ -1028,6 +1035,33 @@ function initPeer() {
       setTimeout(initPeer, 3000);
     }
   });
+}
+
+function cleanPlayerName(raw) {
+  return String(raw == null ? "" : raw).trim().slice(0, 24);
+}
+
+function nameTakenByOther(name, pid) {
+  return Object.entries(state.players || {}).some(([id, p]) => id !== pid && p && p.name === name);
+}
+
+// 참가자 입장(join)과 이름 변경(rename)을 같은 playerId 기준으로 처리한다.
+// 이미 있는 참가자는 점수·투표·기록을 그대로 유지한 채 이름만 바뀌고, 참가자가 늘어나지 않는다.
+function upsertPlayer(conn, msg) {
+  const name = cleanPlayerName(msg.name);
+  if (!name) return;
+  const prev = state.players[msg.pid];
+  if (!(prev && prev.name === name) && nameTakenByOther(name, msg.pid)) {
+    if (conn && conn.open) conn.send({ type: "name_rejected", pid: msg.pid, name, reason: "taken" });
+    return;
+  }
+  if (prev) {
+    prev.name = name;
+    prev.score = Number(prev.score || 0);
+  } else {
+    state.players[msg.pid] = { name, score: 0 };
+  }
+  saveAndBroadcast();
 }
 
 function resetRoom() {
@@ -1276,6 +1310,7 @@ function render() {
   document.body.classList.toggle("s3-wide", state.stage === "s3" || state.stage === "s3_answer");
   document.body.classList.toggle("bonus-blind", hostBonusBlind());
   document.body.classList.toggle("final-stage", state.stage === "final");
+  document.body.classList.toggle("rank-stage", state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank");
 
   const finalStepNow = Math.max(0, Math.min(3, Number(state.finalRevealStep || 0)));
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
@@ -1597,10 +1632,10 @@ function render() {
     main.innerHTML = `
       <div><span class="badge">🏁 ${rankInfo.label}</span></div>
       <h2 class="q-title">중간 순위</h2>
-      <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="midrank-list">
         ${players.length ? players.map((p, i) => `
           <div class="rank-row" style="padding:14px 18px;font-size:18px;${i === 0 ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
-            <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
+            <span><span class="mr-name">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${escapeHTML(p.name)}</span></span>
             <div style="display:flex;align-items:center;gap:8px;">
               <b style="color:var(--accent);font-size:20px;">${p.score}점</b>
               <div class="score-btns">
