@@ -172,7 +172,10 @@ localStorage.setItem("fs_pid", playerId);
 let peer = null;
 let conn = null;
 let connected = false;
-let state = { stage: "s1", idx: 0, revealed: false, players: {}, votes: {} };
+let state = { stage: "s1", idx: 0, revealed: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+let localBonusStartPerf = 0;
+let lastSeenBonusStartAt = 0;
+let swRaf = null;
 
 function initPeer() {
   peer = new Peer();
@@ -221,6 +224,51 @@ function joinGame() {
 }
 
 function submitVote(choice) {
+  if (state.revealed) return;
+  const rk = `${state.stage}_${state.idx}`;
+  if (!state.votes[rk]) state.votes[rk] = {};
+  state.votes[rk][playerId] = choice;
+  render();
+  if (conn && conn.open) {
+    conn.send({ type: "vote", pid: playerId, roundKey: rk, choice });
+  }
+}
+
+function syncBonusTimer() {
+  if (state.stage !== "bonus" || !state.bonusStartAt) {
+    lastSeenBonusStartAt = 0;
+    localBonusStartPerf = 0;
+    cancelAnimationFrame(swRaf);
+    return;
+  }
+  if (state.bonusStartAt !== lastSeenBonusStartAt) {
+    lastSeenBonusStartAt = state.bonusStartAt;
+    localBonusStartPerf = performance.now();
+    cancelAnimationFrame(swRaf);
+    const loop = () => {
+      if (state.stage !== "bonus" || !state.bonusStartAt || (state.bonusResults && state.bonusResults[playerId] !== undefined)) return;
+      const sec = (performance.now() - localBonusStartPerf) / 1000;
+      const el = document.getElementById("swDisplay");
+      if (el) {
+        el.textContent = sec < 3.0 ? `${sec.toFixed(2)}초` : "🙈 ??.??초";
+      }
+      swRaf = requestAnimationFrame(loop);
+    };
+    swRaf = requestAnimationFrame(loop);
+  }
+}
+
+function stopStopwatch() {
+  if (!localBonusStartPerf) return;
+  cancelAnimationFrame(swRaf);
+  const elapsed = Number(((performance.now() - localBonusStartPerf) / 1000).toFixed(2));
+  if (!state.bonusResults) state.bonusResults = {};
+  state.bonusResults[playerId] = elapsed;
+  if (conn && conn.open) {
+    conn.send({ type: "bonus_submit", pid: playerId, elapsed });
+  }
+  render();
+}
   if (state.revealed) return;
   const rk = `${state.stage}_${state.idx}`;
   if (!state.votes[rk]) state.votes[rk] = {};
@@ -327,15 +375,63 @@ function render() {
       </div>
     `;
   } else if (state.stage === "bonus") {
-    card.innerHTML = `
-      <span class="badge">🎁 보너스 스테이지</span>
-      <div class="result-box wait">
-        <div class="result-emoji">🏃‍♀️</div>
-        <div class="result-title">몸으로 하는 게임 중!</div>
-        <div class="result-sub">현장 게임 점수는 실시간으로 반영됩니다.</div>
-      </div>
-      ${renderRankHTML(players)}
-    `;
+    syncBonusTimer();
+    const target = Number(state.bonusTarget || 45.0);
+    const results = state.bonusResults || {};
+    const myRes = results[playerId];
+    const ranked = players
+      .filter(p => results[p.id] !== undefined)
+      .map(p => ({ ...p, elapsed: results[p.id], diff: Math.abs(results[p.id] - target) }))
+      .sort((a, b) => a.diff - b.diff);
+
+    if (state.revealed) {
+      const myRank = ranked.findIndex(r => r.id === playerId) + 1;
+      card.innerHTML = `
+        <span class="badge">🎁 보너스 · 시간 맞추기 결과</span>
+        <div class="result-box ${myRank === 1 ? "ok" : "wait"}">
+          <div class="result-emoji">${myRank === 1 ? "🥇" : "⏱️"}</div>
+          <div class="result-title">${myRes !== undefined ? `내 기록 ${myRes.toFixed(2)}초 (${myRank}위)` : "미참여"}</div>
+          <div class="result-sub">목표 ${target}초 · 오차 ${myRes !== undefined ? Math.abs(myRes - target).toFixed(2) : "-"}초</div>
+        </div>
+        <div class="rank-list" style="margin-bottom:12px;">
+          ${ranked.map((r, i) => `
+            <div class="rank-row ${r.id === playerId ? "me" : ""}">
+              <span><b>${i + 1}위</b> ${r.name}</span>
+              <span><b>${r.elapsed.toFixed(2)}초</b> (±${r.diff.toFixed(2)})</span>
+            </div>
+          `).join("")}
+        </div>
+        ${renderRankHTML(players)}
+      `;
+    } else if (myRes !== undefined) {
+      card.innerHTML = `
+        <span class="badge">🎁 보너스 · 시간 맞추기</span>
+        <div class="result-box ok">
+          <div class="result-emoji">✅</div>
+          <div class="result-title">내 기록: ${myRes.toFixed(2)}초!</div>
+          <div class="result-sub">목표 ${target}초 (오차 ${Math.abs(myRes - target).toFixed(2)}초) · 다른 멤버 대기 중</div>
+        </div>
+      `;
+    } else if (!state.bonusStartAt) {
+      card.innerHTML = `
+        <span class="badge">🎁 보너스 · 시간 맞추기</span>
+        <div class="result-box wait" style="margin-bottom:0;">
+          <div class="result-emoji">⏱️</div>
+          <div class="result-title">목표: ${target}초 딱 맞추기!</div>
+          <div class="result-sub">진행자가 '다 같이 시작'을 누르면 전원 동시에 시작돼요!</div>
+        </div>
+      `;
+    } else {
+      card.innerHTML = `
+        <span class="badge">🎁 보너스 · 시간 맞추기 진행 중!</span>
+        <h2><span style="color:var(--gold);">${target}초</span>다 싶을 때 누르세요!</h2>
+        <p class="desc">3초 뒤부터는 숫자가 가려져요. 마음속으로 세다가 딱 누르기!</p>
+        <div id="swDisplay" style="font-size:44px;font-weight:900;text-align:center;color:var(--gold);margin:24px 0;font-variant-numeric:tabular-nums;">
+          🙈 ??.??초
+        </div>
+        <button class="btn btn-gold" style="background:#EF4444;color:#fff;min-height:64px;font-size:19px;" onclick="stopStopwatch()">⏹ 지금 ${target}초다! (정지)</button>
+      `;
+    }
   } else if (state.stage === "s3") {
     card.innerHTML = `
       <span class="badge">3단계 · 바다거북스프 ${state.idx + 1}/${S3.length}</span>

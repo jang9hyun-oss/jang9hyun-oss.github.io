@@ -280,7 +280,7 @@
   <nav class="stage-tabs">
     <button class="stage-tab" data-stage="s1">1. 텔레파시 (6)</button>
     <button class="stage-tab" data-stage="s2">2. 가짜 회원 (4)</button>
-    <button class="stage-tab" data-stage="bonus">🎁 보너스 · 몸 게임</button>
+    <button class="stage-tab" data-stage="bonus">🎁 보너스 스테이지</button>
     <button class="stage-tab" data-stage="s3">3. 바다거북 (4)</button>
     <button class="stage-tab" data-stage="final">🏆 최종 순위</button>
   </nav>
@@ -312,15 +312,14 @@ let peer = null;
 const conns = new Map();
 
 let state = loadState();
-let timerSec = 60;
-let timerId = null;
+let bonusTarget = 10.00;
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, players: {}, votes: {} };
+  return { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
 }
 
 function saveAndBroadcast() {
@@ -360,6 +359,16 @@ function initPeer() {
         state.votes[msg.roundKey][msg.pid] = msg.choice;
         checkAutoReveal();
         saveAndBroadcast();
+      } else if (msg.type === "bonus_submit" && msg.pid && typeof msg.elapsed === "number") {
+        if (!state.bonusResults) state.bonusResults = {};
+        if (state.bonusResults[msg.pid] === undefined) {
+          state.bonusResults[msg.pid] = Number(msg.elapsed.toFixed(2));
+          const pIds = Object.keys(state.players || {});
+          if (pIds.length > 0 && pIds.every(id => state.bonusResults[id] !== undefined)) {
+            state.revealed = true;
+          }
+          saveAndBroadcast();
+        }
       }
     });
     conn.on("close", () => conns.delete(conn.peer));
@@ -376,7 +385,27 @@ function initPeer() {
 }
 
 function resetRoom() {
-  state = { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, players: {}, votes: {} };
+  state = { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+  saveAndBroadcast();
+}
+
+function setBonusTarget(sec) {
+  state.bonusTarget = Number(sec) || 45.0;
+  state.bonusStartAt = 0;
+  state.bonusResults = {};
+  state.revealed = false;
+  saveAndBroadcast();
+}
+
+function startBonusAll() {
+  state.bonusStartAt = Date.now();
+  state.bonusResults = {};
+  state.revealed = false;
+  saveAndBroadcast();
+}
+
+function revealBonus() {
+  state.revealed = true;
   saveAndBroadcast();
 }
 
@@ -578,22 +607,54 @@ function render() {
       </div>
     `;
   } else if (state.stage === "bonus") {
+    const target = Number(state.bonusTarget || 45.0);
+    const results = state.bonusResults || {};
+    const started = Boolean(state.bonusStartAt);
+    const doneCount = players.filter(p => results[p.id] !== undefined).length;
+    const ranked = players
+      .filter(p => results[p.id] !== undefined)
+      .map(p => ({ ...p, elapsed: results[p.id], diff: Math.abs(results[p.id] - target) }))
+      .sort((a, b) => a.diff - b.diff);
+
     main.innerHTML = `
-      <div><span class="badge">🎁 보너스 스테이지</span></div>
-      <h2 class="q-title">몸으로 하는 현장 게임!</h2>
-      <div class="mystery-box" style="text-align:center;">
-        <div style="font-size:17px;color:var(--muted);margin-bottom:8px;">진행자 타이머로 진행하고 우측 순위표에서 <b>+15 / +10 / +5</b> 점수를 바로 더해 주세요!</div>
-        <div class="timer-big" id="timerDisplay">${timerSec}초</div>
-        <div style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
-          <button class="btn btn-green" onclick="startTimer()">▶ 시작</button>
-          <button class="btn btn-dark" onclick="stopTimer()">⏸ 일시정지</button>
-          <button class="btn btn-dark" onclick="resetTimer(60)">60초</button>
-          <button class="btn btn-dark" onclick="resetTimer(90)">90초</button>
-        </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">🎁 보너스 스테이지 · 블라인드 시간 맞추기</span>
+        <span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명</span>
       </div>
+      <h2 class="q-title">⏱️ <span style="color:var(--gold);">${target}초</span>라고 생각하는 순간 버튼을 눌러라!</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn ${target === 30 ? "btn-gold" : "btn-dark"}" onclick="setBonusTarget(30)">30초</button>
+        <button class="btn ${target === 45 ? "btn-gold" : "btn-dark"}" onclick="setBonusTarget(45)">45초</button>
+        <button class="btn ${target === 60 ? "btn-gold" : "btn-dark"}" onclick="setBonusTarget(60)">60초</button>
+        <input id="customSec" type="number" value="${target}" min="5" max="180" style="width:78px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:var(--surface-2);color:var(--text);font-size:14px;font-weight:700;">
+        <button class="btn btn-dark" onclick="setBonusTarget(document.getElementById('customSec').value)">시간 적용</button>
+        <button class="btn btn-green" onclick="startBonusAll()">▶ 다 같이 시작!</button>
+      </div>
+      ${state.revealed ? `
+        <div class="reveal-box">
+          <div style="font-weight:900;font-size:18px;margin-bottom:10px;">🏆 시간 맞추기 결과 (우측 순위표에서 보너스 점수를 눌러 주세요!)</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${ranked.length ? ranked.map((r, i) => `
+              <div class="rank-row" style="${i === 0 ? "border:1.5px solid var(--gold);background:var(--gold-soft);" : ""}">
+                <span><b>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`}</b> ${r.name}</span>
+                <span><b>${r.elapsed.toFixed(2)}초</b> (오차 ${r.diff.toFixed(2)}초)</span>
+              </div>
+            `).join("") : `<div style="color:var(--muted);">제출된 기록이 없어요.</div>`}
+          </div>
+        </div>
+      ` : `
+        <div class="mystery-box" style="text-align:center;color:var(--muted);">
+          ${started
+            ? `⏱️ 다 같이 카운트 중! 마음속으로 <b>${target}초</b> 세고 폰 버튼을 누르세요 (${doneCount}/${players.length}명 완료)`
+            : `목표 시간을 고른 뒤 <b>▶ 다 같이 시작!</b> 버튼을 누르면 모든 폰에서 동시에 시작돼요.`}
+        </div>
+      `}
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('s2', ${S2.length - 1})">← 2단계로</button>
-        <button class="btn btn-gold" onclick="jumpStage('s3', 0)">🐢 스테이지 3으로 →</button>
+        <div style="display:flex;gap:8px;">
+          ${!state.revealed ? `<button class="btn btn-green" onclick="revealBonus()">🏁 결과 공개하기</button>` : ""}
+          <button class="btn btn-gold" onclick="jumpStage('s3', 0)">🐢 스테이지 3으로 →</button>
+        </div>
       </div>
     `;
   } else if (state.stage === "s3") {
