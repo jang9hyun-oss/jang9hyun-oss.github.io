@@ -972,7 +972,7 @@ function syncHostBonusTimer() {
     const el = document.getElementById("hostTimerDisplay");
     if (sec < 3.0) {
       document.body.classList.remove("bonus-blind");
-      if (el) el.textContent = `${sec.toFixed(2)}초`;
+      if (el) el.textContent = `${Math.min(3, Math.floor(sec) + 1)}초`;
     } else {
       document.body.classList.add("bonus-blind");
       if (el) el.textContent = "";
@@ -1292,7 +1292,7 @@ function render() {
       ` : `
         <div class="bonus-board">
           <div class="bonus-live" ${blind ? `style="display:none"` : ""}>
-            <div class="bonus-timer" id="hostTimerDisplay">0.00초</div>
+            <div class="bonus-timer" id="hostTimerDisplay">1초</div>
           </div>
           <div class="bonus-blind-hint">🙈 숫자는 가려졌어요! 누르는 순간 여기에 표시돼요</div>
           <div class="bonus-done" id="bonusDone">완료 ${doneCount} / ${players.length}명</div>

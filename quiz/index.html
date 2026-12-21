@@ -487,7 +487,7 @@ function syncBonusTimer() {
       const el = document.getElementById("swDisplay");
       if (el) {
         if (sec < 3.0) {
-          el.textContent = `${sec.toFixed(2)}초`;
+          el.textContent = `${Math.min(3, Math.floor(sec) + 1)}초`;
           el.classList.remove("blind");
         } else {
           el.textContent = "";
@@ -734,7 +734,7 @@ function render() {
         <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · 진행 중!</span>
         <h2>⏱️ 시간을 맞춰라!</h2>
         <p class="desc" style="font-size:16px;font-weight:800;">목표 <span style="color:var(--accent);">${target}초</span></p>
-        <div id="swDisplay" class="sw-display">0.00초</div>
+        <div id="swDisplay" class="sw-display">1초</div>
         <p class="sw-hint">3초까지만 숫자가 보여요! 이제 목표 시간이 됐다고 생각되면 눌러 주세요 👇</p>
         <div class="sw-btn-wrap">
           <button class="sw-btn" aria-label="지금 ${target}초다! 누르기" onclick="stopStopwatch()">지금!</button>
