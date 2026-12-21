@@ -138,7 +138,7 @@
   .qr-live-fallback-desc { font-size: 13px; font-weight: 600; color: #CBE8D7; line-height: 1.5; }
   .qr-live-fallback .qr-btn { margin: 8px 0 2px; }
   .qr-live-fallback .qr-live-alt { margin-top: 2px; }
-  .hint-bar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 10px; }
+  .hint-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .hint-btn { background: #FFF8D6; border: 1.5px solid #E6B800; color: #6B4D00; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
   .hint-btn:disabled { background: #E9EFEA; border-color: #C9DFD2; color: #7C9285; cursor: not-allowed; }
   .drawer-grid {
@@ -409,7 +409,7 @@ const TIME_LIMIT_MS = 40 * 60 * 1000;
 let state = JSON.parse(localStorage.getItem("fsprime_esc_2027_v4") || "null") || {
   cur: 1, done: [false,false,false,false,false],
   drawers: [], ox: {}, crossed: [], trapFound: false, lockUntil: 0,
-  stageStart: {}, hintOpen: {}, qrUnlocked: {}, s3MissionDone: false,
+  stageStart: {}, hintOpen: {}, hintOpenAt: {}, hint2Open: {}, qrUnlocked: {}, s3MissionDone: false,
   startTime: null, deadline: null, overtimeAccepted: false, clearedAt: null,
   hostEpoch: null
 };
@@ -465,7 +465,21 @@ function openHint(st){
   const stTime = (state.stageStart && state.stageStart[st]) || Date.now();
   if(Date.now() < stTime + 180000) return;
   if(!state.hintOpen) state.hintOpen = {};
-  state.hintOpen[st] = true; save(); render();
+  if(state.hintOpen[st]) return;
+  if(!state.hintOpenAt) state.hintOpenAt = {};
+  state.hintOpen[st] = true;
+  state.hintOpenAt[st] = Date.now();
+  save(); render();
+}
+function openHint2(st){
+  if(st !== 2) return;
+  if(!(state.hintOpen && state.hintOpen[2])) return;
+  const at = Number(state.hintOpenAt && state.hintOpenAt[2]) || 0;
+  if(!at || Date.now() < at + 180000) return;
+  if(!state.hint2Open) state.hint2Open = {};
+  if(state.hint2Open[2]) return;
+  state.hint2Open[2] = true;
+  save(); render();
 }
 function tickHint(){
   if(hTimer){ clearInterval(hTimer); hTimer = null; }
@@ -474,29 +488,52 @@ function tickHint(){
   const btn = document.getElementById("hbtn");
   if(!btn) return;
   if(!state.stageStart) state.stageStart = {};
+  if(!state.hintOpen) state.hintOpen = {};
+  if(!state.hintOpenAt) state.hintOpenAt = {};
+  if(!state.hint2Open) state.hint2Open = {};
   if(!state.stageStart[st]){ state.stageStart[st] = Date.now(); save(); }
+  if(state.hintOpen[st] && !Number(state.hintOpenAt[st])){ state.hintOpenAt[st] = Date.now(); save(); }
   const startMs = state.stageStart[st];
-  const opened = state.hintOpen && state.hintOpen[st];
+  const opened = !!state.hintOpen[st];
+  const openedAt = Number(state.hintOpenAt[st]) || 0;
+  const hasSecond = (st === 2);
+  const secondOpen = !!(state.hint2Open && state.hint2Open[2]);
   const upd = ()=>{
     const b = document.getElementById("hbtn");
     if(!b){ clearInterval(hTimer); hTimer=null; return; }
+    let need = false;
     if(opened){
-      b.disabled = true; b.innerText = "💡 힌트 열림";
-      clearInterval(hTimer); hTimer=null; return;
-    }
-    const rem = Math.max(0, Math.ceil(((startMs + 180000) - Date.now())/1000));
-    if(rem > 0){
-      const mm = Math.floor(rem/60), ss = String(rem%60).padStart(2,"0");
-      b.disabled = true; b.innerText = `🔒 힌트 (${mm}분 ${ss}초 후)`;
+      b.disabled = true; b.innerText = hasSecond ? "💡 1차 힌트 열림" : "💡 힌트 열림";
     } else {
-      b.disabled = false; b.innerText = "💡 힌트 보기";
-      clearInterval(hTimer); hTimer=null;
+      const rem = Math.max(0, Math.ceil(((startMs + 180000) - Date.now())/1000));
+      if(rem > 0){
+        need = true;
+        const mm = Math.floor(rem/60), ss = String(rem%60).padStart(2,"0");
+        b.disabled = true; b.innerText = `${hasSecond ? "🔒 1차 힌트" : "🔒 힌트"} (${mm}분 ${ss}초 후)`;
+      } else {
+        b.disabled = false; b.innerText = hasSecond ? "💡 1차 힌트 보기" : "💡 힌트 보기";
+      }
     }
+    const b2 = document.getElementById("hbtn2");
+    if(hasSecond && opened && b2){
+      if(secondOpen){
+        b2.disabled = true; b2.innerText = "💡 2차 힌트 열림";
+      } else {
+        const rem2 = Math.max(0, Math.ceil(((openedAt + 180000) - Date.now())/1000));
+        if(rem2 > 0){
+          need = true;
+          const m2 = String(Math.floor(rem2/60)).padStart(2,"0"), s2 = String(rem2%60).padStart(2,"0");
+          b2.disabled = true; b2.innerText = `🔒 2차 힌트 (${m2}:${s2} 후)`;
+        } else {
+          b2.disabled = false; b2.innerText = "💡 2차 힌트 보기";
+        }
+      }
+    }
+    if(!need){ clearInterval(hTimer); hTimer = null; }
   };
   upd();
-  if(!opened && (startMs + 180000 > Date.now())){
-    hTimer = setInterval(upd, 500);
-  }
+  const needNow = (!opened && (startMs + 180000 > Date.now())) || (hasSecond && opened && !secondOpen && (openedAt + 180000 > Date.now()));
+  if(needNow && !hTimer) hTimer = setInterval(upd, 500);
 }
 function startCooldown(){
   state.lockUntil = Date.now() + 20000;
@@ -555,7 +592,7 @@ function go(i){
 
 let resetArmed = false;
 function blankState(hostEpoch){
-  return { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, qrUnlocked:{}, s3MissionDone:false, startTime:null, deadline:null, overtimeAccepted:false, clearedAt:null, hostEpoch: hostEpoch === undefined ? null : hostEpoch };
+  return { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, hintOpenAt:{}, hint2Open:{}, qrUnlocked:{}, s3MissionDone:false, startTime:null, deadline:null, overtimeAccepted:false, clearedAt:null, hostEpoch: hostEpoch === undefined ? null : hostEpoch };
 }
 function resetGame(){
   const btn = document.querySelector(".reset-link");
@@ -981,8 +1018,9 @@ function render(){
           <div class="talk-line">"나는 양 끝 번호에 있지 않았어."</div>
         </div>
       </div>
-      ${(state.hintOpen&&state.hintOpen[2])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> 다은이는 ②번에 있지 않았어요!</div>':''}
-      <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button></div>
+      ${(state.hintOpen&&state.hintOpen[2])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>1차 힌트:</b> 다은이는 ②번에 있지 않았어요!</div>':''}
+      ${(state.hintOpen&&state.hintOpen[2]&&state.hint2Open&&state.hint2Open[2])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>2차 힌트:</b> 민경이는 ④번에 있지 않았어요!</div>':''}
+      <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button>${(state.hintOpen&&state.hintOpen[2])?'<button class="hint-btn" id="hbtn2" onclick="openHint2(2)"></button>':''}</div>
       ${tbl}
       <div class="ans-row">
         <input class="ans-in" id="ans2" placeholder="정답 입력">
