@@ -956,28 +956,28 @@ function render(){
       <div class="talk-list">
         <div class="talk-card">
           <div class="talk-head"><span class="talk-name">⚽ 성연</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">14번=민정</span>':''}</div>
-          <div class="talk-line">"<span class="em-red">[유니폼 14번]</span>은 ③번에 있었어."</div>
-          <div class="talk-line">"나는 <span class="em-red">[유니폼 11번]</span>보다 큰 번호에 있었어."</div>
+          <div class="talk-line">"<span class="em-red">[유니폼 14번]</span>은 홀수 번호에 있었어."</div>
+          <div class="talk-line">"나는 민경이보다 큰 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 연주</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">8인=①</span>':''}</div>
-          <div class="talk-line">"나는 <span class="em-red">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>
-          <div class="talk-line">"다은은 ④번에 있지 않았어."</div>
+          <div class="talk-head"><span class="talk-name">⚽ 연주</span></div>
+          <div class="talk-line">"다은과 민경의 번호 차이는 3이야."</div>
+          <div class="talk-line">"성연은 짝수 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 민경</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">뜰=⑤</span>':''}</div>
-          <div class="talk-line">"나는 <span class="em-red">[바깥 공기가 닿는 뜰]</span>에 있었어."</div>
-          <div class="talk-line">"민정은 <span class="em-red">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>
+          <div class="talk-head"><span class="talk-name">⚽ 민경</span></div>
+          <div class="talk-line">"나는 홀수 번호에 있었어."</div>
+          <div class="talk-line">"민정은 나보다 작은 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 다은</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">13번=성연</span>':''}</div>
-          <div class="talk-line">"<span class="em-red">[유니폼 13번]</span>은 나 바로 앞 번호에 있었어."</div>
-          <div class="talk-line">"연주와 나는 양 끝에 있었어."</div>
+          <div class="talk-head"><span class="talk-name">⚽ 다은</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">8인=① · 13번=성연</span>':''}</div>
+          <div class="talk-line">"연주는 <span class="em-red">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>
+          <div class="talk-line">"<span class="em-red">[유니폼 13번]</span>은 바로 내 앞 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 민정</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">부엌=②</span>':''}</div>
-          <div class="talk-line">"민경은 <span class="em-red">[맛있는 요리가 시작되는 곳]</span>에 있었어."</div>
-          <div class="talk-line">"나는 ①번에 있지 않았어."</div>
+          <div class="talk-head"><span class="talk-name">⚽ 민정</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">요리=②</span>':''}</div>
+          <div class="talk-line">"민경은 <span class="em-red">[맛있는 요리가 시작되는 곳]</span>이나 그 앞 번호에 있었어."</div>
+          <div class="talk-line">"나는 양 끝 번호에 있지 않았어."</div>
         </div>
       </div>
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button></div>
