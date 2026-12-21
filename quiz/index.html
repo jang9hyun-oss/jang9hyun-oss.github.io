@@ -386,6 +386,33 @@
     background: var(--accent-soft); border: 1px solid rgba(240, 78, 67, 0.28);
     color: var(--accent-deep); font-size: 14px; font-weight: 800;
   }
+  /* STAGE 4 · 우리의 이야기 (팀원 1명 선택 + 이유 한 줄) */
+  .s4-field-label { font-size: 13.5px; font-weight: 800; color: var(--accent-deep); margin: 8px 0 0; }
+  .s4-field-label small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .s4-reason-input { margin-top: 8px; resize: none; line-height: 1.5; }
+  .s4-votes-title { font-size: 14px; font-weight: 800; color: var(--muted); }
+  .s4-mypick {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .s4-myreason {
+    margin-top: 6px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text);
+  }
+  /* 3번 공감 투표: 다른 멤버 목표 카드 목록 */
+  .s4-goal-list { display: flex; flex-direction: column; gap: 10px; }
+  .s4-goal-pick {
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; width: 100%;
+    border: 1.5px solid var(--line-strong); background: var(--surface-2); border-radius: 16px;
+    padding: 13px 14px; font-family: inherit; color: var(--text); cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+  }
+  .s4-goal-pick:active { transform: scale(0.985); }
+  .s4-goal-pick .s4-gp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .s4-goal-pick .s4-gp-name { font-size: 16px; font-weight: 900; color: var(--accent-deep); }
+  .s4-goal-pick .s4-gp-goal { font-size: 15.5px; font-weight: 600; line-height: 1.5; color: var(--text); }
+  .s4-goal-pick .s4-gp-mark { font-size: 12.5px; font-weight: 900; color: #FFFFFF; background: var(--accent); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  .s4-goal-pick.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 6px 16px rgba(240, 78, 67, 0.14); }
   /* 축하 콘페티 */
   #confettiLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
   .confetti-piece {
@@ -421,6 +448,9 @@
 const S1 = window.FS_S3_DATA; // 1단계: 텔레파시
 const S2 = window.FS_S1_DATA; // 2단계: 가짜 회원
 const S3 = window.FS_S2_DATA; // 3단계: 프라임거북스프
+const S4 = window.FS_S4_DATA || []; // 4단계: 우리의 이야기
+const S4_GOAL_IDX = Math.max(0, S4.findIndex(x => x.type === "goal_text"));
+const S4_GOAL_RK = "s4_" + S4_GOAL_IDX; // 3번 목표가 저장되는 라운드 키 (s4_2)
 const BONUS_ROUNDS = [
   { target: 10, points: 5 },
   { target: 45, points: 10 },
@@ -457,6 +487,11 @@ const INTRO_META = {
     badge: "STAGE 3", title: "프라임거북스프",
     wait: "잠시 후 3단계가 시작돼요!",
     bullets: ["우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!", "진행자에게 <b>예/아니오</b>로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 <b>+15점</b>!"]
+  },
+  s4_intro: {
+    badge: "STAGE 4", title: "우리의 이야기",
+    wait: "잠시 후 4단계가 시작돼요!",
+    bullets: ["1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 <b>2027년 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
   }
 };
 
@@ -495,6 +530,7 @@ let localBonusStartPerf = 0;
 let lastSeenBonusStartAt = 0;
 let swRaf = null;
 let editingName = false; // 입장 완료 화면에서 '이름 수정하기'를 눌러 입장 카드로 돌아온 상태
+let s4Draft = { rk: "", choice: "", reason: "" }; // STAGE 4 작성 중인 선택·이유 (상태 수신으로 다시 그려져도 유지)
 
 function scheduleReconnect(ms) {
   if (reconnectTimer) return;
@@ -652,6 +688,86 @@ function submitVote(choice) {
   render();
   if (conn && conn.open) {
     conn.send({ type: "vote", pid: playerId, roundKey: rk, choice });
+  }
+}
+
+// ── STAGE 4 · 우리의 이야기: 팀원 1명 선택 + 이유 한 줄 ──
+function s4Options() {
+  return getPlayersArr().filter(p => p.id !== playerId).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+}
+
+function s4UpdateSubmitBtn() {
+  const btn = document.getElementById("s4SubmitBtn");
+  if (!btn) return;
+  const q = S4[state.idx] || {};
+  const needPick = q.type !== "goal_text";
+  const ok = (!needPick || Boolean(s4Draft.choice)) && Boolean(String(s4Draft.reason || "").trim());
+  btn.disabled = !ok;
+  btn.style.opacity = ok ? "1" : "0.45";
+  btn.style.cursor = ok ? "pointer" : "default";
+}
+
+function pickS4(targetId) {
+  s4Draft.choice = targetId;
+  document.querySelectorAll("#playCard .pick-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.pid === targetId);
+  });
+  s4UpdateSubmitBtn();
+}
+
+function onS4ReasonInput(el) {
+  s4Draft.reason = el.value;
+  s4UpdateSubmitBtn();
+}
+
+function submitS4() {
+  if (state.stage !== "s4" || state.revealed) return;
+  const q = S4[state.idx] || {};
+  const rk = `s4_${state.idx}`;
+  if (s4Draft.rk !== rk) return;
+  if (q.type === "goal_text") {
+    // 3번: 2027년 나의 목표 한 줄 (사람 선택 없음)
+    const goal = String(s4Draft.reason || "").trim().slice(0, 80);
+    if (!goal) return;
+    if (!state.s4Goals) state.s4Goals = {};
+    if (!state.s4Goals[rk]) state.s4Goals[rk] = {};
+    if (state.s4Goals[rk][playerId] !== undefined) return;
+    state.s4Goals[rk][playerId] = goal;
+    render();
+    if (conn && conn.open) {
+      conn.send({ type: "s4_submit", pid: playerId, roundKey: rk, goal });
+    }
+    return;
+  }
+  const choice = s4Draft.choice;
+  const reason = String(s4Draft.reason || "").trim().slice(0, 60);
+  if (!choice || !reason || choice === playerId) return;
+  if (!s4Options().some(o => o.id === choice)) return;
+  if (!state.votes) state.votes = {};
+  if (!state.votes[rk]) state.votes[rk] = {};
+  if (state.votes[rk][playerId] !== undefined) return;
+  state.votes[rk][playerId] = choice;
+  if (!state.s4Reasons) state.s4Reasons = {};
+  if (!state.s4Reasons[rk]) state.s4Reasons[rk] = {};
+  state.s4Reasons[rk][playerId] = reason;
+  render();
+  if (conn && conn.open) {
+    conn.send({ type: "s4_submit", pid: playerId, roundKey: rk, targetId: choice, reason });
+  }
+}
+
+// 3번 공감 투표: 본인 목표를 뺀 다른 멤버 목표 1개에 공감 (결과 공개 전에는 다른 목표로 바꿀 수 있음)
+function voteS4Goal(targetId) {
+  if (state.stage !== "s4_goal_vote") return;
+  if (!targetId || targetId === playerId) return;
+  const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+  if (goalsMap[targetId] === undefined) return;
+  if (!state.s4GoalVotes) state.s4GoalVotes = {};
+  if (state.s4GoalVotes[playerId] === targetId) return;
+  state.s4GoalVotes[playerId] = targetId;
+  render();
+  if (conn && conn.open) {
+    conn.send({ type: "s4_goal_vote", pid: playerId, targetId });
   }
 }
 
@@ -871,6 +987,9 @@ function render() {
 
   const players = getPlayersArr();
   const card = document.getElementById("playCard");
+  // STAGE 4 입력 폼은 그린 대상(질문·멤버 목록)이 그대로면 다시 그리지 않는다(입력 중 포커스·글 유지)
+  const prevS4Sig = card.dataset.s4sig || "";
+  card.dataset.s4sig = "";
 
   if (!connected) {
     card.innerHTML = `
@@ -1062,6 +1181,189 @@ function render() {
       ${state.idx >= S3.length - 1
         ? `<div class="final-teaser">🏆 최종 순위는 곧 시상식에서 역순 공개! 두구두구...</div>`
         : renderRankHTML(players)}
+    `;
+  } else if (state.stage === "s4") {
+    const q = S4[state.idx] || S4[0];
+    const isGoal = q.type === "goal_text";
+    const s4rk = `s4_${state.idx}`;
+    const s4Votes = (state.votes && state.votes[s4rk]) || {};
+    const s4ReasonsMap = (state.s4Reasons && state.s4Reasons[s4rk]) || {};
+    const s4GoalsMap = (state.s4Goals && state.s4Goals[s4rk]) || {};
+    const myPick = s4Votes[playerId];
+    const myReason = s4ReasonsMap[playerId] || "";
+    const myGoal = s4GoalsMap[playerId];
+    const goalDoneCount = players.filter(p => s4GoalsMap[p.id] !== undefined).length;
+
+    if (isGoal) {
+      // 3번 문제(2027년 나의 목표): 사람 선택 없이 자기 목표 한 줄만 제출
+      if (myGoal !== undefined) {
+        card.innerHTML = `
+          <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
+          <div class="result-box ok" style="margin-bottom:12px;">
+            <div class="result-emoji">✅</div>
+            <div class="result-title">목표 작성 완료!</div>
+            <div class="result-sub">진행자 화면에서 같이 확인해요 (${goalDoneCount}/${players.length}명)</div>
+          </div>
+          <div class="s4-mypick">
+            <div style="font-size:13px;font-weight:800;color:var(--muted);">내 2027년 목표</div>
+            <div class="s4-myreason" style="margin-top:2px;">🎯 ${escapeHTML(myGoal)}</div>
+          </div>
+        `;
+        return;
+      }
+      const sig = `s4goal|${state.idx}|${players.length}`;
+      if (prevS4Sig === sig) {
+        card.dataset.s4sig = sig;
+        const hint = document.getElementById("s4DoneHint");
+        if (hint) hint.textContent = `${goalDoneCount}/${players.length}명 작성 완료`;
+        return;
+      }
+      if (s4Draft.rk !== s4rk) s4Draft = { rk: s4rk, choice: "", reason: "" };
+      card.dataset.s4sig = sig;
+      card.innerHTML = `
+        <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 목표 한 줄</span>
+        <h2 style="font-size:20px;line-height:1.4;">${q.q}</h2>
+        <div class="s4-field-label">2027년 나의 목표 <small>한 줄로 적어 주세요 🎯</small></div>
+        <textarea id="s4Reason" class="input-box s4-reason-input" maxlength="80" rows="2" placeholder="예: 2027년엔 꼭 골 넣고, 팀이랑 같이 우승 가자!" oninput="onS4ReasonInput(this)">${escapeHTML(s4Draft.reason)}</textarea>
+        <button type="button" id="s4SubmitBtn" class="btn btn-gold" style="margin-top:12px;" onclick="submitS4()">제출하기</button>
+        <p class="desc" id="s4DoneHint" style="margin-top:8px;text-align:center;font-size:12.5px;">${goalDoneCount}/${players.length}명 작성 완료</p>
+      `;
+      s4UpdateSubmitBtn();
+      return;
+    }
+
+    if (state.revealed) {
+      // 참가자 폰에는 득표 결과만 깔끔히(이유는 진행자 노트북에서 클릭해 읽는다) · 실시간 순위표는 띄우지 않는다
+      const counts = {};
+      players.forEach(p => { counts[p.id] = 0; });
+      Object.values(s4Votes).forEach(t => { if (counts[t] !== undefined) counts[t]++; });
+      const mine = counts[playerId] || 0;
+      const gained = mine * q.points;
+      const sorted = players.slice().sort((a, b) => (counts[b.id] - counts[a.id]) || a.name.localeCompare(b.name, "ko"));
+      card.innerHTML = `
+        <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 결과</span>
+        <div class="result-box ${mine > 0 ? "ok" : "wait"}" style="margin-bottom:12px;">
+          <div class="result-emoji">${mine > 0 ? "💌" : "🫧"}</div>
+          <div class="result-title">${mine > 0 ? `내가 받은 표 ${mine}표! (+${gained}점)` : "이번엔 내게 온 표가 없어요"}</div>
+          <div class="result-sub">${escapeHTML(q.q)}</div>
+        </div>
+        <div class="s4-votes-title">이번 질문 득표 결과</div>
+        <div class="rank-list">
+          ${sorted.map(p => {
+            const n = counts[p.id] || 0;
+            return `
+              <div class="rank-row ${p.id === playerId ? "me" : ""}" style="${n > 0 ? "" : "opacity:0.55;"}">
+                <span><b>${n}표</b> ${escapeHTML(p.name)}${p.id === playerId ? " (나)" : ""}</span>
+                <b style="color:${n > 0 ? "var(--accent-deep)" : "var(--muted)"};">+${n * q.points}점</b>
+              </div>`;
+          }).join("")}
+        </div>
+        <p class="desc" style="margin-top:12px;text-align:center;">다음 질문을 기다려 주세요 💌</p>
+      `;
+      return;
+    }
+
+    if (myPick !== undefined) {
+      const pickedName = (state.players[myPick] && state.players[myPick].name) || "팀원";
+      card.innerHTML = `
+        <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
+        <div class="result-box ok" style="margin-bottom:12px;">
+          <div class="result-emoji">✅</div>
+          <div class="result-title">작성 완료!</div>
+          <div class="result-sub">다른 멤버들을 기다리는 중... (${votedCount}/${players.length}명)</div>
+        </div>
+        <div class="s4-mypick">
+          <div style="font-size:13px;font-weight:800;color:var(--muted);">내가 고른 팀원</div>
+          <div style="font-size:20px;font-weight:900;color:var(--accent-deep);">${escapeHTML(pickedName)}</div>
+          <div class="s4-myreason">💌 ${escapeHTML(myReason)}</div>
+        </div>
+      `;
+      return;
+    }
+
+    const opts = s4Options();
+    const sig = `s4|${state.idx}|${players.length}|${opts.map(o => o.id).join(",")}`;
+    if (prevS4Sig === sig) {
+      card.dataset.s4sig = sig;
+      const hint = document.getElementById("s4DoneHint");
+      if (hint) hint.textContent = `${votedCount}/${players.length}명 작성 완료`;
+      return;
+    }
+    if (s4Draft.rk !== s4rk) s4Draft = { rk: s4rk, choice: "", reason: "" };
+    if (s4Draft.choice && !opts.some(o => o.id === s4Draft.choice)) s4Draft.choice = "";
+    card.dataset.s4sig = sig;
+    card.innerHTML = `
+      <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 1표당 ${q.points}점</span>
+      <h2 style="font-size:20px;line-height:1.4;">${q.q}</h2>
+      <div class="s4-field-label">팀원 1명 고르기</div>
+      <div class="pick-grid">
+        ${opts.length ? opts.map(o => `
+          <button type="button" class="pick-btn ${s4Draft.choice === o.id ? "active" : ""}" data-pid="${o.id}" onclick="pickS4('${o.id}')">${escapeHTML(o.name)}</button>
+        `).join("") : `<div class="desc">고를 수 있는 팀원이 아직 없어요.</div>`}
+      </div>
+      <div class="s4-field-label" style="margin-top:18px;">이유 한 줄 <small>누군가 보낸 편지 💌로 전해져요</small></div>
+      <textarea id="s4Reason" class="input-box s4-reason-input" maxlength="60" rows="2" placeholder="예: 늘 먼저 와서 준비해 줘서 고마워!" oninput="onS4ReasonInput(this)">${escapeHTML(s4Draft.reason)}</textarea>
+      <button type="button" id="s4SubmitBtn" class="btn btn-gold" style="margin-top:12px;" onclick="submitS4()">제출하기</button>
+      <p class="desc" id="s4DoneHint" style="margin-top:8px;text-align:center;font-size:12.5px;">${votedCount}/${players.length}명 작성 완료</p>
+    `;
+    s4UpdateSubmitBtn();
+    return;
+  } else if (state.stage === "s4_goal_vote") {
+    // STAGE 4 · 3번 공감 투표: 본인 목표를 뺀 다른 멤버들의 목표 중 가장 공감 가는 1개 선택
+    const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+    const gVotes = state.s4GoalVotes || {};
+    const myVoteT = gVotes[playerId];
+    const gvDone = players.filter(p => gVotes[p.id] !== undefined).length;
+    const others = players.filter(p => p.id !== playerId && goalsMap[p.id] !== undefined)
+      .sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    const pickedName = myVoteT && state.players[myVoteT] ? state.players[myVoteT].name : "";
+    card.innerHTML = `
+      <span class="badge">4단계 · 우리의 이야기 3/3 · 공감 투표</span>
+      <h2 style="font-size:19px;line-height:1.4;">가장 공감 가는 2027년 목표 1개를 골라 주세요 💌</h2>
+      ${myVoteT !== undefined
+        ? `<div class="result-box ok" style="margin:10px 0 12px;padding:14px;">
+            <div class="result-title" style="font-size:17px;">✅ 공감 투표 완료!</div>
+            <div class="result-sub">${escapeHTML(pickedName)}의 목표에 공감 (${gvDone}/${players.length}명) · 다른 목표를 누르면 바꿀 수 있어요</div>
+          </div>`
+        : `<p class="desc" style="margin-bottom:10px;">내가 쓴 목표는 빼고, 다른 멤버들의 목표를 읽고 하나를 골라요!</p>`}
+      <div class="s4-goal-list">
+        ${others.length ? others.map(p => `
+          <button type="button" class="s4-goal-pick ${myVoteT === p.id ? "active" : ""}" data-pid="${p.id}" onclick="voteS4Goal('${p.id}')">
+            <span class="s4-gp-top"><span class="s4-gp-name">${escapeHTML(p.name)}</span>${myVoteT === p.id ? `<span class="s4-gp-mark">💌 공감!</span>` : ""}</span>
+            <span class="s4-gp-goal">${escapeHTML(goalsMap[p.id])}</span>
+          </button>
+        `).join("") : `<div class="result-box wait">아직 다른 멤버들의 목표가 없어요.</div>`}
+      </div>
+    `;
+  } else if (state.stage === "s4_goal_result") {
+    // STAGE 4 · 3번 공감 결과: 받은 공감 표 결과만 깔끔히 (득표 결과 · 실시간 순위표는 띄우지 않는다)
+    const q3 = S4[S4_GOAL_IDX] || S4[S4.length - 1];
+    const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+    const counts = state.s4GoalCounts || {};
+    const gVotes = state.s4GoalVotes || {};
+    const myVoteT = gVotes[playerId];
+    const writers = players.filter(p => goalsMap[p.id] !== undefined)
+      .sort((a, b) => (Number(counts[b.id] || 0) - Number(counts[a.id] || 0)) || a.name.localeCompare(b.name, "ko"));
+    const mine = Number(counts[playerId] || 0);
+    card.innerHTML = `
+      <span class="badge">4단계 · 우리의 이야기 3/3 · 공감 결과</span>
+      <div class="result-box ${mine > 0 ? "ok" : "wait"}" style="margin-bottom:12px;">
+        <div class="result-emoji">🎯</div>
+        <div class="result-title">${mine > 0 ? `내 목표에 공감 ${mine}표! (+${mine * q3.points}점)` : "내 목표에 아직 공감 표가 없어요"}</div>
+        <div class="result-sub">${myVoteT && state.players[myVoteT] ? `💌 내가 공감한 목표: ${escapeHTML(state.players[myVoteT].name)}` : ""}</div>
+      </div>
+      <div class="s4-votes-title">2027년 목표 공감 결과</div>
+      <div class="rank-list">
+        ${writers.map(p => {
+          const n = Number(counts[p.id] || 0);
+          return `
+            <div class="rank-row ${p.id === playerId ? "me" : ""}" style="${n > 0 ? "" : "opacity:0.55;"}">
+              <span><b>${n}표</b> ${escapeHTML(p.name)}${p.id === playerId ? " (나)" : ""}</span>
+              <b style="color:${n > 0 ? "var(--accent-deep)" : "var(--muted)"};">+${n * q3.points}점</b>
+            </div>`;
+        }).join("")}
+      </div>
+      <div class="final-teaser">🏆 최종 순위는 곧 시상식에서 역순 공개! 두구두구...</div>
     `;
   } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
     const label = state.stage === "s1_rank" ? "1단계 완료 · 중간 순위"

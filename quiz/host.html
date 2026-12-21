@@ -804,6 +804,65 @@
     0% { transform: translateY(18px) scale(0.92); opacity: 0; }
     100% { transform: translateY(0) scale(1); opacity: 1; }
   }
+  /* ── STAGE 4 · 우리의 이야기 (감동 질문 투표 + 이유/목표 클릭 공개) ── */
+  .s4-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-content: start; }
+  .s4-card {
+    background: #FFFFFF; border: 1.5px solid var(--line-strong); border-radius: 20px;
+    padding: 18px 20px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    user-select: none;
+  }
+  .s4-card:hover { border-color: var(--accent); }
+  .s4-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .s4-card.open { border-color: var(--accent); box-shadow: 0 12px 26px rgba(240, 78, 67, 0.14); }
+  .s4-card.lead { background: linear-gradient(180deg, #FFF6F4 0%, #FFFFFF 70%); border-color: rgba(240, 78, 67, 0.45); }
+  .s4-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .s4-card .s4-name { font-size: 28px; font-weight: 900; color: var(--text); line-height: 1.2; }
+  .s4-card .s4-count { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .s4-card .s4-count b { font-size: 28px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .s4-card .s4-count span { font-size: 15px; font-weight: 800; color: var(--accent-deep); }
+  .s4-card .s4-toggle {
+    align-self: flex-start; padding: 6px 13px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid rgba(240, 78, 67, 0.28);
+    color: var(--accent-deep); font-size: 14px; font-weight: 800; white-space: nowrap;
+  }
+  .s4-card.open .s4-toggle { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .s4-card .s4-toggle.muted { background: var(--surface-2); border-color: var(--line); color: var(--muted); }
+  .s4-reasons { display: flex; flex-direction: column; gap: 8px; animation: s4Open 220ms ease both; }
+  .s4-reason {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px;
+    padding: 11px 14px; font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--text);
+  }
+  .s4-reason .s4-heart { flex: none; font-size: 18px; line-height: 1.5; }
+  @keyframes s4Open { 0% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
+  .s4-empty { padding: 40px 24px; border-radius: 20px; background: var(--surface-2); border: 1px dashed var(--line-strong); text-align: center; font-size: 20px; font-weight: 800; color: var(--muted); }
+  /* 3번 문제(2027년 목표): 멤버 카드 2열 · 클릭하면 목표가 짠! 열림 */
+  .s4-grid.goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s4-card.goal .s4-card-head { align-items: center; }
+  .s4-goal-hidden {
+    border: 1.5px dashed var(--line-strong); border-radius: 14px; background: var(--surface-2);
+    padding: 16px 14px; text-align: center; font-size: 16px; font-weight: 800; color: var(--muted); letter-spacing: -0.01em;
+  }
+  .s4-goal-box {
+    display: flex; flex-direction: column; gap: 6px; border-radius: 16px; padding: 14px 16px 16px;
+    background: linear-gradient(180deg, #FFF6F4 0%, #FFFFFF 100%); border: 1.5px solid rgba(240, 78, 67, 0.40);
+    animation: s4GoalPop 300ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+  .s4-goal-tag { font-size: 13px; font-weight: 900; color: var(--accent-deep); letter-spacing: 0.01em; }
+  .s4-goal-text { font-size: 25px; font-weight: 900; line-height: 1.42; color: var(--text); }
+  @keyframes s4GoalPop { 0% { opacity: 0; transform: scale(0.94) translateY(6px); } 100% { opacity: 1; transform: none; } }
+  /* 3번 공감 투표 헤더: 질문 + 실시간 '공감 투표 완료 N / M명' 카운터 */
+  .s4-vote-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .s4-vote-count {
+    display: flex; align-items: baseline; gap: 12px; padding: 10px 20px; border-radius: 16px;
+    background: var(--surface-2); border: 1.5px solid var(--line-strong);
+  }
+  .s4-vote-count.done { background: var(--accent-soft); border-color: rgba(240, 78, 67, 0.45); }
+  .s4-vc-label { font-size: 17px; font-weight: 900; color: var(--muted); letter-spacing: 0.01em; }
+  .s4-vote-count.done .s4-vc-label { color: var(--accent-deep); }
+  .s4-vc-num { font-size: 38px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
+  .s4-vc-num .total { font-size: 0.55em; font-weight: 800; opacity: 0.8; }
   /* 축하 콘페티 */
   #confettiLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
   .confetti-piece {
@@ -852,6 +911,9 @@
 const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시 (6문제 x 10점 = 60점)
 const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기 (4문제 x 15점 = 60점)
 const S3 = window.FS_S2_DATA; // 3단계: 프라임거북스프 (4문제 x 15점 = 60점)
+const S4 = window.FS_S4_DATA || []; // 4단계: 우리의 이야기 (1·2번 투표+이유, 3번 2027년 목표+공감 투표)
+const S4_GOAL_IDX = Math.max(0, S4.findIndex(x => x.type === "goal_text"));
+const S4_GOAL_RK = "s4_" + S4_GOAL_IDX; // 3번 목표가 저장되는 라운드 키 (s4_2)
 const BONUS_ROUNDS = [
   { target: 10, points: 5, label: "1라운드 · 10초" },
   { target: 45, points: 10, label: "2라운드 · 45초" },
@@ -915,6 +977,18 @@ const INTRO_META = {
     playerTitle: "프라임거북스프",
     playerWait: "잠시 후 3단계가 시작돼요!",
     playerBullets: ["우리 팀 실제 이야기로 만든 추리 게임이에요!", "진행자에게 예/아니오로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 +15점!"]
+  },
+  s4_intro: {
+    title: "STAGE 4 · 우리의 이야기",
+    bullets: [
+      "1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)",
+      "3번: 각자 <b>2027년 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)",
+      "결과는 카드를 <b>하나씩 클릭</b>해서 같이 읽어요!"
+    ],
+    prev: ["s3_answer", S3.length - 1], next: ["s4", 0],
+    playerTitle: "우리의 이야기",
+    playerWait: "잠시 후 4단계가 시작돼요!",
+    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 2027년 목표 한 줄 적기 🎯 → 다른 멤버 목표에 공감 투표 (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
   }
 };
 
@@ -942,7 +1016,7 @@ function calcBonusAwards(results, target, basePoints) {
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 const STORE_KEY = "fsprime_host_state_v2";
 const QUIZ_URL = "https://jang9hyun-oss.github.io/quiz/";
-const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "s3_answer", "final"];
+const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "s3_answer", "s4_intro", "s4", "s4_goal_vote", "s4_goal_result", "final"];
 
 let peer = null;
 const conns = new Map();
@@ -951,7 +1025,7 @@ let state = loadState();
 let bonusTarget = 10.00;
 
 function defaultState() {
-  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, players: {}, votes: {}, finalRevealStep: 0 };
+  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, s4Reasons: {}, s4Scored: {}, s4Goals: {}, s4GoalVotes: {}, s4GoalScored: false, s4GoalCounts: {}, players: {}, votes: {}, finalRevealStep: 0 };
 }
 
 function loadState() {
@@ -966,6 +1040,13 @@ function loadState() {
       if (!saved.votes) saved.votes = {};
       if (!saved.bonusResults) saved.bonusResults = {};
       if (!saved.s3Winners) saved.s3Winners = {};
+      if (!saved.s4Reasons || typeof saved.s4Reasons !== "object") saved.s4Reasons = {};
+      if (!saved.s4Scored || typeof saved.s4Scored !== "object") saved.s4Scored = {};
+      if (!saved.s4Goals || typeof saved.s4Goals !== "object") saved.s4Goals = {};
+      if (!saved.s4GoalVotes || typeof saved.s4GoalVotes !== "object") saved.s4GoalVotes = {};
+      if (!saved.s4GoalCounts || typeof saved.s4GoalCounts !== "object") saved.s4GoalCounts = {};
+      saved.s4GoalScored = Boolean(saved.s4GoalScored);
+      delete saved.s4Kudos;
       saved.finalRevealStep = [0, 1, 2, 3].includes(Number(saved.finalRevealStep)) ? Number(saved.finalRevealStep) : 0;
       delete saved.s2TruthOpen;
       return saved;
@@ -1007,6 +1088,38 @@ function initPeer() {
         if (state.revealed && msg.roundKey === currentRoundKey()) return;
         if (!state.votes[msg.roundKey]) state.votes[msg.roundKey] = {};
         state.votes[msg.roundKey][msg.pid] = msg.choice;
+        saveAndBroadcast();
+      } else if (msg.type === "s4_submit" && msg.pid && msg.roundKey) {
+        // STAGE 4: vote_reason = 팀원 1명(targetId) 투표 + 이유 한 줄 / goal_text = 2027년 목표 한 줄(goal)
+        if (state.stage !== "s4" || msg.roundKey !== currentRoundKey() || state.revealed) return;
+        if (!state.players[msg.pid]) return;
+        const q = S4[state.idx] || {};
+        if (q.type === "goal_text") {
+          const goal = String(msg.goal == null ? "" : msg.goal).trim().slice(0, 80);
+          if (!goal) return;
+          if (!state.s4Goals) state.s4Goals = {};
+          if (!state.s4Goals[msg.roundKey]) state.s4Goals[msg.roundKey] = {};
+          if (state.s4Goals[msg.roundKey][msg.pid] !== undefined) return;
+          state.s4Goals[msg.roundKey][msg.pid] = goal;
+          saveAndBroadcast();
+        } else {
+          if (!msg.targetId || !state.players[msg.targetId]) return;
+          if (!state.votes[msg.roundKey]) state.votes[msg.roundKey] = {};
+          if (state.votes[msg.roundKey][msg.pid] !== undefined) return;
+          state.votes[msg.roundKey][msg.pid] = msg.targetId;
+          if (!state.s4Reasons) state.s4Reasons = {};
+          if (!state.s4Reasons[msg.roundKey]) state.s4Reasons[msg.roundKey] = {};
+          state.s4Reasons[msg.roundKey][msg.pid] = String(msg.reason == null ? "" : msg.reason).trim().slice(0, 60);
+          saveAndBroadcast();
+        }
+      } else if (msg.type === "s4_goal_vote" && msg.pid && msg.targetId) {
+        // STAGE 4 · 3번 공감 투표: 본인 목표 제외, 다른 멤버 목표 1개에 공감 (결과 공개 전까지 바꿀 수 있음)
+        if (state.stage !== "s4_goal_vote") return;
+        if (!state.players[msg.pid] || !state.players[msg.targetId] || msg.pid === msg.targetId) return;
+        const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+        if (goalsMap[msg.targetId] === undefined) return;
+        if (!state.s4GoalVotes) state.s4GoalVotes = {};
+        state.s4GoalVotes[msg.pid] = msg.targetId;
         saveAndBroadcast();
       } else if (msg.type === "bonus_submit" && msg.pid && typeof msg.elapsed === "number") {
         const rk = currentRoundKey();
@@ -1187,12 +1300,101 @@ function revealCurrentRound(skipSave = false) {
           state.players[pid].score = Number(state.players[pid].score || 0) + 15;
         }
       });
+    } else if (state.stage === "s4") {
+      // vote_reason: 받은 표 수 × 5점을 표를 받은 멤버에게 합산. s4Scored[rk]에 득표 수를 저장해 재진입해도 한 번만 더한다.
+      // goal_text(3번): 작성 단계에서는 점수 없음 — 공감 투표 결과는 s4_goal_result 진입 시 revealS4GoalResult()가 한 번만 합산
+      const q = S4[state.idx] || {};
+      if (q.type !== "goal_text") {
+        if (!state.s4Scored) state.s4Scored = {};
+        if (!state.s4Scored[rk]) {
+          const counts = {};
+          Object.values(rVotes).forEach(v => {
+            if (v && state.players[v]) counts[v] = (counts[v] || 0) + 1;
+          });
+          Object.entries(counts).forEach(([targetId, cnt]) => {
+            state.players[targetId].score = Number(state.players[targetId].score || 0) + cnt * q.points;
+          });
+          state.s4Scored[rk] = counts;
+        }
+      }
     }
   }
 
   state.revealed = true;
   state.scoredRound = rk;
   if (!skipSave) saveAndBroadcast();
+}
+
+// STAGE 4: 득표 수(점수가 반영된 값)와 해당 멤버에게 온 이유 목록
+function getS4Counts(rk) {
+  if (state.s4Scored && state.s4Scored[rk]) return state.s4Scored[rk];
+  const rVotes = (state.votes && state.votes[rk]) || {};
+  const counts = {};
+  Object.values(rVotes).forEach(v => { if (v) counts[v] = (counts[v] || 0) + 1; });
+  return counts;
+}
+
+function getS4ReasonList(rk, targetId) {
+  const rVotes = (state.votes && state.votes[rk]) || {};
+  const reasons = (state.s4Reasons && state.s4Reasons[rk]) || {};
+  return Object.entries(rVotes)
+    .filter(([pid, choice]) => choice === targetId && String(reasons[pid] || "").trim())
+    .map(([pid]) => String(reasons[pid]).trim());
+}
+
+let hostS4OpenRk = "";
+let hostS4Open = new Set();
+
+function toggleS4Open(targetId) {
+  const rk = currentRoundKey();
+  if (hostS4OpenRk !== rk) { hostS4OpenRk = rk; hostS4Open = new Set(); }
+  if (hostS4Open.has(targetId)) hostS4Open.delete(targetId);
+  else hostS4Open.add(targetId);
+  render();
+}
+
+// goal_text 작성 완료 → 목표 공개 & 공감 투표 단계로
+function openS4GoalVote() {
+  if (state.stage !== "s4") return;
+  state.stage = "s4_goal_vote";
+  state.idx = S4_GOAL_IDX;
+  state.revealed = false;
+  saveAndBroadcast();
+}
+
+// 공감 투표 결과: 받은 공감 표 × 5점 자동 합산(한 번만) 후 s4_goal_result 단계로
+function revealS4GoalResult() {
+  if (state.stage !== "s4_goal_vote") return;
+  const q = S4[S4_GOAL_IDX] || {};
+  const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+  const gVotes = state.s4GoalVotes || {};
+  if (!state.s4GoalScored) {
+    const counts = {};
+    Object.values(gVotes).forEach(t => {
+      if (t && state.players[t] && goalsMap[t] !== undefined) counts[t] = (counts[t] || 0) + 1;
+    });
+    Object.entries(counts).forEach(([tid, cnt]) => {
+      state.players[tid].score = Number(state.players[tid].score || 0) + cnt * Number(q.points || 5);
+    });
+    state.s4GoalCounts = counts;
+    state.s4GoalScored = true;
+  }
+  state.stage = "s4_goal_result";
+  state.idx = S4_GOAL_IDX;
+  state.revealed = true;
+  saveAndBroadcast();
+}
+
+function getS4GoalDone(players) {
+  const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+  const list = players || getPlayersArr();
+  return list.filter(p => goalsMap[p.id] !== undefined).length;
+}
+
+function getS4GoalVoteDone(players) {
+  const gVotes = state.s4GoalVotes || {};
+  const list = players || getPlayersArr();
+  return list.filter(p => gVotes[p.id] !== undefined).length;
 }
 
 function addScore(pid, delta) {
@@ -1236,7 +1438,15 @@ function setFinalRevealStep(step) {
 
 function finalStepPrev() {
   const step = Number(state.finalRevealStep || 0);
-  if (step <= 0) { jumpStage("s3_answer", S3.length - 1); return; }
+  if (step <= 0) {
+    // 최종 순위 첫 단계의 '← 이전'은 STAGE 4 공감 결과 화면으로 돌아간다(점수는 다시 더하지 않음)
+    state.stage = "s4_goal_result";
+    state.idx = S4_GOAL_IDX;
+    state.revealed = true;
+    state.finalRevealStep = 0;
+    saveAndBroadcast();
+    return;
+  }
   setFinalRevealStep(step - 1);
 }
 
@@ -1306,17 +1516,24 @@ function render() {
   const openConns = [...conns.values()].filter(c => c.open).length;
   const introNow = INTRO_META[state.stage];
   document.body.classList.toggle("cover", state.stage === "title" || state.stage === "qr" || Boolean(introNow));
-  document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3" || state.stage === "s3_answer");
-  document.body.classList.toggle("s3-wide", state.stage === "s3" || state.stage === "s3_answer");
+  document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3" || state.stage === "s3_answer" || state.stage === "s4" || state.stage === "s4_goal_vote" || state.stage === "s4_goal_result");
+  document.body.classList.toggle("s3-wide", state.stage === "s3" || state.stage === "s3_answer" || state.stage === "s4" || state.stage === "s4_goal_vote" || state.stage === "s4_goal_result");
   document.body.classList.toggle("bonus-blind", hostBonusBlind());
   document.body.classList.toggle("final-stage", state.stage === "final");
   document.body.classList.toggle("rank-stage", state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank");
 
   const finalStepNow = Math.max(0, Math.min(3, Number(state.finalRevealStep || 0)));
+  const s4qNow = state.stage === "s4" ? (S4[state.idx] || {}) : null;
+  const s4DoneNow = s4qNow && s4qNow.type === "goal_text" ? getS4GoalDone(players) : votedCount;
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
   document.getElementById("voteCountPill").textContent =
     (state.stage === "s1" || state.stage === "s2")
       ? `🗳️ 투표 완료 ${votedCount} / ${players.length}명`
+      : state.stage === "s4" ? (state.revealed
+          ? "💌 이유 공개 중"
+          : `✍️ 작성 완료 ${s4DoneNow} / ${players.length}명`)
+      : state.stage === "s4_goal_vote" ? `❤️ 공감 투표 ${getS4GoalVoteDone(players)} / ${players.length}명`
+      : state.stage === "s4_goal_result" ? "🎯 공감 결과"
       : state.stage === "s3_answer" ? "✅ 정답 화면"
       : state.stage === "final" ? `🏆 최종 순위 공개 ${finalStepNow + 1}/4`
       : introNow ? "📖 스테이지 소개" : `🎯 현장 진행 중`;
@@ -1620,7 +1837,162 @@ function render() {
       </div>
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('s3', ${state.idx})">← 문제로</button>
-        <button class="btn-next" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">${state.idx < S3.length - 1 ? "다음 문제" : "최종 순위 보기"}</button>
+        <button class="btn-next" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('s4_intro', 0)`}">${state.idx < S3.length - 1 ? "다음 문제" : "다음"}</button>
+      </div>
+    `;
+  } else if (state.stage === "s4") {
+    // STAGE 4 · 우리의 이야기
+    //  · vote_reason: 팀원 1명 + 이유 한 줄 → 결과 보기(표 수 × 5점), 카드 클릭 시 이유 공개
+    //  · goal_text(3번): 2027년 목표 한 줄 작성 단계 → 결과 보기 대신 '목표 공개 & 공감 투표'로 넘어간다
+    const q = S4[state.idx] || S4[0];
+    const rkS4 = currentRoundKey();
+    const isGoal = q.type === "goal_text";
+    const submittedCount = isGoal
+      ? getS4GoalDone(players)
+      : players.filter(p => rVotes[p.id] !== undefined).length;
+    if (!state.revealed) {
+      hostS4OpenRk = rkS4; hostS4Open = new Set();
+      main.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="badge">스테이지 4 · 우리의 이야기 ${state.idx + 1} / ${S4.length}${isGoal ? " · 목표 한 줄" : ` · 1표당 ${q.points}점`}</span>
+          <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
+        </div>
+        <h2 class="q-title" style="font-size:34px;padding:8px 0;">${q.q}</h2>
+        <div class="vote-counter ${players.length > 0 && submittedCount >= players.length ? "done" : ""}">
+          <div class="vote-counter-num">${submittedCount}<span class="total"> / ${players.length}명</span></div>
+          <div class="vote-counter-label">${players.length > 0 && submittedCount >= players.length ? "작성 완료!" : "작성 완료"}</div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s4_intro" : "s4"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
+          ${isGoal
+            ? `<button class="btn-next" onclick="openS4GoalVote()">목표 공개 &amp; 공감 투표</button>`
+            : `<button class="btn-next" onclick="revealCurrentRound()">결과 보기</button>`}
+        </div>
+      `;
+    } else {
+      if (hostS4OpenRk !== rkS4) { hostS4OpenRk = rkS4; hostS4Open = new Set(); }
+      const counts = getS4Counts(rkS4);
+      const voted = players.filter(p => Number(counts[p.id] || 0) > 0)
+        .sort((a, b) => Number(counts[b.id]) - Number(counts[a.id]) || a.name.localeCompare(b.name, "ko"));
+      const maxCount = voted.length ? Number(counts[voted[0].id]) : 0;
+      main.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="badge">스테이지 4 · 우리의 이야기 ${state.idx + 1} / ${S4.length} · 결과</span>
+          <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 이유가 열려요 💌</span>
+        </div>
+        <h2 class="q-title" style="font-size:30px;">${q.q}</h2>
+        ${voted.length ? `
+        <div class="s4-grid">
+          ${voted.map(p => {
+            const n = Number(counts[p.id] || 0);
+            const open = hostS4Open.has(p.id);
+            const reasons = getS4ReasonList(rkS4, p.id);
+            return `
+              <div class="s4-card ${open ? "open" : ""} ${n === maxCount ? "lead" : ""}" role="button" tabindex="0"
+                   onclick="toggleS4Open('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleS4Open('${p.id}');}">
+                <div class="s4-card-head">
+                  <div class="s4-name">${escapeHTML(p.name)}</div>
+                  <div class="s4-count"><b>${n}표</b><span>(+${n * q.points}점)</span></div>
+                </div>
+                ${reasons.length
+                  ? `<div class="s4-toggle">${open ? "💌 이유 접기" : `💌 이유 ${reasons.length}개 보기`}</div>`
+                  : `<div class="s4-toggle muted">💌 보낸 이유 없음</div>`}
+                ${open && reasons.length ? `<div class="s4-reasons">
+                  ${reasons.map(r => `<div class="s4-reason"><span class="s4-heart">💌</span><span>${escapeHTML(r)}</span></div>`).join("")}
+                </div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>` : `<div class="s4-empty">아직 받은 표가 없어요.</div>`}
+        <div class="controls">
+          <button class="btn btn-dark" onclick="jumpStage('s4', ${state.idx})">← 이전</button>
+          <button class="btn-next" onclick="${state.idx < S4.length - 1 ? `jumpStage('s4', ${state.idx + 1})` : `jumpStage('final', 0)`}">다음</button>
+        </div>
+      `;
+    }
+  } else if (state.stage === "s4_goal_vote") {
+    // STAGE 4 · 3번 공감 투표: 멤버별 목표 카드(클릭하면 짠! 열림) + 공감 투표 완료 N / M명 + 공감 결과 보기
+    const q = S4[S4_GOAL_IDX] || S4[S4.length - 1];
+    const rkCur = currentRoundKey();
+    if (hostS4OpenRk !== rkCur) { hostS4OpenRk = rkCur; hostS4Open = new Set(); }
+    const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+    const gvDone = getS4GoalVoteDone(players);
+    const writers = players.filter(p => goalsMap[p.id] !== undefined)
+      .sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    main.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">스테이지 4 · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 투표</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 목표가 짠! 열려요</span>
+      </div>
+      <div class="s4-vote-head">
+        <h2 class="q-title" style="font-size:32px;margin:0;">${q.q}</h2>
+        <div class="s4-vote-count ${players.length > 0 && gvDone >= players.length ? "done" : ""}">
+          <span class="s4-vc-label">❤️ 공감 투표 완료</span>
+          <b class="s4-vc-num">${gvDone}<span class="total"> / ${players.length}명</span></b>
+        </div>
+      </div>
+      ${writers.length ? `
+      <div class="s4-grid goals">
+        ${writers.map(p => {
+          const open = hostS4Open.has(p.id);
+          return `
+            <div class="s4-card goal ${open ? "open" : ""}" role="button" tabindex="0"
+                 onclick="toggleS4Open('${p.id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleS4Open('${p.id}');}">
+              <div class="s4-card-head">
+                <div class="s4-name">${escapeHTML(p.name)}</div>
+                <div class="s4-toggle">${open ? "🎯 목표 접기" : "🎯 목표 보기"}</div>
+              </div>
+              ${open
+                ? `<div class="s4-goal-box"><span class="s4-goal-tag">짠! ${escapeHTML(p.name)}의 2027년 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
+                : `<div class="s4-goal-hidden">🎯 2027년 목표가 여기 있어요 · 눌러서 열어 보세요!</div>`}
+            </div>
+          `;
+        }).join("")}
+      </div>` : `<div class="s4-empty">아직 목표를 적은 멤버가 없어요.</div>`}
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('s4', ${S4_GOAL_IDX})">← 이전</button>
+        <button class="btn-next" onclick="revealS4GoalResult()">공감 결과 보기</button>
+      </div>
+    `;
+  } else if (state.stage === "s4_goal_result") {
+    // STAGE 4 · 3번 공감 결과: 받은 공감 표 × 5점 자동 합산 결과 · 카드 클릭 시 목표 다시 읽기
+    const q = S4[S4_GOAL_IDX] || S4[S4.length - 1];
+    const rkCur = currentRoundKey();
+    if (hostS4OpenRk !== rkCur) { hostS4OpenRk = rkCur; hostS4Open = new Set(); }
+    const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
+    const counts = state.s4GoalCounts || {};
+    const writers = players.filter(p => goalsMap[p.id] !== undefined)
+      .sort((a, b) => (Number(counts[b.id] || 0) - Number(counts[a.id] || 0)) || a.name.localeCompare(b.name, "ko"));
+    const maxC = writers.length ? Number(counts[writers[0].id] || 0) : 0;
+    main.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">스테이지 4 · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 결과</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 목표를 다시 읽을 수 있어요</span>
+      </div>
+      <h2 class="q-title" style="font-size:30px;">🎯 2027년 목표 · 공감 결과</h2>
+      ${writers.length ? `
+      <div class="s4-grid goals">
+        ${writers.map(p => {
+          const n = Number(counts[p.id] || 0);
+          const open = hostS4Open.has(p.id);
+          return `
+            <div class="s4-card goal ${open ? "open" : ""} ${n === maxC && n > 0 ? "lead" : ""}" role="button" tabindex="0"
+                 onclick="toggleS4Open('${p.id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleS4Open('${p.id}');}">
+              <div class="s4-card-head">
+                <div class="s4-name">${escapeHTML(p.name)}</div>
+                <div class="s4-count"><b>${n}표</b><span>(+${n * q.points}점)</span></div>
+              </div>
+              <div class="s4-toggle">${open ? "🎯 목표 접기" : "🎯 목표 보기"}</div>
+              ${open
+                ? `<div class="s4-goal-box"><span class="s4-goal-tag">${escapeHTML(p.name)}의 2027년 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
+                : `<div class="s4-goal-hidden">💌 공감 ${n}표 · 눌러서 2027년 목표를 읽어 보세요</div>`}
+            </div>
+          `;
+        }).join("")}
+      </div>` : `<div class="s4-empty">아직 목표를 적은 멤버가 없어요.</div>`}
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('s4_goal_vote', ${S4_GOAL_IDX})">← 이전</button>
+        <button class="btn-next" onclick="jumpStage('final', 0)">최종 순위 보기</button>
       </div>
     `;
   } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
