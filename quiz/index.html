@@ -491,7 +491,7 @@ const INTRO_META = {
   s4_intro: {
     badge: "STAGE 4", title: "우리의 이야기",
     wait: "잠시 후 4단계가 시작돼요!",
-    bullets: ["1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 <b>2027년 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
+    bullets: ["1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 <b>2027년의 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
   }
 };
 
@@ -726,7 +726,7 @@ function submitS4() {
   const rk = `s4_${state.idx}`;
   if (s4Draft.rk !== rk) return;
   if (q.type === "goal_text") {
-    // 3번: 2027년 나의 목표 한 줄 (사람 선택 없음)
+    // 3번: 2027년의 나의 목표 한 줄 (사람 선택 없음)
     const goal = String(s4Draft.reason || "").trim().slice(0, 80);
     if (!goal) return;
     if (!state.s4Goals) state.s4Goals = {};
@@ -1195,7 +1195,7 @@ function render() {
     const goalDoneCount = players.filter(p => s4GoalsMap[p.id] !== undefined).length;
 
     if (isGoal) {
-      // 3번 문제(2027년 나의 목표): 사람 선택 없이 자기 목표 한 줄만 제출
+      // 3번 문제(2027년의 나의 목표): 사람 선택 없이 자기 목표 한 줄만 제출
       if (myGoal !== undefined) {
         card.innerHTML = `
           <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
@@ -1205,7 +1205,7 @@ function render() {
             <div class="result-sub">진행자 화면에서 같이 확인해요 (${goalDoneCount}/${players.length}명)</div>
           </div>
           <div class="s4-mypick">
-            <div style="font-size:13px;font-weight:800;color:var(--muted);">내 2027년 목표</div>
+            <div style="font-size:13px;font-weight:800;color:var(--muted);">내 2027년의 목표</div>
             <div class="s4-myreason" style="margin-top:2px;">🎯 ${escapeHTML(myGoal)}</div>
           </div>
         `;
@@ -1223,8 +1223,8 @@ function render() {
       card.innerHTML = `
         <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 목표 한 줄</span>
         <h2 style="font-size:20px;line-height:1.4;">${q.q}</h2>
-        <div class="s4-field-label">2027년 나의 목표 <small>한 줄로 적어 주세요 🎯</small></div>
-        <textarea id="s4Reason" class="input-box s4-reason-input" maxlength="80" rows="2" placeholder="예: 2027년엔 꼭 골 넣고, 팀이랑 같이 우승 가자!" oninput="onS4ReasonInput(this)">${escapeHTML(s4Draft.reason)}</textarea>
+        <div class="s4-field-label">2027년의 나의 목표 <small>한 줄로 적어 주세요 🎯</small></div>
+        <textarea id="s4Reason" class="input-box s4-reason-input" maxlength="80" rows="2" placeholder="예: 2027년엔 꼭 이루고 싶은 목표 하나 적어 보세요!" oninput="onS4ReasonInput(this)">${escapeHTML(s4Draft.reason)}</textarea>
         <button type="button" id="s4SubmitBtn" class="btn btn-gold" style="margin-top:12px;" onclick="submitS4()">제출하기</button>
         <p class="desc" id="s4DoneHint" style="margin-top:8px;text-align:center;font-size:12.5px;">${goalDoneCount}/${players.length}명 작성 완료</p>
       `;
@@ -1319,7 +1319,7 @@ function render() {
     const pickedName = myVoteT && state.players[myVoteT] ? state.players[myVoteT].name : "";
     card.innerHTML = `
       <span class="badge">4단계 · 우리의 이야기 3/3 · 공감 투표</span>
-      <h2 style="font-size:19px;line-height:1.4;">가장 공감 가는 2027년 목표 1개를 골라 주세요 💌</h2>
+      <h2 style="font-size:19px;line-height:1.4;">가장 공감 가는 2027년의 목표 1개를 골라 주세요 💌</h2>
       ${myVoteT !== undefined
         ? `<div class="result-box ok" style="margin:10px 0 12px;padding:14px;">
             <div class="result-title" style="font-size:17px;">✅ 공감 투표 완료!</div>
@@ -1352,7 +1352,7 @@ function render() {
         <div class="result-title">${mine > 0 ? `내 목표에 공감 ${mine}표! (+${mine * q3.points}점)` : "내 목표에 아직 공감 표가 없어요"}</div>
         <div class="result-sub">${myVoteT && state.players[myVoteT] ? `💌 내가 공감한 목표: ${escapeHTML(state.players[myVoteT].name)}` : ""}</div>
       </div>
-      <div class="s4-votes-title">2027년 목표 공감 결과</div>
+      <div class="s4-votes-title">2027년의 목표 공감 결과</div>
       <div class="rank-list">
         ${writers.map(p => {
           const n = Number(counts[p.id] || 0);

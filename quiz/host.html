@@ -837,7 +837,7 @@
   .s4-reason .s4-heart { flex: none; font-size: 18px; line-height: 1.5; }
   @keyframes s4Open { 0% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
   .s4-empty { padding: 40px 24px; border-radius: 20px; background: var(--surface-2); border: 1px dashed var(--line-strong); text-align: center; font-size: 20px; font-weight: 800; color: var(--muted); }
-  /* 3번 문제(2027년 목표): 멤버 카드 2열 · 클릭하면 목표가 짠! 열림 */
+  /* 3번 문제(2027년의 목표): 멤버 카드 2열 · 클릭하면 목표가 짠! 열림 */
   .s4-grid.goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .s4-card.goal .s4-card-head { align-items: center; }
   .s4-goal-hidden {
@@ -911,7 +911,7 @@
 const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시 (6문제 x 10점 = 60점)
 const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기 (4문제 x 15점 = 60점)
 const S3 = window.FS_S2_DATA; // 3단계: 프라임거북스프 (4문제 x 15점 = 60점)
-const S4 = window.FS_S4_DATA || []; // 4단계: 우리의 이야기 (1·2번 투표+이유, 3번 2027년 목표+공감 투표)
+const S4 = window.FS_S4_DATA || []; // 4단계: 우리의 이야기 (1·2번 투표+이유, 3번 2027년의 목표+공감 투표)
 const S4_GOAL_IDX = Math.max(0, S4.findIndex(x => x.type === "goal_text"));
 const S4_GOAL_RK = "s4_" + S4_GOAL_IDX; // 3번 목표가 저장되는 라운드 키 (s4_2)
 const BONUS_ROUNDS = [
@@ -982,13 +982,13 @@ const INTRO_META = {
     title: "STAGE 4 · 우리의 이야기",
     bullets: [
       "1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)",
-      "3번: 각자 <b>2027년 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)",
+      "3번: 각자 <b>2027년의 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)",
       "결과는 카드를 <b>하나씩 클릭</b>해서 같이 읽어요!"
     ],
     prev: ["s3_answer", S3.length - 1], next: ["s4", 0],
     playerTitle: "우리의 이야기",
     playerWait: "잠시 후 4단계가 시작돼요!",
-    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 2027년 목표 한 줄 적기 🎯 → 다른 멤버 목표에 공감 투표 (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
+    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 2027년의 목표 한 줄 적기 🎯 → 다른 멤버 목표에 공감 투표 (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
   }
 };
 
@@ -1090,7 +1090,7 @@ function initPeer() {
         state.votes[msg.roundKey][msg.pid] = msg.choice;
         saveAndBroadcast();
       } else if (msg.type === "s4_submit" && msg.pid && msg.roundKey) {
-        // STAGE 4: vote_reason = 팀원 1명(targetId) 투표 + 이유 한 줄 / goal_text = 2027년 목표 한 줄(goal)
+        // STAGE 4: vote_reason = 팀원 1명(targetId) 투표 + 이유 한 줄 / goal_text = 2027년의 목표 한 줄(goal)
         if (state.stage !== "s4" || msg.roundKey !== currentRoundKey() || state.revealed) return;
         if (!state.players[msg.pid]) return;
         const q = S4[state.idx] || {};
@@ -1843,7 +1843,7 @@ function render() {
   } else if (state.stage === "s4") {
     // STAGE 4 · 우리의 이야기
     //  · vote_reason: 팀원 1명 + 이유 한 줄 → 결과 보기(표 수 × 5점), 카드 클릭 시 이유 공개
-    //  · goal_text(3번): 2027년 목표 한 줄 작성 단계 → 결과 보기 대신 '목표 공개 & 공감 투표'로 넘어간다
+    //  · goal_text(3번): 2027년의 목표 한 줄 작성 단계 → 결과 보기 대신 '목표 공개 & 공감 투표'로 넘어간다
     const q = S4[state.idx] || S4[0];
     const rkS4 = currentRoundKey();
     const isGoal = q.type === "goal_text";
@@ -1943,8 +1943,8 @@ function render() {
                 <div class="s4-toggle">${open ? "🎯 목표 접기" : "🎯 목표 보기"}</div>
               </div>
               ${open
-                ? `<div class="s4-goal-box"><span class="s4-goal-tag">짠! ${escapeHTML(p.name)}의 2027년 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
-                : `<div class="s4-goal-hidden">🎯 2027년 목표가 여기 있어요 · 눌러서 열어 보세요!</div>`}
+                ? `<div class="s4-goal-box"><span class="s4-goal-tag">짠! ${escapeHTML(p.name)}의 2027년의 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
+                : `<div class="s4-goal-hidden">🎯 2027년의 목표가 여기 있어요 · 눌러서 열어 보세요!</div>`}
             </div>
           `;
         }).join("")}
@@ -1969,7 +1969,7 @@ function render() {
         <span class="badge">스테이지 4 · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 결과</span>
         <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 목표를 다시 읽을 수 있어요</span>
       </div>
-      <h2 class="q-title" style="font-size:30px;">🎯 2027년 목표 · 공감 결과</h2>
+      <h2 class="q-title" style="font-size:30px;">🎯 2027년의 목표 · 공감 결과</h2>
       ${writers.length ? `
       <div class="s4-grid goals">
         ${writers.map(p => {
@@ -1984,8 +1984,8 @@ function render() {
               </div>
               <div class="s4-toggle">${open ? "🎯 목표 접기" : "🎯 목표 보기"}</div>
               ${open
-                ? `<div class="s4-goal-box"><span class="s4-goal-tag">${escapeHTML(p.name)}의 2027년 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
-                : `<div class="s4-goal-hidden">💌 공감 ${n}표 · 눌러서 2027년 목표를 읽어 보세요</div>`}
+                ? `<div class="s4-goal-box"><span class="s4-goal-tag">${escapeHTML(p.name)}의 2027년의 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
+                : `<div class="s4-goal-hidden">💌 공감 ${n}표 · 눌러서 2027년의 목표를 읽어 보세요</div>`}
             </div>
           `;
         }).join("")}
