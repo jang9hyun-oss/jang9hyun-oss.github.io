@@ -322,7 +322,23 @@
     display: inline-block;
   }
   .voted-dot.done { background: var(--green); box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.18); }
-  .score-btns { display: flex; gap: 4px; }
+  .score-btns { display: none; gap: 4px; }
+  .score-btns.open { display: flex; }
+  /* 중간순위 'OO점' 토글: 평소엔 일반 텍스트처럼, 마우스를 올렸을 때만 포인터 */
+  .score-toggle {
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: inherit;
+    color: var(--accent);
+    cursor: default;
+    font-variant-numeric: tabular-nums;
+  }
+  .score-toggle:hover { cursor: pointer; }
   .mini-btn {
     border: none;
     border-radius: 8px;
@@ -1052,6 +1068,8 @@ const conns = new Map();
 
 let state = loadState();
 let bonusTarget = 10.00;
+// 중간순위에서 수동 점수 버튼(+15 +10 +5 -5)을 펼쳐 둔 참가자 id (호스트 화면 전용)
+let editingScorePid = null;
 
 function defaultState() {
   return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, s4Reasons: {}, s4Scored: {}, s4Letters: {}, s4Goals: {}, s4GoalVotes: {}, s4GoalScored: false, s4GoalCounts: {}, players: {}, votes: {}, finalRevealStep: 0 };
@@ -1268,6 +1286,7 @@ function kickPlayer(pid) {
 
 function resetRoom() {
   state = defaultState();
+  editingScorePid = null;
   saveAndBroadcast();
   for (const c of conns.values()) {
     if (c.open) c.send({ type: "need_join" });
@@ -1510,12 +1529,19 @@ function addScore(pid, delta) {
   saveAndBroadcast();
 }
 
+// 중간순위: 'OO점'을 클릭하면 그 행의 수동 점수 버튼을 펼치고, 다시 클릭하거나 다른 행을 누르면 접힌다.
+function toggleScoreEdit(pid) {
+  editingScorePid = (editingScorePid === pid) ? null : pid;
+  render();
+}
+
 function jumpStage(stage, idx = 0) {
   state.stage = stage;
   state.idx = idx;
   state.revealed = false;
   state.bonusStartAt = 0;
   state.finalRevealStep = 0;
+  editingScorePid = null;
   saveAndBroadcast();
 }
 
@@ -2134,8 +2160,8 @@ function render() {
           <div class="rank-row" style="padding:14px 18px;font-size:18px;${i === 0 ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
             <span><span class="mr-name">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${escapeHTML(p.name)}</span></span>
             <div style="display:flex;align-items:center;gap:8px;">
-              <b style="color:var(--accent);font-size:20px;">${p.score}점</b>
-              <div class="score-btns">
+              <button type="button" class="score-toggle" onclick="toggleScoreEdit('${p.id}')" aria-expanded="${editingScorePid === p.id}">${p.score}점</button>
+              <div class="score-btns${editingScorePid === p.id ? " open" : ""}">
                 <button class="mini-btn" onclick="addScore('${p.id}', 15)">+15</button>
                 <button class="mini-btn" onclick="addScore('${p.id}', 10)">+10</button>
                 <button class="mini-btn" onclick="addScore('${p.id}', 5)">+5</button>
