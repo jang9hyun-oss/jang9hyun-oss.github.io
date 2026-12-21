@@ -163,6 +163,11 @@
 const S1 = window.FS_S3_DATA; // 1단계: 텔레파시
 const S2 = window.FS_S1_DATA; // 2단계: 가짜 회원
 const S3 = window.FS_S2_DATA; // 3단계: 바다거북
+const BONUS_ROUNDS = [
+  { target: 10, points: 5 },
+  { target: 45, points: 10 },
+  { target: 27, points: 15 }
+];
 
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 let playerId = localStorage.getItem("fs_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
@@ -246,7 +251,9 @@ function syncBonusTimer() {
     localBonusStartPerf = performance.now();
     cancelAnimationFrame(swRaf);
     const loop = () => {
-      if (state.stage !== "bonus" || !state.bonusStartAt || (state.bonusResults && state.bonusResults[playerId] !== undefined)) return;
+      const rk = `${state.stage}_${state.idx}`;
+      const rRes = (state.bonusResults && state.bonusResults[rk]) || {};
+      if (state.stage !== "bonus" || !state.bonusStartAt || rRes[playerId] !== undefined) return;
       const sec = (performance.now() - localBonusStartPerf) / 1000;
       const el = document.getElementById("swDisplay");
       if (el) {
@@ -261,9 +268,11 @@ function syncBonusTimer() {
 function stopStopwatch() {
   if (!localBonusStartPerf) return;
   cancelAnimationFrame(swRaf);
+  const rk = `${state.stage}_${state.idx}`;
   const elapsed = Number(((performance.now() - localBonusStartPerf) / 1000).toFixed(2));
   if (!state.bonusResults) state.bonusResults = {};
-  state.bonusResults[playerId] = elapsed;
+  if (!state.bonusResults[rk]) state.bonusResults[rk] = {};
+  state.bonusResults[rk][playerId] = elapsed;
   if (conn && conn.open) {
     conn.send({ type: "bonus_submit", pid: playerId, elapsed });
   }
@@ -376,21 +385,24 @@ function render() {
     `;
   } else if (state.stage === "bonus") {
     syncBonusTimer();
-    const target = Number(state.bonusTarget || 45.0);
-    const results = state.bonusResults || {};
+    const br = BONUS_ROUNDS[state.idx] || BONUS_ROUNDS[0];
+    const target = br.target;
+    const results = (state.bonusResults && state.bonusResults[rk]) || {};
     const myRes = results[playerId];
     const ranked = players
       .filter(p => results[p.id] !== undefined)
       .map(p => ({ ...p, elapsed: results[p.id], diff: Math.abs(results[p.id] - target) }))
       .sort((a, b) => a.diff - b.diff);
+    const minDiff = ranked.length ? ranked[0].diff : null;
 
     if (state.revealed) {
       const myRank = ranked.findIndex(r => r.id === playerId) + 1;
+      const isWin = myRes !== undefined && minDiff !== null && Math.abs(Math.abs(myRes - target) - minDiff) < 0.001;
       card.innerHTML = `
-        <span class="badge">🎁 보너스 · 시간 맞추기 결과</span>
-        <div class="result-box ${myRank === 1 ? "ok" : "wait"}">
-          <div class="result-emoji">${myRank === 1 ? "🥇" : "⏱️"}</div>
-          <div class="result-title">${myRes !== undefined ? `내 기록 ${myRes.toFixed(2)}초 (${myRank}위)` : "미참여"}</div>
+        <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · ${target}초 (${br.points}점)</span>
+        <div class="result-box ${isWin ? "ok" : "wait"}">
+          <div class="result-emoji">${isWin ? "🥇" : "⏱️"}</div>
+          <div class="result-title">${isWin ? `1등! (+${br.points}점)` : (myRes !== undefined ? `내 기록 ${myRes.toFixed(2)}초 (${myRank}위)` : "미참여")}</div>
           <div class="result-sub">목표 ${target}초 · 오차 ${myRes !== undefined ? Math.abs(myRes - target).toFixed(2) : "-"}초</div>
         </div>
         <div class="rank-list" style="margin-bottom:12px;">
@@ -405,7 +417,7 @@ function render() {
       `;
     } else if (myRes !== undefined) {
       card.innerHTML = `
-        <span class="badge">🎁 보너스 · 시간 맞추기</span>
+        <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · ${target}초</span>
         <div class="result-box ok">
           <div class="result-emoji">✅</div>
           <div class="result-title">내 기록: ${myRes.toFixed(2)}초!</div>
@@ -414,7 +426,7 @@ function render() {
       `;
     } else if (!state.bonusStartAt) {
       card.innerHTML = `
-        <span class="badge">🎁 보너스 · 시간 맞추기</span>
+        <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · ${br.points}점</span>
         <div class="result-box wait" style="margin-bottom:0;">
           <div class="result-emoji">⏱️</div>
           <div class="result-title">목표: ${target}초 딱 맞추기!</div>
@@ -423,7 +435,7 @@ function render() {
       `;
     } else {
       card.innerHTML = `
-        <span class="badge">🎁 보너스 · 시간 맞추기 진행 중!</span>
+        <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · 진행 중!</span>
         <h2><span style="color:var(--gold);">${target}초</span>다 싶을 때 누르세요!</h2>
         <p class="desc">3초 뒤부터는 숫자가 가려져요. 마음속으로 세다가 딱 누르기!</p>
         <div id="swDisplay" style="font-size:44px;font-weight:900;text-align:center;color:var(--gold);margin:24px 0;font-variant-numeric:tabular-nums;">
