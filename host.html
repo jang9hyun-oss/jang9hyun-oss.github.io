@@ -103,10 +103,10 @@
 
   /* ── Views ── */
   .view { display: none; min-height: 0; }
-  #view-title.active, #view-guide.active { display: flex; }
+  #view-title.active, #view-guide.active, #view-qr.active { display: flex; }
   #view-timer.active {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) 192px;
+    grid-template-rows: minmax(0, 1fr) auto;
     gap: 16px;
   }
 
@@ -208,12 +208,6 @@
   }
 
   /* ── Timer view ── */
-  .main-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 450px;
-    gap: 16px;
-    min-height: 0;
-  }
   .timer-card {
     position: relative; overflow: hidden; min-height: 0;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -247,6 +241,16 @@
   .timer-card.danger .timer-status { background: var(--coral); color: #FFFFFF; }
   .timer-card.over .timer-status { background: var(--coral-deep); color: #FFFFFF; }
   .timer-card.cleared .timer-status { background: var(--green-deep); color: #FFFFFF; }
+  .timer-head-right { display: flex; align-items: center; gap: 10px; }
+  .device-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.1px; color: #FFFFFF;
+    background: linear-gradient(135deg, #0B3D24 0%, #145A37 100%);
+    box-shadow: 0 6px 14px rgba(4, 28, 16, 0.18);
+  }
+  .device-pill-dot { width: 9px; height: 9px; border-radius: 50%; background: #7CFFB2; box-shadow: 0 0 0 4px rgba(124, 255, 178, 0.18); }
+  .device-pill b { font-size: 21px; font-weight: 900; color: #7CFFB2; font-variant-numeric: tabular-nums; margin: 0 1px; }
 
   .timer-center {
     flex: 1 1 auto; min-height: 0; position: relative; z-index: 1;
@@ -254,7 +258,7 @@
     text-align: center; padding: 6px 0;
   }
   .timer-clock {
-    font-size: clamp(150px, 15vw, 248px);
+    font-size: clamp(170px, 17vw, 296px);
     line-height: 0.9; font-weight: 900; letter-spacing: -0.03em;
     color: var(--pitch-deep); font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -309,50 +313,45 @@
   .timer-foot-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--muted); }
   .timer-foot-row b { color: var(--pitch-deep); font-weight: 800; }
 
-  /* ── Side QR / devices ── */
-  .side-card {
-    min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 22px 26px 24px; text-align: center;
-    border-radius: 24px; background: var(--surface);
-    box-shadow: var(--shadow-card);
+  /* ── QR page (3페이지) ── */
+  .qr-page {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 30px 48px 76px; gap: 10px;
   }
-  .side-head { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; color: var(--pitch-deep); letter-spacing: -0.2px; }
-  .side-head span { font-size: 20px; }
-  .qr-frame {
-    width: min(258px, 80%); aspect-ratio: 1 / 1; flex: 0 0 auto;
-    margin: 10px 0 6px; padding: 12px;
-    background: var(--surface-soft); border: 1.5px solid var(--line-soft); border-radius: 20px;
+  .qr-page-title {
+    margin: 0; font-size: clamp(34px, 2.6vw, 46px); font-weight: 900; letter-spacing: -0.03em;
+    color: var(--pitch-deep);
+  }
+  .qr-page-title-icon { font-size: 0.9em; }
+  .qr-page-frame {
+    width: 424px; height: 424px; flex: 0 0 auto; margin-top: 6px; padding: 16px;
+    background: #FFFFFF; border: 2px solid var(--line-soft); border-radius: 28px;
+    box-shadow: 0 16px 36px rgba(4, 28, 16, 0.10);
     display: flex; align-items: center; justify-content: center;
   }
-  .qr-frame img {
-    width: 100%; height: 100%; object-fit: contain; display: block;
-    background: #FFFFFF; padding: 8px; border-radius: 12px;
-  }
-  .qr-caption { display: flex; flex-direction: column; gap: 3px; align-items: center; }
-  .qr-url { font-size: 15.5px; font-weight: 800; color: var(--pitch-deep); letter-spacing: 0.05px; }
-  .qr-hint { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-  .device-box {
-    width: 100%; margin-top: 12px; padding: 12px 24px 13px;
-    border-radius: 999px; color: #FFFFFF;
+  .qr-page-frame img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 12px; }
+  .qr-page-url { margin-top: 6px; font-size: 28px; font-weight: 900; letter-spacing: 0.01em; color: var(--pitch-deep); }
+  .qr-page-hint { margin-top: -6px; font-size: 18px; font-weight: 600; color: var(--muted); }
+  .qr-page-device {
+    margin-top: 8px; display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 28px; border-radius: 999px; color: #FFFFFF;
     background: linear-gradient(135deg, #0B3D24 0%, #145A37 100%);
-    box-shadow: 0 10px 22px rgba(4, 28, 16, 0.22);
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    box-shadow: 0 10px 22px rgba(4, 28, 16, 0.22); white-space: nowrap;
   }
-  .device-label { font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; color: #9FD9BB; }
-  .device-count { font-size: 25px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF; line-height: 1.25; white-space: nowrap; }
-  .device-count b { font-size: 34px; font-weight: 900; color: #7CFFB2; font-variant-numeric: tabular-nums; margin: 0 3px; }
-  .device-sub { font-size: 11.5px; font-weight: 600; color: #B7E2CB; }
+  .qr-live-dot { width: 11px; height: 11px; border-radius: 50%; background: #7CFFB2; box-shadow: 0 0 0 5px rgba(124, 255, 178, 0.18); }
+  .qr-page-device-count { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+  .qr-page-device-count b { font-size: 32px; font-weight: 900; color: #7CFFB2; font-variant-numeric: tabular-nums; margin: 0 3px; }
+  .qr-page-device-sub { padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.22); font-size: 15px; font-weight: 600; color: #B7E2CB; }
+  .qr-page-notice {
+    margin-top: 6px; padding: 11px 24px; border-radius: 999px;
+    background: var(--mint-bg); border: 1.5px solid #CBE8D8;
+    font-size: 18px; font-weight: 800; letter-spacing: -0.2px; color: var(--mint-ink);
+  }
 
-  /* ── Bottom ── */
-  .bottom-grid {
-    height: 192px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 450px;
-    gap: 16px;
-  }
+  /* ── Current quarter (timer page, bottom) ── */
   .quarter-card {
-    min-width: 0; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 17px 28px 20px;
+    min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    padding: 18px 28px 22px;
     border-radius: 24px; background: var(--surface);
     box-shadow: var(--shadow-card);
   }
@@ -370,16 +369,20 @@
   .quarter-label { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: var(--green-deep); letter-spacing: -0.1px; }
   .quarter-label-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16); }
   .quarter-note { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .quarter-actions { display: flex; align-items: center; gap: 10px; }
+  .quarter-actions .ghost-nav { height: 46px; padding: 0 20px; font-size: 16px; }
+  .quarter-body { display: flex; align-items: center; gap: 24px; }
   .quarter-name {
+    flex: 1 1 auto; min-width: 0;
     font-size: clamp(34px, 2.7vw, 46px); font-weight: 900; letter-spacing: -1.3px; line-height: 1.14;
     color: var(--pitch-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     padding: 2px 0;
   }
-  .quarter-steps { display: flex; align-items: center; gap: 9px; }
+  .quarter-steps { flex: 0 0 780px; display: flex; align-items: center; gap: 10px; }
   .q-step {
-    flex: 1; height: 34px; border-radius: 11px;
+    flex: 1; height: 44px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12.5px; font-weight: 800; letter-spacing: -0.1px;
+    font-size: 14px; font-weight: 800; letter-spacing: -0.1px;
     color: var(--gray-ink); background: var(--gray-bg); border: 1.5px solid #E4ECE7;
     transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
   }
@@ -391,49 +394,19 @@
     background: linear-gradient(180deg, #127A48 0%, #0C6238 100%); border-color: #0C6238;
   }
 
-  .controls-card {
-    display: grid; grid-template-rows: 1fr 1fr; gap: 11px;
-    padding: 14px 15px;
-    border-radius: 24px; background: var(--surface);
-    box-shadow: var(--shadow-card);
-  }
   .ctrl-btn {
-    width: 100%; height: 100%; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    font-family: inherit; font-size: 20px; font-weight: 900; letter-spacing: -0.4px;
-    cursor: pointer; transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: inherit; font-weight: 900; letter-spacing: -0.3px;
+    cursor: pointer; transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     white-space: nowrap;
   }
   .ctrl-btn:active:not(:disabled) { transform: scale(0.985); }
-  .ctrl-status {
-    width: 100%; height: 100%; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    padding: 8px 16px; text-align: center;
-    font-size: 15px; font-weight: 800; letter-spacing: -0.45px; line-height: 1.32;
-    word-break: keep-all;
-    border: 1.5px solid #CBE8D8;
-    background: var(--mint-bg);
-    color: var(--mint-ink);
-  }
-  .ctrl-status.running {
-    border-color: #12904A;
-    background: var(--green);
-    color: #FFFFFF; box-shadow: 0 4px 12px rgba(18, 144, 74, 0.22);
-  }
-  .ctrl-status.over {
-    border-color: #B4232A;
-    background: var(--coral);
-    color: #FFFFFF;
-  }
-  .ctrl-status.cleared {
-    border-color: #0C6238;
-    background: linear-gradient(180deg, #127A48 0%, #0C6238 100%);
-    color: #FFFFFF; box-shadow: 0 4px 12px rgba(12, 98, 56, 0.22);
-  }
   .ctrl-reset {
+    height: 46px; padding: 0 22px; border-radius: 999px;
     border: 1.5px solid #CBE8D8;
     background: #FFFFFF; color: var(--pitch-deep);
     box-shadow: 0 2px 8px rgba(11, 61, 36, 0.06);
+    font-size: 16px;
   }
   .ctrl-reset:hover { background: #F1F9F4; border-color: #AED8C0; }
   .ctrl-reset:active { background: #E4F4EB; }
@@ -507,53 +480,60 @@
     </div>
   </section>
 
+  <section class="view" id="view-qr" aria-label="참가자 접속 QR 화면">
+    <div class="intro-card qr-page">
+      <h2 class="qr-page-title"><span class="qr-page-title-icon">📱</span> 참가자 접속 QR</h2>
+      <div class="qr-page-frame">
+        <img src="web-qr.png" alt="참가자 접속 QR 코드">
+      </div>
+      <div class="qr-page-url">jang9hyun-oss.github.io</div>
+      <div class="qr-page-hint">폰 카메라로 스캔하면 바로 열려요</div>
+      <div class="qr-page-device">
+        <span class="qr-live-dot"></span>
+        <span class="qr-page-device-count">실시간 접속 기기 <b class="js-device-num">0</b>대</span>
+        <span class="qr-page-device-sub">입장한 폰과 실시간으로 연결됩니다</span>
+      </div>
+      <div class="qr-page-notice">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
+      <button class="text-nav nav-prev" id="btn-qr-prev" type="button">← 이전</button>
+      <button class="text-nav nav-next" id="btn-qr-next" type="button">다음</button>
+    </div>
+  </section>
+
   <section class="view" id="view-timer" aria-label="타이머 · 현황 화면">
-    <section class="main-grid">
-      <div class="timer-card" id="timer-card">
-        <div class="timer-head">
-          <div class="timer-title"><span class="timer-title-icon">⏱️</span>40분 제한시간</div>
+    <div class="timer-card" id="timer-card">
+      <div class="timer-head">
+        <div class="timer-title"><span class="timer-title-icon">⏱️</span>40분 제한시간</div>
+        <div class="timer-head-right">
+          <div class="device-pill"><span class="device-pill-dot"></span>접속 기기 <b class="js-device-num">0</b>대</div>
           <div class="timer-status" id="timer-status">시작 대기</div>
         </div>
-        <div class="timer-center">
-          <div class="timer-clock" id="timer-clock">40:00</div>
-          <div class="timer-result" id="timer-result"></div>
-          <div class="timer-sub" id="timer-sub">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
-        </div>
-        <div class="timer-foot">
-          <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
-          <div class="timer-foot-row">
-            <span>제한시간 <b>40분</b></span>
-            <span id="timer-foot-note">모든 참가자 기기와 실시간 동기화</span>
-          </div>
+      </div>
+      <div class="timer-center">
+        <div class="timer-clock" id="timer-clock">40:00</div>
+        <div class="timer-result" id="timer-result"></div>
+        <div class="timer-sub" id="timer-sub">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
+      </div>
+      <div class="timer-foot">
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="timer-foot-row">
+          <span>제한시간 <b>40분</b></span>
+          <span id="timer-foot-note">모든 참가자 기기와 실시간 동기화</span>
         </div>
       </div>
+    </div>
 
-      <aside class="side-card">
-        <div class="side-head"><span>📱</span>참가자 접속 QR</div>
-        <div class="qr-frame">
-          <img src="web-qr.png" alt="참가자 접속 QR 코드">
-        </div>
-        <div class="qr-caption">
-          <div class="qr-url">jang9hyun-oss.github.io</div>
-          <div class="qr-hint">폰 카메라로 스캔하면 바로 열려요</div>
-        </div>
-        <div class="device-box">
-          <div class="device-label">LIVE ACCESS</div>
-          <div class="device-count">접속 기기 <b id="device-num">0</b>대</div>
-          <div class="device-sub">입장한 폰과 실시간으로 연결됩니다</div>
-        </div>
-      </aside>
-    </section>
-
-    <section class="bottom-grid">
-      <div class="quarter-card">
-        <div class="quarter-head">
-          <div class="quarter-head-left">
-            <button class="ghost-nav" id="btn-timer-prev" type="button">← 이전</button>
-            <div class="quarter-label"><span class="quarter-label-dot"></span>현재 진행 쿼터</div>
-          </div>
+    <div class="quarter-card">
+      <div class="quarter-head">
+        <div class="quarter-head-left">
+          <div class="quarter-label"><span class="quarter-label-dot"></span>현재 진행 쿼터</div>
           <div class="quarter-note">가장 앞선 참가자 기준</div>
         </div>
+        <div class="quarter-actions">
+          <button class="ghost-nav" id="btn-timer-prev" type="button">← 이전</button>
+          <button class="ctrl-btn ctrl-reset" id="reset-btn" type="button">🔄 타이머·진행 초기화</button>
+        </div>
+      </div>
+      <div class="quarter-body">
         <div class="quarter-name" id="quarter-name">입장 대기 중</div>
         <div class="quarter-steps" id="quarter-steps">
           <div class="q-step" data-step="1">1쿼터</div>
@@ -563,11 +543,7 @@
           <div class="q-step" data-step="5">5쿼터</div>
         </div>
       </div>
-      <div class="controls-card">
-        <div class="ctrl-status" id="status-badge" role="status" aria-live="polite">⏳ 참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
-        <button class="ctrl-btn ctrl-reset" id="reset-btn" type="button">🔄 타이머·진행 초기화</button>
-      </div>
-    </section>
+    </div>
   </section>
 </main>
 
@@ -576,7 +552,7 @@
 const HOST_PEER_ID = "fsprime-2027-escape-host";
 const STORAGE_KEY = "fsprime_escape_host_v1";
 const VIEW_KEY = "fsprime_escape_host_view_v1";
-const VIEWS = ["title", "guide", "timer"];
+const VIEWS = ["title", "guide", "qr", "timer"];
 const TIME_LIMIT_MS = 40 * 60 * 1000;
 const QUARTER_TITLES = {
   1: "라커룸 서랍의 비밀",
@@ -792,26 +768,8 @@ function renderHost() {
     el.classList.toggle("cleared", !!state.clearedAt);
   });
 
-  const deviceNum = document.getElementById("device-num");
-  deviceNum.textContent = String(activeConnections().length);
-
-  const statusBadge = document.getElementById("status-badge");
-  if (state.clearedAt) {
-    statusBadge.textContent = "✅ 탈출 완료";
-    statusBadge.className = "ctrl-status cleared";
-  } else if (state.startTime) {
-    const view = timerView();
-    if (view.mode === "over") {
-      statusBadge.textContent = "⏱ 시간 종료";
-      statusBadge.className = "ctrl-status over";
-    } else {
-      statusBadge.textContent = "⏳ 타이머 진행 중";
-      statusBadge.className = "ctrl-status running";
-    }
-  } else {
-    statusBadge.textContent = "⏳ 참가자가 QR을 찍고 입장하면 자동으로 시작됩니다";
-    statusBadge.className = "ctrl-status";
-  }
+  const deviceCount = String(activeConnections().length);
+  document.querySelectorAll(".js-device-num").forEach(el => { el.textContent = deviceCount; });
 }
 
 function syncMessage(reset) {
@@ -998,8 +956,10 @@ function resetHost() {
 document.getElementById("reset-btn").addEventListener("click", resetHost);
 document.getElementById("btn-title-next").addEventListener("click", () => setView("guide"));
 document.getElementById("btn-guide-prev").addEventListener("click", () => setView("title"));
-document.getElementById("btn-guide-next").addEventListener("click", () => setView("timer"));
-document.getElementById("btn-timer-prev").addEventListener("click", () => setView("guide"));
+document.getElementById("btn-guide-next").addEventListener("click", () => setView("qr"));
+document.getElementById("btn-qr-prev").addEventListener("click", () => setView("guide"));
+document.getElementById("btn-qr-next").addEventListener("click", () => setView("timer"));
+document.getElementById("btn-timer-prev").addEventListener("click", () => setView("qr"));
 window.addEventListener("beforeunload", () => {
   if (peer && !peer.destroyed) {
     try { peer.destroy(); } catch (e) {}
