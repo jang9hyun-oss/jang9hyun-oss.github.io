@@ -483,23 +483,17 @@
     font-weight: 400;
     letter-spacing: 0.01em;
     line-height: 1.2;
-    background: linear-gradient(180deg, #F47A71 0%, #F04E43 55%, #C4342A 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--logo-red);
+    -webkit-text-fill-color: var(--logo-red);
   }
-  /* 타이틀 화면 메인 문구 — 로고와 같은 붉은 채움 + 검정 손그림 외곽선 */
+  /* 타이틀 화면 메인 문구 — 테두리 없이 검정(2027) + 로고 붉은색(프라임 신년회) 투톤 */
   .cover-title.title-main {
     font-size: clamp(38px, 4.4vw, 58px);
     letter-spacing: 0.03em;
-    background: none;
-    color: var(--logo-red);
-    -webkit-text-fill-color: var(--logo-red);
-    -webkit-text-stroke: 0.12em var(--logo-black);
-    paint-order: stroke fill;
-    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.12));
     margin-top: 4px;
   }
+  .title-main .title-year { color: var(--logo-black); -webkit-text-fill-color: var(--logo-black); }
+  .title-main .title-name { color: var(--logo-red); -webkit-text-fill-color: var(--logo-red); }
   .btn-next {
     background: transparent;
     border: none;
@@ -531,11 +525,18 @@
     display: block;
   }
   .intro-title { font-size: clamp(36px, 4.4vw, 56px); }
+  .intro-title .intro-tag,
+  .intro-title .dot-sep {
+    color: var(--logo-black);
+    -webkit-text-fill-color: var(--logo-black);
+  }
   .intro-title .dot-sep {
     font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 900;
-    color: var(--accent);
-    -webkit-text-fill-color: var(--accent);
+  }
+  .intro-title .intro-name {
+    color: var(--logo-red);
+    -webkit-text-fill-color: var(--logo-red);
   }
   .intro-list {
     list-style: none;
@@ -1094,7 +1095,7 @@ function render() {
     main.innerHTML = `
       <div class="cover-wrap">
         <img class="title-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
-        <h1 class="cover-title title-main">2027 프라임 신년회</h1>
+        <h1 class="cover-title title-main"><span class="title-year">2027</span> <span class="title-name">프라임 신년회</span></h1>
         <p class="title-sub">2027.01.23 <span class="date-sep">-</span> 24</p>
       </div>
       <button class="btn-next cover-next" onclick="jumpStage('qr', 0)">다음</button>
@@ -1135,7 +1136,11 @@ function render() {
     main.innerHTML = `
       <div class="cover-wrap intro-wrap">
         <img class="intro-art" src="${introNow.art}" alt="">
-        <h1 class="cover-title intro-title">${introNow.title.replace(" · ", ' <span class="dot-sep">·</span> ')}</h1>
+        <h1 class="cover-title intro-title">${(() => {
+          const parts = introNow.title.split(" · ");
+          if (parts.length < 2) return introNow.title;
+          return `<span class="intro-tag">${parts[0]}</span> <span class="dot-sep">·</span> <span class="intro-name">${parts.slice(1).join(" · ")}</span>`;
+        })()}</h1>
         <ul class="intro-list">
           ${introNow.bullets.map(b => `<li>${b}</li>`).join("")}
         </ul>
