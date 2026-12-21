@@ -6,6 +6,7 @@
 <title>FS PRIME 2부 · 참가자 화면</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="quiz-data.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   @font-face {
     font-family: 'PartialSansKR-Regular';
@@ -29,7 +30,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     word-break: keep-all;
     -webkit-tap-highlight-color: transparent;
   }
@@ -48,7 +49,7 @@
     justify-content: space-between;
     padding: 4px 2px;
   }
-  .brand { font-size: 14px; font-weight: 800; color: var(--gold); }
+  .brand { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; font-weight: 800; color: var(--gold); }
   .me-pill {
     font-size: 12.5px;
     font-weight: 800;
@@ -153,13 +154,13 @@
   }
   .chip.me { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
   .hero-title {
-    font-family: 'PartialSansKR-Regular', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 24px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25; margin: 8px 0 10px;
     background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 60%, #C8952A 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .join-title-font {
-    font-family: 'PartialSansKR-Regular', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 20px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25;
   }
   .hidden { display: none !important; }
