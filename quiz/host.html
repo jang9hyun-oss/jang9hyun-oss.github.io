@@ -428,6 +428,16 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
+  .bonus-done.all-done { color: var(--accent-deep); }
+  @keyframes readyPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(240, 78, 67, 0.40); }
+    50% { box-shadow: 0 0 0 9px rgba(240, 78, 67, 0); }
+  }
+  .btn-next.ready {
+    border-radius: 999px;
+    background: var(--accent-soft);
+    animation: readyPulse 1.4s ease-out infinite;
+  }
   body.bonus-blind .bonus-done {
     font-size: clamp(30px, 3vw, 44px);
     font-weight: 900;
@@ -1197,10 +1207,7 @@ function initPeer() {
         if (!state.bonusResults[rk]) state.bonusResults[rk] = {};
         if (state.bonusResults[rk][msg.pid] === undefined) {
           state.bonusResults[rk][msg.pid] = Number(msg.elapsed.toFixed(2));
-          const pIds = Object.keys(state.players || {});
-          if (pIds.length > 0 && pIds.every(id => state.bonusResults[rk][id] !== undefined)) {
-            revealBonus(true);
-          }
+          // 전원이 버튼을 눌러도 자동으로 결과를 공개하지 않는다 — 진행자가 '결과 공개' 버튼을 눌러야 공개
           saveAndBroadcast();
         }
       }
@@ -1839,6 +1846,7 @@ function render() {
     const results = (state.bonusResults && state.bonusResults[rk]) || {};
     const started = Boolean(state.bonusStartAt);
     const doneCount = players.filter(p => results[p.id] !== undefined).length;
+    const allDone = started && players.length > 0 && doneCount >= players.length;
     const pressed = players.filter(p => results[p.id] !== undefined);
     const pressedSorted = pressed.slice().sort((a, b) => results[a.id] - results[b.id]);
     const maxElapsed = pressedSorted.reduce((m, p) => Math.max(m, results[p.id]), 0);
@@ -1904,7 +1912,7 @@ function render() {
             <div class="bonus-timer" id="hostTimerDisplay">0</div>
           </div>
           <div class="bonus-blind-hint">🙈 숫자는 가려졌어요! 누르는 순간 여기에 표시돼요</div>
-          <div class="bonus-done" id="bonusDone">완료 ${doneCount} / ${players.length}명</div>
+          <div class="bonus-done ${allDone ? "all-done" : ""}" id="bonusDone">${allDone ? "🎯 전원 완료! 결과 공개 버튼을 눌러 주세요" : `완료 ${doneCount} / ${players.length}명`}</div>
           <div class="bonus-bars">
             <div class="bonus-track">
               ${pressedSorted.map((p, i) => {
@@ -1922,7 +1930,7 @@ function render() {
         <button class="btn btn-dark" onclick="${state.idx > 0 ? `jumpStage('bonus', ${state.idx - 1})` : `jumpStage('bonus_intro', 0)`}">← 이전</button>
         ${state.revealed
           ? `<button class="btn-next" onclick="${state.idx < BONUS_ROUNDS.length - 1 ? `jumpStage('bonus', ${state.idx + 1})` : `jumpStage('bonus_rank', 0)`}">${state.idx < BONUS_ROUNDS.length - 1 ? "다음 라운드" : "다음"}</button>`
-          : `<button class="btn-next" onclick="revealBonus()">결과 공개</button>`}
+          : `<button class="btn-next${allDone ? " ready" : ""}" onclick="revealBonus()">결과 공개</button>`}
       </div>
     `;
   } else if (state.stage === "s3") {
