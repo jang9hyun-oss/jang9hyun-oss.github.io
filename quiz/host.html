@@ -48,7 +48,7 @@
     margin: 0 auto;
     padding: 20px 24px 36px;
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     gap: 20px;
     min-height: 100vh;
@@ -280,6 +280,18 @@
     transition: width 300ms ease;
   }
   .vote-fill.winner { background: var(--green); }
+  /* STAGE 2 정답 공개: 왼쪽 정답·해설 + 오른쪽 보기별 득표 분포(컴팩트 2열) */
+  .s2-reveal { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; padding: 10px 18px; }
+  .s2-dist-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 900; color: var(--muted); margin-bottom: 4px; }
+  .s2-dist-list { display: flex; flex-direction: column; gap: 2px; }
+  .s2-dist-row { display: grid; grid-template-columns: 104px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .s2-dist-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s2-dist-track { height: 12px; background: rgba(31, 36, 45, 0.08); border-radius: 999px; overflow: hidden; }
+  .s2-dist-fill { height: 100%; background: #9AA6B6; border-radius: 999px; transition: width 300ms ease; }
+  .s2-dist-count { text-align: right; font-weight: 800; color: var(--muted); }
+  .s2-dist-row.correct .s2-dist-name { color: #17805A; font-weight: 900; }
+  .s2-dist-row.correct .s2-dist-fill { background: var(--green); }
+  .s2-dist-row.correct .s2-dist-count { color: #17805A; font-weight: 900; }
 
   .controls {
     display: flex;
@@ -698,7 +710,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 14px;
+    padding: 8px 8px 8px 14px;
     border-radius: 999px;
     background: rgba(34, 160, 107, 0.10);
     border: 1px solid rgba(34, 160, 107, 0.35);
@@ -706,6 +718,14 @@
     font-weight: 800;
     font-size: 15px;
   }
+  .qr-kick {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; padding: 0; margin-left: 2px;
+    border: none; border-radius: 999px;
+    background: rgba(240, 78, 67, 0.14); color: var(--accent-deep);
+    font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1; cursor: pointer;
+  }
+  .qr-kick:hover { background: var(--accent); color: #FFFFFF; }
   .qr-empty { color: var(--muted); font-size: 14px; font-weight: 600; }
 
   /* ── 중간 순위 화면: 오른쪽 실시간 순위표 사이드바를 숨기고 본문 순위표만 넓게 ── */
@@ -835,6 +855,8 @@
     padding: 11px 14px; font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--text);
   }
   .s4-reason .s4-heart { flex: none; font-size: 18px; line-height: 1.5; }
+  .s4-reason .s4-reason-text { flex: 1; min-width: 0; }
+  .s4-reason .s4-anon { flex: none; align-self: flex-end; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
   @keyframes s4Open { 0% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
   .s4-empty { padding: 40px 24px; border-radius: 20px; background: var(--surface-2); border: 1px dashed var(--line-strong); text-align: center; font-size: 20px; font-weight: 800; color: var(--muted); }
   /* 3번 문제(2027년의 목표): 멤버 카드 2열 · 클릭하면 목표가 짠! 열림 */
@@ -909,13 +931,6 @@
   </header>
 
   <main class="main-card" id="mainArea"></main>
-
-  <aside class="side-card">
-    <div>
-      <span style="font-size:16px;font-weight:900;">🏆 실시간 순위표</span>
-    </div>
-    <div class="rank-list" id="rankList"></div>
-  </aside>
 </div>
 
 <script>
@@ -926,6 +941,7 @@ const S4 = window.FS_S4_DATA || []; // 4단계: 우리의 이야기 (1·2번 투
 const S4_GOAL_IDX = Math.max(0, S4.findIndex(x => x.type === "goal_text"));
 const S4_GOAL_RK = "s4_" + S4_GOAL_IDX; // 3번 목표가 저장되는 라운드 키 (s4_2)
 const BONUS_ROUNDS = [
+  { target: 5, points: 0, label: "연습 게임 · 5초", isPractice: true },
   { target: 10, points: 5, label: "1라운드 · 10초" },
   { target: 45, points: 10, label: "2라운드 · 45초" },
   { target: 27, points: 15, label: "3라운드 · 27초" }
@@ -942,12 +958,12 @@ const INTRO_META = {
     title: "STAGE 1 · 우리 팀 텔레파시",
     bullets: [
       "질문을 보고, 가장 어울리는 멤버 <b>1명</b>을 골라요!",
-      "가장 많은 표를 받은 멤버를 고른 사람 모두 <b>+10점</b>!"
+      "가장 많은 표를 받은 멤버를 고른 사람 모두 <b>+10점</b>! (공동 1위면 점수를 나눠서!)"
     ],
     prev: ["qr", 0], next: ["s1", 0],
     playerTitle: "우리 팀 텔레파시",
     playerWait: "잠시 후 1단계가 시작돼요!",
-    playerBullets: ["질문을 보고 가장 어울리는 멤버 1명을 골라요!", "가장 많은 표를 받은 멤버를 고른 사람 모두 +10점!"]
+    playerBullets: ["질문을 보고 가장 어울리는 멤버 1명을 골라요!", "가장 많은 표를 받은 멤버를 고른 사람 모두 +10점! (공동 1위면 나눠서!)"]
   },
   s2_intro: {
     title: "STAGE 2 · 가짜 회원을 찾아라",
@@ -968,6 +984,7 @@ const INTRO_META = {
       "오차 <b>±1초 이내</b>인 사람만! 가까운 순서대로 점수 🏅"
     ],
     rounds: [
+      { label: "연습 · 5초", score: "(점수 없음)" },
       { label: "1라운드", score: "5 · 4 · 3 · 2 · 1점" },
       { label: "2라운드", score: "10 · 8 · 6 · 4 · 2점" },
       { label: "3라운드", score: "15 · 12 · 9 · 6 · 3점" }
@@ -994,12 +1011,13 @@ const INTRO_META = {
     bullets: [
       "1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌",
       "3번: 각자 <b>2027년의 목표</b> 한 줄 적고 함께 나눠요 🎯",
-      "결과는 카드를 <b>하나씩 클릭</b>해서 같이 읽어요!"
+      "결과는 카드를 <b>하나씩 클릭</b>해서 같이 읽어요!",
+      "보내준 글은 다 함께 같이 읽어요! 💛"
     ],
     prev: ["s3_answer", S3.length - 1], next: ["s4", 0],
     playerTitle: "우리의 이야기",
     playerWait: "잠시 후 라스트 스테이지가 시작돼요!",
-    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌", "3번: 각자 2027년의 목표 한 줄 적고 함께 나눠요 🎯", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
+    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌", "3번: 각자 2027년의 목표 한 줄 적고 함께 나눠요 🎯", "결과는 카드를 하나씩 클릭해서 같이 읽어요!", "보내준 글은 다 함께 같이 읽어요! 💛"]
   }
 };
 
@@ -1027,7 +1045,7 @@ function calcBonusAwards(results, target, basePoints) {
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 const STORE_KEY = "fsprime_host_state_v2";
 const QUIZ_URL = "https://jang9hyun-oss.github.io/quiz/";
-const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "s3_answer", "s4_intro", "s4", "s4_goal_vote", "s4_goal_result", "final"];
+const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "s3_answer", "s4_intro", "s4", "s4_goal_vote", "s4_goal_result", "s4_pre_rank", "final"];
 
 let peer = null;
 const conns = new Map();
@@ -1036,7 +1054,7 @@ let state = loadState();
 let bonusTarget = 10.00;
 
 function defaultState() {
-  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, s4Reasons: {}, s4Scored: {}, s4Goals: {}, s4GoalVotes: {}, s4GoalScored: false, s4GoalCounts: {}, players: {}, votes: {}, finalRevealStep: 0 };
+  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, s4Reasons: {}, s4Scored: {}, s4Letters: {}, s4Goals: {}, s4GoalVotes: {}, s4GoalScored: false, s4GoalCounts: {}, players: {}, votes: {}, finalRevealStep: 0 };
 }
 
 function loadState() {
@@ -1053,6 +1071,7 @@ function loadState() {
       if (!saved.s3Winners) saved.s3Winners = {};
       if (!saved.s4Reasons || typeof saved.s4Reasons !== "object") saved.s4Reasons = {};
       if (!saved.s4Scored || typeof saved.s4Scored !== "object") saved.s4Scored = {};
+      if (!saved.s4Letters || typeof saved.s4Letters !== "object") saved.s4Letters = {};
       if (!saved.s4Goals || typeof saved.s4Goals !== "object") saved.s4Goals = {};
       if (!saved.s4GoalVotes || typeof saved.s4GoalVotes !== "object") saved.s4GoalVotes = {};
       if (!saved.s4GoalCounts || typeof saved.s4GoalCounts !== "object") saved.s4GoalCounts = {};
@@ -1066,7 +1085,27 @@ function loadState() {
   return base;
 }
 
+// LAST STAGE 1·2번(이유 한 줄)에서 공개된 익명 편지들을 state.s4Letters[rk]에 모아 참가자에게 함께 보낸다.
+// { targetId, targetName, reason } 목록 — 보낸 사람 정보는 넣지 않는다(익명 · From. ??). 아직 공개되지 않은 라운드는 넣지 않는다.
+function refreshS4Letters() {
+  const out = {};
+  S4.forEach((q, idx) => {
+    if (!q || q.type !== "vote_reason") return;
+    const rk = `s4_${idx}`;
+    if (!state.s4Scored || !Object.prototype.hasOwnProperty.call(state.s4Scored, rk)) return;
+    const votes = (state.votes && state.votes[rk]) || {};
+    const reasons = (state.s4Reasons && state.s4Reasons[rk]) || {};
+    out[rk] = Object.entries(votes).map(([fromId, targetId]) => ({
+      targetId,
+      targetName: (state.players[targetId] && state.players[targetId].name) || "",
+      reason: String(reasons[fromId] || "").trim()
+    })).filter(l => l.targetId && l.reason);
+  });
+  state.s4Letters = out;
+}
+
 function saveAndBroadcast() {
+  refreshS4Letters();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   for (const c of conns.values()) {
     if (c.open) c.send({ type: "state", state });
@@ -1096,6 +1135,7 @@ function initPeer() {
       } else if ((msg.type === "join" || msg.type === "rename") && msg.pid && msg.name) {
         upsertPlayer(conn, msg);
       } else if (msg.type === "vote" && msg.pid && msg.roundKey) {
+        if (!state.players[msg.pid]) return; // 내보낸 참가자의 늦은 투표는 무시
         if (state.revealed && msg.roundKey === currentRoundKey()) return;
         if (!state.votes[msg.roundKey]) state.votes[msg.roundKey] = {};
         state.votes[msg.roundKey][msg.pid] = msg.choice;
@@ -1185,6 +1225,44 @@ function upsertPlayer(conn, msg) {
   } else {
     state.players[msg.pid] = { name, score: 0 };
   }
+  if (conn) conn._pid = msg.pid; // kickPlayer가 이 pid의 연결을 찾을 수 있게 기록
+  saveAndBroadcast();
+}
+
+function getConnForPlayer(pid) {
+  for (const c of conns.values()) if (c && c._pid === pid) return c;
+  return conns.get(pid) || null;
+}
+
+// 진행자: 잘못 입장한 허수 계정·연결을 1클릭으로 내보내기
+function kickPlayer(pid) {
+  if (!pid || !state.players[pid]) return;
+  const c = getConnForPlayer(pid);
+  if (c) {
+    try { if (c.open) c.send({ type: "kicked" }); } catch (e) {}
+    conns.delete(c.peer);
+    setTimeout(() => { try { c.close(); } catch (e) {} }, 150);
+  }
+  delete state.players[pid];
+  const pruneRkMap = (map) => {
+    if (!map || typeof map !== "object") return;
+    Object.keys(map).forEach(rk => {
+      const m = map[rk];
+      if (m && typeof m === "object") delete m[pid];
+    });
+  };
+  pruneRkMap(state.votes);
+  pruneRkMap(state.s4Reasons);
+  pruneRkMap(state.s4Scored);
+  pruneRkMap(state.s4Goals);
+  pruneRkMap(state.s4GoalCounts);
+  // s4GoalVotes는 라운드 키 없이 { 투표자 pid: 대상 pid } 평면 맵
+  if (state.s4GoalVotes) {
+    delete state.s4GoalVotes[pid];
+    Object.keys(state.s4GoalVotes).forEach(k => { if (state.s4GoalVotes[k] === pid) delete state.s4GoalVotes[k]; });
+  }
+  if (state.bonusResults) Object.keys(state.bonusResults).forEach(rk => { if (state.bonusResults[rk]) delete state.bonusResults[rk][pid]; });
+  if (state.s3Winners) Object.values(state.s3Winners).forEach(arr => { if (Array.isArray(arr)) { const i = arr.indexOf(pid); if (i >= 0) arr.splice(i, 1); } });
   saveAndBroadcast();
 }
 
@@ -1299,9 +1377,11 @@ function revealCurrentRound(skipSave = false) {
       Object.values(rVotes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
       const maxVotes = Math.max(0, ...Object.values(counts));
       const winners = Object.keys(counts).filter(k => counts[k] === maxVotes && maxVotes > 0);
+      // 공동 1위면 점수를 인원수만큼 정수로 나눠서 지급 (단독 1위면 그대로 q.points)
+      const earned = winners.length ? Math.round(Number(q.points || 0) / winners.length) : 0;
       Object.entries(rVotes).forEach(([pid, choice]) => {
         if (state.players[pid] && winners.includes(choice)) {
-          state.players[pid].score = Number(state.players[pid].score || 0) + q.points;
+          state.players[pid].score = Number(state.players[pid].score || 0) + earned;
         }
       });
     } else if (state.stage === "s2") {
@@ -1313,7 +1393,7 @@ function revealCurrentRound(skipSave = false) {
       });
     } else if (state.stage === "s4") {
       // vote_reason: 받은 표 수 × 5점을 표를 받은 멤버에게 합산. s4Scored[rk]에 득표 수를 저장해 재진입해도 한 번만 더한다.
-      // goal_text(3번): 작성 단계에서는 점수 없음 — 공감 투표 결과는 s4_goal_result 진입 시 revealS4GoalResult()가 한 번만 합산
+      // goal_text(3번): 작성 단계에서는 점수 없음 — 공감 투표 결과는 s4_pre_rank → final 전환 시 applyS4GoalScores()가 한 번만 합산
       const q = S4[state.idx] || {};
       if (q.type !== "goal_text") {
         if (!state.s4Scored) state.s4Scored = {};
@@ -1373,26 +1453,42 @@ function openS4GoalVote() {
   saveAndBroadcast();
 }
 
-// 공감 투표 결과: 받은 공감 표 × 5점 자동 합산(한 번만) 후 s4_goal_result 단계로
+// 공감 투표 결과: 득표 수만 집계하고 s4_goal_result 단계로. 점수 합산은 s4_pre_rank → final 전환 때 한 번만 한다.
 function revealS4GoalResult() {
   if (state.stage !== "s4_goal_vote") return;
-  const q = S4[S4_GOAL_IDX] || {};
   const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
   const gVotes = state.s4GoalVotes || {};
-  if (!state.s4GoalScored) {
-    const counts = {};
-    Object.values(gVotes).forEach(t => {
-      if (t && state.players[t] && goalsMap[t] !== undefined) counts[t] = (counts[t] || 0) + 1;
-    });
-    Object.entries(counts).forEach(([tid, cnt]) => {
-      state.players[tid].score = Number(state.players[tid].score || 0) + cnt * Number(q.points || 5);
-    });
-    state.s4GoalCounts = counts;
-    state.s4GoalScored = true;
-  }
+  const counts = {};
+  Object.values(gVotes).forEach(t => {
+    if (t && state.players[t] && goalsMap[t] !== undefined) counts[t] = (counts[t] || 0) + 1;
+  });
+  state.s4GoalCounts = counts;
   state.stage = "s4_goal_result";
   state.idx = S4_GOAL_IDX;
   state.revealed = true;
+  saveAndBroadcast();
+}
+
+// s4_pre_rank → final 전환 순간: 3번 목표 공감 점수(+5점 × 득표수)를 한 번만 합산한다.
+function applyS4GoalScores() {
+  if (state.s4GoalScored) return;
+  const q = S4[S4_GOAL_IDX] || {};
+  const counts = state.s4GoalCounts || {};
+  Object.entries(counts).forEach(([tid, cnt]) => {
+    if (state.players[tid]) {
+      state.players[tid].score = Number(state.players[tid].score || 0) + Number(cnt || 0) * Number(q.points || 5);
+    }
+  });
+  state.s4GoalScored = true;
+}
+
+function goFinalFromPreRank() {
+  if (state.stage !== "s4_pre_rank") return;
+  applyS4GoalScores();
+  state.stage = "final";
+  state.idx = 0;
+  state.revealed = false;
+  state.finalRevealStep = 0;
   saveAndBroadcast();
 }
 
@@ -1450,10 +1546,10 @@ function setFinalRevealStep(step) {
 function finalStepPrev() {
   const step = Number(state.finalRevealStep || 0);
   if (step <= 0) {
-    // 최종 순위 첫 단계의 '← 이전'은 STAGE 4 공감 결과 화면으로 돌아간다(점수는 다시 더하지 않음)
-    state.stage = "s4_goal_result";
-    state.idx = S4_GOAL_IDX;
-    state.revealed = true;
+    // 최종 순위 첫 단계의 '← 이전'은 최종 순위 직전(s4_pre_rank) 화면으로 돌아간다(점수는 다시 더하지 않음)
+    state.stage = "s4_pre_rank";
+    state.idx = 0;
+    state.revealed = false;
     state.finalRevealStep = 0;
     saveAndBroadcast();
     return;
@@ -1531,7 +1627,7 @@ function render() {
   document.body.classList.toggle("s3-wide", state.stage === "s3" || state.stage === "s3_answer" || state.stage === "s4" || state.stage === "s4_goal_vote" || state.stage === "s4_goal_result");
   document.body.classList.toggle("bonus-blind", hostBonusBlind());
   document.body.classList.toggle("final-stage", state.stage === "final");
-  document.body.classList.toggle("rank-stage", state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank");
+  document.body.classList.toggle("rank-stage", state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank" || state.stage === "s4_pre_rank");
 
   const finalStepNow = Math.max(0, Math.min(3, Number(state.finalRevealStep || 0)));
   const s4qNow = state.stage === "s4" ? (S4[state.idx] || {}) : null;
@@ -1546,34 +1642,9 @@ function render() {
       : state.stage === "s4_goal_vote" ? `❤️ 공감 투표 ${getS4GoalVoteDone(players)} / ${players.length}명`
       : state.stage === "s4_goal_result" ? "🎯 공감 결과"
       : state.stage === "s3_answer" ? "✅ 정답 화면"
+      : state.stage === "s4_pre_rank" ? "🥁 최종 순위 직전"
       : state.stage === "final" ? `🏆 최종 순위 공개 ${finalStepNow + 1}/4`
       : introNow ? "📖 스테이지 소개" : `🎯 현장 진행 중`;
-
-  const rankEl = document.getElementById("rankList");
-  if (players.length === 0) {
-    rankEl.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">아직 입장한 참가자가 없어요.</div>`;
-  } else {
-    rankEl.innerHTML = players.map((p, i) => {
-      const done = rVotes[p.id] !== undefined;
-      return `
-        <div class="rank-row">
-          <div class="rank-left">
-            <span class="voted-dot ${done ? "done" : ""}"></span>
-            <span>${i + 1}. ${p.name}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <b>${p.score}점</b>
-            <div class="score-btns">
-              <button class="mini-btn" onclick="addScore('${p.id}', 15)">+15</button>
-              <button class="mini-btn" onclick="addScore('${p.id}', 10)">+10</button>
-              <button class="mini-btn" onclick="addScore('${p.id}', 5)">+5</button>
-              <button class="mini-btn" onclick="addScore('${p.id}', -5)">-5</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
 
   const main = document.getElementById("mainArea");
 
@@ -1605,7 +1676,7 @@ function render() {
             </div>
             <div class="qr-list">
               ${players.length
-                ? players.map(p => `<span class="qr-chip">🟢 ${p.name}</span>`).join("")
+                ? players.map(p => `<span class="qr-chip">🟢 ${escapeHTML(p.name)}<button type="button" class="qr-kick" title="내보내기" aria-label="${escapeHTML(p.name)} 내보내기" onclick="kickPlayer('${p.id}')">×</button></span>`).join("")
                 : `<span class="qr-empty">아직 입장한 참가자가 없어요.</span>`}
             </div>
           </div>
@@ -1643,6 +1714,7 @@ function render() {
     const maxV = Math.max(1, ...Object.values(counts));
     const maxRaw = Math.max(0, ...Object.values(counts));
     const winners = Object.keys(counts).filter(k => counts[k] === maxRaw && maxRaw > 0);
+    const earned = winners.length ? Math.round(Number(q.points || 0) / winners.length) : 0;
 
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -1652,7 +1724,7 @@ function render() {
       <h2 class="q-title" style="font-size:32px;padding:12px 0;">${q.q}</h2>
       ${state.revealed ? `
         <div class="reveal-box">
-          <div style="font-weight:900;font-size:19px;margin-bottom:12px;">⚡ 최다 득표: ${winners.length ? winners.join(", ") : "없음"} (${maxRaw}표)</div>
+          <div style="font-weight:900;font-size:19px;margin-bottom:12px;">⚡ 최다 득표: ${winners.length ? winners.join(", ") : "없음"} (${maxRaw}표)${winners.length > 1 ? ` <span style="color:var(--accent);">(공동 1위 · 각 +${earned}점)</span>` : ""}</div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             ${Object.entries(counts).sort((a,b) => b[1] - a[1]).map(([name, cnt]) => `
               <div class="vote-bar-row">
@@ -1678,6 +1750,9 @@ function render() {
     `;
   } else if (state.stage === "s2") {
     const q = S2[state.idx];
+    const s2Counts = {};
+    Object.values(rVotes).forEach(v => { s2Counts[v] = (s2Counts[v] || 0) + 1; });
+    const s2Max = Math.max(1, ...Object.values(s2Counts));
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="badge">스테이지 2 · 가짜 회원 ${state.idx + 1} / ${S2.length} (15점)</span>
@@ -1694,9 +1769,25 @@ function render() {
         `).join("")}
       </div>
       ${state.revealed ? `
-        <div class="reveal-box">
-          <div style="font-weight:900;font-size:18px;margin-bottom:4px;">🎉 정답: ${q.answer}</div>
-          <div>${q.reason}</div>
+        <div class="reveal-box s2-reveal">
+          <div>
+            <div style="font-weight:900;font-size:18px;margin-bottom:4px;">🎉 정답: ${q.answer}</div>
+            <div>${q.reason}</div>
+          </div>
+          <div class="s2-dist">
+            <div class="s2-dist-title"><span>🗳️ 보기별 득표</span><span>${votedCount}명 투표</span></div>
+            <div class="s2-dist-list">
+              ${q.candidates.map((name, i) => {
+                const cnt = s2Counts[name] || 0;
+                const isAns = name === q.answer;
+                return `<div class="s2-dist-row ${isAns ? "correct" : ""}">
+                  <span class="s2-dist-name">${i + 1}. ${name}${isAns ? " ✓" : ""}</span>
+                  <div class="s2-dist-track"><div class="s2-dist-fill" style="width:${(cnt / s2Max) * 100}%"></div></div>
+                  <span class="s2-dist-count">${cnt}표</span>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
         </div>
       ` : `
         <div class="vote-counter ${players.length > 0 && votedCount >= players.length ? "done" : ""}">
@@ -1714,6 +1805,10 @@ function render() {
   } else if (state.stage === "bonus") {
     const br = BONUS_ROUNDS[state.idx] || BONUS_ROUNDS[0];
     const target = br.target;
+    const practice = Boolean(br.isPractice || !Number(br.points));
+    const roundNo = BONUS_ROUNDS.slice(0, state.idx + 1).filter(r => !r.isPractice).length;
+    const totalRounds = BONUS_ROUNDS.filter(r => !r.isPractice).length;
+    const badgeText = practice ? `🎁 연습 게임 · ${target}초 · 점수 없음` : `🎁 보너스 ${roundNo} / ${totalRounds} · ${br.points}점`;
     const rk = currentRoundKey();
     const results = (state.bonusResults && state.bonusResults[rk]) || {};
     const started = Boolean(state.bonusStartAt);
@@ -1731,12 +1826,12 @@ function render() {
 
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span class="badge">🎁 보너스 ${state.idx + 1} / ${BONUS_ROUNDS.length} · ${br.points}점</span>
-        ${state.revealed ? `<span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명 · ±1초 이내만 점수</span>` : ""}
+        <span class="badge">${badgeText}</span>
+        ${state.revealed ? `<span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명 · ${practice ? "연습 게임 · 점수 변동 없음" : "±1초 이내만 점수"}</span>` : ""}
       </div>
       ${state.revealed ? "" : `<h2 class="q-title">⏱️ 시간을 맞춰라!</h2>`}
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <span class="pill" style="font-size:18px;font-weight:800;padding:10px 18px;">⏱️ 목표 ${target}초 (${br.points}점)</span>
+        <span class="pill" style="font-size:18px;font-weight:800;padding:10px 18px;">⏱️ 목표 ${target}초 ${practice ? "(연습 · 점수 없음)" : `(${br.points}점)`}</span>
         ${!state.revealed && !started ? `<button class="btn btn-green" onclick="startBonusAll()">▶ 다 같이 시작!</button>` : ""}
       </div>
       ${state.revealed ? `
@@ -1759,7 +1854,7 @@ function render() {
             </div>
           </div>
           <div class="reveal-box bonus-result">
-            <div style="font-weight:900;font-size:17px;margin-bottom:10px;">🏆 ${target}초 맞추기 결과 <span style="color:var(--muted);font-weight:700;font-size:13px;">오차 ±1초 이내 → 가까운 순서대로 ${BONUS_SCORE_TABLES[br.points].join(" · ")}점</span></div>
+            <div style="font-weight:900;font-size:17px;margin-bottom:10px;">🏆 ${target}초 맞추기 결과 <span style="color:var(--muted);font-weight:700;font-size:13px;">${practice ? "연습 게임 · 점수 변동 없음" : `오차 ±1초 이내 → 가까운 순서대로 ${BONUS_SCORE_TABLES[br.points].join(" · ")}점`}</span></div>
             <div class="bonus-result-list">
               ${awards.length ? awards.map(a => {
                 const p = players.find(x => x.id === a.pid) || { name: (state.players[a.pid] || {}).name || "회원" };
@@ -1769,7 +1864,7 @@ function render() {
                     <span><b>${medal}</b> ${p.name}</span>
                     <span style="display:flex;align-items:center;gap:12px;">
                       <span>${a.elapsed.toFixed(2)}초 <span style="color:var(--muted);">(오차 ${a.diff.toFixed(2)}초)</span></span>
-                      <b style="min-width:92px;text-align:right;color:${a.qualified ? "var(--accent-deep)" : "var(--muted)"};">${a.qualified ? `+${a.points}점` : "0점 (범위 밖)"}</b>
+                      <b style="min-width:92px;text-align:right;color:${a.qualified && !practice ? "var(--accent-deep)" : "var(--muted)"};">${practice ? (a.qualified ? "연습 · 0점" : "0점 (범위 밖)") : (a.qualified ? `+${a.points}점` : "0점 (범위 밖)")}</b>
                     </span>
                   </div>
                 `;
@@ -1910,7 +2005,7 @@ function render() {
                   ? `<div class="s4-toggle">${open ? "💌 이유 접기" : `💌 이유 ${reasons.length}개 보기`}</div>`
                   : `<div class="s4-toggle muted">💌 보낸 이유 없음</div>`}
                 ${open && reasons.length ? `<div class="s4-reasons">
-                  ${reasons.map(r => `<div class="s4-reason"><span class="s4-heart">💌</span><span>${escapeHTML(r)}</span></div>`).join("")}
+                  ${reasons.map(r => `<div class="s4-reason"><span class="s4-heart">💌</span><span class="s4-reason-text">${escapeHTML(r)}</span><span class="s4-anon">From. ??</span></div>`).join("")}
                 </div>` : ""}
               </div>
             `;
@@ -1918,7 +2013,7 @@ function render() {
         </div>` : `<div class="s4-empty">아직 받은 표가 없어요.</div>`}
         <div class="controls">
           <button class="btn btn-dark" onclick="jumpStage('s4', ${state.idx})">← 이전</button>
-          <button class="btn-next" onclick="${state.idx < S4.length - 1 ? `jumpStage('s4', ${state.idx + 1})` : `jumpStage('final', 0)`}">다음</button>
+          <button class="btn-next" onclick="${state.idx < S4.length - 1 ? `jumpStage('s4', ${state.idx + 1})` : `jumpStage('s4_pre_rank', 0)`}">다음</button>
         </div>
       `;
     }
@@ -1979,32 +2074,50 @@ function render() {
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="badge">LAST STAGE · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 결과</span>
-        <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 목표를 다시 읽을 수 있어요</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic} · 모든 멤버의 목표를 한눈에!</span>
       </div>
       <h2 class="q-title" style="font-size:30px;">🎯 2027년의 목표 · 공감 결과</h2>
       ${writers.length ? `
       <div class="s4-grid goals">
         ${writers.map(p => {
           const n = Number(counts[p.id] || 0);
-          const open = hostS4Open.has(p.id);
           return `
-            <div class="s4-card goal ${open ? "open" : ""} ${n === maxC && n > 0 ? "lead" : ""}" role="button" tabindex="0"
-                 onclick="toggleS4Open('${p.id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleS4Open('${p.id}');}">
+            <div class="s4-card goal open ${n === maxC && n > 0 ? "lead" : ""}">
               <div class="s4-card-head">
                 <div class="s4-name">${escapeHTML(p.name)}</div>
                 <div class="s4-count"><b>${n}표</b></div>
               </div>
-              <div class="s4-toggle">${open ? "🎯 목표 접기" : "🎯 목표 보기"}</div>
-              ${open
-                ? `<div class="s4-goal-box"><span class="s4-goal-tag">${escapeHTML(p.name)}의 2027년의 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>`
-                : `<div class="s4-goal-hidden">💌 공감 ${n}표 · 눌러서 2027년의 목표를 읽어 보세요</div>`}
+              <div style="font-size:14px;font-weight:900;color:var(--accent-deep);">❤️ 공감 ${n}표</div>
+              <div class="s4-goal-box"><span class="s4-goal-tag">${escapeHTML(p.name)}의 2027년의 목표</span><span class="s4-goal-text">${escapeHTML(goalsMap[p.id])}</span></div>
             </div>
           `;
         }).join("")}
       </div>` : `<div class="s4-empty">아직 목표를 적은 멤버가 없어요.</div>`}
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('s4_goal_vote', ${S4_GOAL_IDX})">← 이전</button>
-        <button class="btn-next" onclick="jumpStage('final', 0)">최종 순위 보기</button>
+        <button class="btn-next" onclick="jumpStage('s4_pre_rank', 0)">🥁 최종 순위 직전!</button>
+      </div>
+    `;
+  } else if (state.stage === "s4_pre_rank") {
+    // 최종 순위 직전 반전 연출: 3번 목표 공감 점수(+5점 × 득표수)는 아직 합산 전 — 현재 점수 기준 순위
+    const ranked = computeFinalRanking(players);
+    main.innerHTML = `
+      <div><span class="badge">🥁 최종 순위 발표 직전</span></div>
+      <h2 class="q-title">잠깐! 아까 라스트 스테이지 1·2번도 몰래 점수가 들어갔어요! 😆 현재 순위는?!</h2>
+      <div style="font-weight:800;color:var(--accent-deep);font-size:18px;">3번 목표 공감 점수는 아직 더하기 전! 🤫</div>
+      <div class="midrank-list">
+        ${ranked.length ? ranked.map(p => {
+          const tied = ranked.filter(x => x.rank === p.rank).length > 1;
+          return `
+            <div class="rank-row" style="padding:14px 18px;font-size:18px;${p.rank === 1 ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
+              <span><span class="mr-name">${p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : `${p.rank}위`} ${escapeHTML(p.name)}${tied ? ` <small style="color:var(--muted);font-weight:800;">공동 ${p.rank}위</small>` : ""}</span></span>
+              <b style="color:var(--accent);font-size:20px;">${p.score}점</b>
+            </div>`;
+        }).join("") : `<div style="color:var(--muted);font-size:15px;">아직 입장한 참가자가 없어요.</div>`}
+      </div>
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('s4_goal_result', ${S4_GOAL_IDX})">← 공감 결과</button>
+        <button class="btn btn-gold" style="font-size:18px;padding:12px 26px;" onclick="goFinalFromPreRank()">🥁 두구두구두구... 3번 목표 공감까지 합한 최종 순위는?!</button>
       </div>
     `;
   } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
