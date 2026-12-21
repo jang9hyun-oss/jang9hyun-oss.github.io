@@ -297,15 +297,31 @@
     white-space: nowrap;
   }
   .ctrl-btn:active:not(:disabled) { transform: scale(0.985); }
-  .ctrl-start {
-    border: 2px solid #D1A200;
-    background: linear-gradient(180deg, #FFE45C 0%, #E6B800 100%);
-    color: #2D1E00; box-shadow: 0 6px 16px rgba(174,132,0,0.28);
+  .ctrl-status {
+    width: 100%; height: 100%; border-radius: 17px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 16px; text-align: center;
+    font-size: 15px; font-weight: 900; letter-spacing: -0.45px; line-height: 1.32;
+    word-break: keep-all;
+    border: 2px solid #9CCDB2;
+    background: linear-gradient(180deg, #F4FCF7 0%, #E1F3E9 100%);
+    color: #0D3A22;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
   }
-  .ctrl-start:hover:not(:disabled) { filter: brightness(1.035); }
-  .ctrl-start:disabled {
-    background: #E9E1CE; border-color: #D8CFBA; color: #8B8678;
-    box-shadow: none; cursor: not-allowed;
+  .ctrl-status.running {
+    border-color: #17633B;
+    background: linear-gradient(180deg, #1E7A4B 0%, #145F3A 100%);
+    color: #FFFFFF; box-shadow: 0 4px 12px rgba(13,46,29,0.22);
+  }
+  .ctrl-status.over {
+    border-color: #B91C1C;
+    background: linear-gradient(180deg, #C62828 0%, #991B1B 100%);
+    color: #FFFFFF;
+  }
+  .ctrl-status.cleared {
+    border-color: #D1A200;
+    background: linear-gradient(180deg, #FFE45C 0%, #E6B800 100%);
+    color: #2D1E00; box-shadow: 0 4px 12px rgba(174,132,0,0.22);
   }
   .ctrl-reset {
     border: 2px solid #1B7A46;
@@ -340,7 +356,7 @@
       <div class="timer-center">
         <div class="timer-clock" id="timer-clock">40:00</div>
         <div class="timer-result" id="timer-result"></div>
-        <div class="timer-sub" id="timer-sub">참가자가 PRIME1로 입장하면 자동으로 시작됩니다</div>
+        <div class="timer-sub" id="timer-sub">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
       </div>
       <div class="timer-foot">
         <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
@@ -384,7 +400,7 @@
       </div>
     </div>
     <div class="controls-card">
-      <button class="ctrl-btn ctrl-start" id="start-btn" type="button">▶ 40분 타이머 시작</button>
+      <div class="ctrl-status" id="status-badge" role="status" aria-live="polite">⏳ 참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
       <button class="ctrl-btn ctrl-reset" id="reset-btn" type="button">🔄 타이머·진행 초기화</button>
     </div>
   </section>
@@ -523,7 +539,7 @@ function applyTimerView() {
     result.textContent = "";
     result.className = "timer-result";
     status.textContent = "시작 대기";
-    sub.textContent = "참가자가 PRIME1로 입장하면 자동으로 시작됩니다";
+    sub.textContent = "참가자가 QR을 찍고 입장하면 자동으로 시작됩니다";
     fill.style.width = "100%";
     footNote.textContent = "모든 참가자 기기와 실시간 동기화";
     return;
@@ -585,21 +601,22 @@ function renderHost() {
   const deviceNum = document.getElementById("device-num");
   deviceNum.textContent = String(activeConnections().length);
 
-  const startBtn = document.getElementById("start-btn");
+  const statusBadge = document.getElementById("status-badge");
   if (state.clearedAt) {
-    startBtn.textContent = "✅ 탈출 완료";
-    startBtn.disabled = true;
+    statusBadge.textContent = "✅ 탈출 완료";
+    statusBadge.className = "ctrl-status cleared";
   } else if (state.startTime) {
     const view = timerView();
     if (view.mode === "over") {
-      startBtn.textContent = "⏱ 시간 종료";
+      statusBadge.textContent = "⏱ 시간 종료";
+      statusBadge.className = "ctrl-status over";
     } else {
-      startBtn.textContent = "⏳ 타이머 진행 중";
+      statusBadge.textContent = "⏳ 타이머 진행 중";
+      statusBadge.className = "ctrl-status running";
     }
-    startBtn.disabled = true;
   } else {
-    startBtn.textContent = "▶ 40분 타이머 시작";
-    startBtn.disabled = false;
+    statusBadge.textContent = "⏳ 참가자가 QR을 찍고 입장하면 자동으로 시작됩니다";
+    statusBadge.className = "ctrl-status";
   }
 }
 
@@ -771,16 +788,6 @@ function schedulePeerRetry(ms) {
   }, ms);
 }
 
-function startHostTimer() {
-  if (state.startTime) return;
-  state.startTime = Date.now();
-  state.deadline = state.startTime + TIME_LIMIT_MS;
-  state.clearedAt = null;
-  saveHostState();
-  broadcastSync(false);
-  renderHost();
-}
-
 function resetHost() {
   state = {
     epoch: Math.max(Date.now(), (Number(state.epoch) || 0) + 1),
@@ -794,7 +801,6 @@ function resetHost() {
   renderHost();
 }
 
-document.getElementById("start-btn").addEventListener("click", startHostTimer);
 document.getElementById("reset-btn").addEventListener("click", resetHost);
 window.addEventListener("beforeunload", () => {
   if (peer && !peer.destroyed) {
