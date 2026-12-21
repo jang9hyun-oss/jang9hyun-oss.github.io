@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FS PRIME 2부 · 진행자(노트북) 화면</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="quiz-data.js"></script>
 <style>
   :root {
@@ -20,7 +19,6 @@
     --kakao-mine: #FEE500;
     --green: #22C55E;
     --red: #EF4444;
-    --blue: #60A5FA;
   }
   * { box-sizing: border-box; }
   body {
@@ -35,7 +33,7 @@
     margin: 0 auto;
     padding: 20px 24px 36px;
     display: grid;
-    grid-template-columns: 1fr 330px;
+    grid-template-columns: 1fr 340px;
     gap: 20px;
     min-height: 100vh;
   }
@@ -49,6 +47,7 @@
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 18px;
     padding: 14px 20px;
+    flex-wrap: wrap;
   }
   .brand { font-size: 18px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 10px; }
   .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -61,6 +60,7 @@
     color: var(--text);
   }
   .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .pill.green { background: rgba(34,197,94,0.16); color: #86EFAC; }
   .btn {
     border: none;
     border-radius: 12px;
@@ -259,17 +259,6 @@
     font-variant-numeric: tabular-nums;
     margin: 8px 0;
   }
-  .warn-banner {
-    grid-column: 1 / -1;
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.45);
-    color: #FCA5A5;
-    padding: 12px 16px;
-    border-radius: 14px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .hidden { display: none !important; }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .stage-tabs { grid-template-columns: repeat(2, 1fr); }
@@ -278,13 +267,10 @@
 </head>
 <body>
 <div class="layout">
-  <div id="fbWarn" class="warn-banner hidden">
-    ⚠️ 아직 Firebase 실시간 DB 주소가 연결되지 않았어요! 연결 직후 바로 8대 기기가 실시간 동기화됩니다.
-  </div>
-
   <header class="topbar">
-    <div class="brand">⚽ FS PRIME 2부 · 악당 영준을 물리쳐라! (노트북 진행자)</div>
+    <div class="brand">⚽ FS PRIME 2부 · 악당 영준을 물리쳐라! (진행자)</div>
     <div class="top-actions">
+      <span class="pill" id="connPill">⏳ 서버 연결 중...</span>
       <span class="pill" id="playerCountPill">👥 입장 0명</span>
       <span class="pill gold" id="voteCountPill">🗳️ 투표 0 / 0</span>
       <button class="btn btn-red" id="btnReset">🔄 새 게임 초기화</button>
@@ -308,79 +294,90 @@
     </div>
     <div class="rank-list" id="rankList"></div>
     <p style="margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5;">
-      💡 <b>1·2단계</b>는 입장한 멤버 <b>전원이 답을 누르면</b> 자동으로 정답이 공개돼요!
+      💡 <b>1·2단계</b>는 입장한 멤버 <b>전원이 답을 누르면</b> 자동으로 정답이 공개돼요!<br>
+      💡 이 노트북 화면을 켜 두어야 7명의 핸드폰과 실시간 연결돼요.
     </p>
   </aside>
 </div>
 
 <script>
-const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시
-const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기
-const S3 = window.FS_S2_DATA; // 3단계: 바다거북스프
-const CFG = window.FS_QUIZ_CONFIG || {};
+const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시 (6문제 x 10점 = 60점)
+const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기 (4문제 x 15점 = 60점)
+const S3 = window.FS_S2_DATA; // 3단계: 바다거북스프 (4문제 x 15점 = 60점)
 
-let db = null;
-let roomRef = null;
-let state = {
-  stage: "s1",
-  idx: 0,
-  revealed: false,
-  scoredRound: "",
-  s2TruthOpen: false,
-  players: {},
-  votes: {}
-};
+const HOST_PEER_ID = "fsprime-2027-quiz-host";
+const STORE_KEY = "fsprime_host_state_v1";
+
+let peer = null;
+const conns = new Map();
+
+let state = loadState();
 let timerSec = 60;
 let timerId = null;
 
-function initFirebase() {
-  if (!CFG.firebaseDatabaseURL) {
-    document.getElementById("fbWarn").classList.remove("hidden");
-    return false;
-  }
-  firebase.initializeApp({ databaseURL: CFG.firebaseDatabaseURL });
-  db = firebase.database();
-  roomRef = db.ref("fsprime_quiz_room");
-  roomRef.on("value", snap => {
-    const val = snap.val();
-    if (!val) {
-      resetRoom();
-      return;
-    }
-    state = {
-      stage: val.stage || "s1",
-      idx: Number(val.idx || 0),
-      revealed: Boolean(val.revealed),
-      scoredRound: val.scoredRound || "",
-      s2TruthOpen: Boolean(val.s2TruthOpen),
-      players: val.players || {},
-      votes: val.votes || {}
-    };
-    checkAutoReveal();
-    render();
-  });
-  return true;
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, players: {}, votes: {} };
 }
 
-function pushState(patch) {
-  state = { ...state, ...patch };
-  if (roomRef) roomRef.update(patch);
-  else render();
+function saveAndBroadcast() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  for (const c of conns.values()) {
+    if (c.open) c.send({ type: "state", state });
+  }
+  render();
+}
+
+function initPeer() {
+  const pill = document.getElementById("connPill");
+  peer = new Peer(HOST_PEER_ID);
+
+  peer.on("open", () => {
+    pill.textContent = "🟢 실시간 연결 준비됨";
+    pill.className = "pill green";
+  });
+
+  peer.on("connection", conn => {
+    conns.set(conn.peer, conn);
+    conn.on("open", () => {
+      conn.send({ type: "state", state });
+    });
+    conn.on("data", msg => {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "join" && msg.pid && msg.name) {
+        const prev = state.players[msg.pid];
+        state.players[msg.pid] = {
+          name: msg.name,
+          score: prev ? Number(prev.score || 0) : 0
+        };
+        saveAndBroadcast();
+      } else if (msg.type === "vote" && msg.pid && msg.roundKey) {
+        if (state.revealed && msg.roundKey === currentRoundKey()) return;
+        if (!state.votes[msg.roundKey]) state.votes[msg.roundKey] = {};
+        state.votes[msg.roundKey][msg.pid] = msg.choice;
+        checkAutoReveal();
+        saveAndBroadcast();
+      }
+    });
+    conn.on("close", () => conns.delete(conn.peer));
+  });
+
+  peer.on("error", err => {
+    if (err.type === "unavailable-id") {
+      pill.textContent = "⚠️ 다른 창이 이미 열려 있음";
+    } else {
+      pill.textContent = "🔄 재연결 시도 중...";
+      setTimeout(initPeer, 3000);
+    }
+  });
 }
 
 function resetRoom() {
-  const fresh = {
-    stage: "s1",
-    idx: 0,
-    revealed: false,
-    scoredRound: "",
-    s2TruthOpen: false,
-    players: {},
-    votes: {}
-  };
-  state = fresh;
-  if (roomRef) roomRef.set(fresh);
-  else render();
+  state = { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, players: {}, votes: {} };
+  saveAndBroadcast();
 }
 
 function currentRoundKey() {
@@ -407,15 +404,14 @@ function checkAutoReveal() {
   const rVotes = getRoundVotes();
   const votedCount = playerIds.filter(id => rVotes[id] !== undefined).length;
   if (votedCount >= playerIds.length) {
-    revealCurrentRound();
+    revealCurrentRound(true);
   }
 }
 
-function revealCurrentRound() {
+function revealCurrentRound(skipSave = false) {
   const rk = currentRoundKey();
   if (state.revealed && state.scoredRound === rk) return;
   const rVotes = getRoundVotes();
-  const nextPlayers = { ...(state.players || {}) };
 
   if (state.scoredRound !== rk) {
     if (state.stage === "s1") {
@@ -425,37 +421,42 @@ function revealCurrentRound() {
       const maxVotes = Math.max(0, ...Object.values(counts));
       const winners = Object.keys(counts).filter(k => counts[k] === maxVotes && maxVotes > 0);
       Object.entries(rVotes).forEach(([pid, choice]) => {
-        if (nextPlayers[pid] && winners.includes(choice)) {
-          nextPlayers[pid] = { ...nextPlayers[pid], score: Number(nextPlayers[pid].score || 0) + q.points };
+        if (state.players[pid] && winners.includes(choice)) {
+          state.players[pid].score = Number(state.players[pid].score || 0) + q.points;
         }
       });
     } else if (state.stage === "s2") {
       const q = S2[state.idx];
       Object.entries(rVotes).forEach(([pid, choice]) => {
-        if (nextPlayers[pid] && choice === q.answer) {
-          nextPlayers[pid] = { ...nextPlayers[pid], score: Number(nextPlayers[pid].score || 0) + 15 };
+        if (state.players[pid] && choice === q.answer) {
+          state.players[pid].score = Number(state.players[pid].score || 0) + 15;
         }
       });
     }
   }
 
-  pushState({
-    revealed: true,
-    scoredRound: rk,
-    players: nextPlayers
-  });
+  state.revealed = true;
+  state.scoredRound = rk;
+  if (!skipSave) saveAndBroadcast();
 }
 
 function addScore(pid, delta) {
-  const p = state.players[pid];
-  if (!p) return;
-  const next = Number(p.score || 0) + delta;
-  if (roomRef) roomRef.child(`players/${pid}/score`).set(next);
-  else { p.score = next; render(); }
+  if (!state.players[pid]) return;
+  state.players[pid].score = Number(state.players[pid].score || 0) + delta;
+  saveAndBroadcast();
 }
 
 function jumpStage(stage, idx = 0) {
-  pushState({ stage, idx, revealed: false, s2TruthOpen: false });
+  state.stage = stage;
+  state.idx = idx;
+  state.revealed = false;
+  state.s2TruthOpen = false;
+  saveAndBroadcast();
+}
+
+function toggleTruth() {
+  state.s2TruthOpen = !state.s2TruthOpen;
+  saveAndBroadcast();
 }
 
 function render() {
@@ -473,7 +474,6 @@ function render() {
     btn.classList.toggle("active", btn.dataset.stage === state.stage);
   });
 
-  // 우측 순위표
   const rankEl = document.getElementById("rankList");
   if (players.length === 0) {
     rankEl.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">아직 입장한 참가자가 없어요.</div>`;
@@ -600,7 +600,7 @@ function render() {
     const q = S3[state.idx];
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length}</span>
+        <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length} (각 15점)</span>
         <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
       </div>
       <h2 class="q-title">${q.topic}</h2>
@@ -614,7 +614,7 @@ function render() {
       <div class="controls">
         <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s3', ${state.idx - 1})">← 이전</button>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-dark" onclick="pushState({ s2TruthOpen: !state.s2TruthOpen })">
+          <button class="btn btn-dark" onclick="toggleTruth()">
             ${state.s2TruthOpen ? "🙈 진실 숨기기" : "🔐 진실 보기"}
           </button>
           <button class="btn btn-gold" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">
@@ -646,9 +646,7 @@ function startTimer() {
       timerSec--;
       const el = document.getElementById("timerDisplay");
       if (el) el.textContent = `${timerSec}초`;
-    } else {
-      stopTimer();
-    }
+    } else { stopTimer(); }
   }, 1000);
 }
 function stopTimer() { clearInterval(timerId); timerId = null; }
@@ -659,7 +657,8 @@ document.querySelectorAll(".stage-tab").forEach(btn => {
 });
 document.getElementById("btnReset").addEventListener("click", resetRoom);
 
-if (!initFirebase()) render();
+initPeer();
+render();
 </script>
 </body>
 </html>

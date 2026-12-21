@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FS PRIME 2부 · 참가자 화면</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="quiz-data.js"></script>
 <style>
   :root {
@@ -115,8 +114,6 @@
     cursor: pointer;
   }
   .pick-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
-  .pick-btn:disabled { opacity: 0.7; cursor: default; }
-
   .result-box {
     padding: 22px 16px;
     border-radius: 18px;
@@ -148,7 +145,7 @@
 <div class="wrap">
   <header class="header">
     <div class="brand">⚽ FS PRIME · 2부 퀴즈</div>
-    <div class="me-pill" id="mePill">입장 전</div>
+    <div class="me-pill" id="mePill">연결 중...</div>
   </header>
 
   <section id="joinCard" class="card">
@@ -163,40 +160,51 @@
 </div>
 
 <script>
-const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시
-const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기
-const S3 = window.FS_S2_DATA; // 3단계: 바다거북스프
-const CFG = window.FS_QUIZ_CONFIG || {};
+const S1 = window.FS_S3_DATA; // 1단계: 텔레파시
+const S2 = window.FS_S1_DATA; // 2단계: 가짜 회원
+const S3 = window.FS_S2_DATA; // 3단계: 바다거북
 
+const HOST_PEER_ID = "fsprime-2027-quiz-host";
 let playerId = localStorage.getItem("fs_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
 let playerName = localStorage.getItem("fs_pname") || "";
 localStorage.setItem("fs_pid", playerId);
 
-let db = null;
-let roomRef = null;
+let peer = null;
+let conn = null;
+let connected = false;
 let state = { stage: "s1", idx: 0, revealed: false, players: {}, votes: {} };
 
-function initFirebase() {
-  if (!CFG.firebaseDatabaseURL) return false;
-  firebase.initializeApp({ databaseURL: CFG.firebaseDatabaseURL });
-  db = firebase.database();
-  roomRef = db.ref("fsprime_quiz_room");
-  roomRef.on("value", snap => {
-    const val = snap.val() || {};
-    state = {
-      stage: val.stage || "s1",
-      idx: Number(val.idx || 0),
-      revealed: Boolean(val.revealed),
-      players: val.players || {},
-      votes: val.votes || {}
-    };
-    // 방이 리셋됐을 때 기존 입장자가 살아있으면 자동 재등록
-    if (playerName && !state.players[playerId] && Object.keys(state.players).length >= 0) {
-      roomRef.child(`players/${playerId}`).set({ name: playerName, score: 0 });
+function initPeer() {
+  peer = new Peer();
+  peer.on("open", connectToHost);
+  peer.on("error", () => {
+    connected = false;
+    render();
+    setTimeout(connectToHost, 2500);
+  });
+}
+
+function connectToHost() {
+  if (!peer || peer.destroyed) return;
+  conn = peer.connect(HOST_PEER_ID, { reliable: true });
+  conn.on("open", () => {
+    connected = true;
+    if (playerName) {
+      conn.send({ type: "join", pid: playerId, name: playerName });
     }
     render();
   });
-  return true;
+  conn.on("data", msg => {
+    if (msg && msg.type === "state" && msg.state) {
+      state = msg.state;
+      render();
+    }
+  });
+  conn.on("close", () => {
+    connected = false;
+    render();
+    setTimeout(connectToHost, 2000);
+  });
 }
 
 function joinGame() {
@@ -204,11 +212,8 @@ function joinGame() {
   if (!n) return;
   playerName = n;
   localStorage.setItem("fs_pname", playerName);
-  if (roomRef) {
-    roomRef.child(`players/${playerId}`).update({
-      name: playerName,
-      score: Number((state.players[playerId] && state.players[playerId].score) || 0)
-    });
+  if (conn && conn.open) {
+    conn.send({ type: "join", pid: playerId, name: playerName });
   }
   document.getElementById("joinCard").classList.add("hidden");
   document.getElementById("playCard").classList.remove("hidden");
@@ -218,8 +223,11 @@ function joinGame() {
 function submitVote(choice) {
   if (state.revealed) return;
   const rk = `${state.stage}_${state.idx}`;
-  if (roomRef) {
-    roomRef.child(`votes/${rk}/${playerId}`).set(choice);
+  if (!state.votes[rk]) state.votes[rk] = {};
+  state.votes[rk][playerId] = choice;
+  render();
+  if (conn && conn.open) {
+    conn.send({ type: "vote", pid: playerId, roundKey: rk, choice });
   }
 }
 
@@ -248,19 +256,34 @@ function renderRankHTML(players) {
 }
 
 function render() {
-  if (!playerName) return;
-  const players = getPlayersArr();
   const me = state.players[playerId] || { name: playerName, score: 0 };
-  document.getElementById("mePill").textContent = `${playerName} · ${me.score || 0}점`;
+  document.getElementById("mePill").textContent = playerName
+    ? `${connected ? "🟢" : "🟡"} ${playerName} · ${me.score || 0}점`
+    : (connected ? "🟢 진행자 연결됨" : "🟡 진행자 대기 중");
 
+  if (!playerName) return;
+
+  const players = getPlayersArr();
   const card = document.getElementById("playCard");
+
+  if (!connected) {
+    card.innerHTML = `
+      <div class="result-box wait" style="margin-bottom:0;">
+        <div class="result-emoji">📡</div>
+        <div class="result-title">진행자 노트북 연결 중...</div>
+        <div class="result-sub">노트북 화면(host.html)이 열려 있으면 자동으로 바로 연결돼요!</div>
+      </div>
+    `;
+    return;
+  }
+
   const rk = `${state.stage}_${state.idx}`;
   const rVotes = (state.votes && state.votes[rk]) || {};
   const myVote = rVotes[playerId];
   const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
 
   if (state.stage === "s1" || state.stage === "s2") {
-    const isS1 = state.stage === "s1"; // 1단계: 텔레파시, 2단계: 가짜 회원
+    const isS1 = state.stage === "s1";
     const q = isS1 ? S1[state.idx] : S2[state.idx];
 
     if (state.revealed) {
@@ -343,7 +366,7 @@ if (playerName) {
   document.getElementById("joinCard").classList.add("hidden");
   document.getElementById("playCard").classList.remove("hidden");
 }
-initFirebase();
+initPeer();
 render();
 </script>
 </body>
