@@ -209,10 +209,104 @@
 .diary-line{margin:2px 0}
 .diary-em{color:#b91c1c;font-weight:900;letter-spacing:.5px}
 .diary-foot{border-top:1px dashed #d6cbb5;margin-top:8px;padding-top:6px;font-size:12px;color:#b91c1c;font-weight:800;line-height:1.45}
+
+  /* ── 40분 제한시간 타이머 ── */
+  #timer-wrap { position: sticky; top: 6px; z-index: 60; }
+  .timer-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(9, 34, 21, 0.94); border: 2px solid #34C76F; border-radius: 14px;
+    padding: 9px 14px; color: #FFFFFF; box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    margin-bottom: 6px;
+  }
+  .timer-label { font-size: 13px; font-weight: 800; color: #CBE8D7; letter-spacing: -0.1px; }
+  .timer-clock {
+    font-size: 24px; line-height: 1; font-weight: 900; letter-spacing: 0.6px;
+    color: #7CFFB2; font-variant-numeric: tabular-nums;
+  }
+  .timer-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin: 0 2px 10px; }
+  .timer-fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #34C76F, #7CFFB2); transition: width 0.3s linear; }
+  .timer-bar.warn { border-color: #F59E0B; background: linear-gradient(90deg, #7C2D12 0%, #B45309 100%); }
+  .timer-bar.warn .timer-label { color: #FFE4B5; }
+  .timer-bar.warn .timer-clock { color: #FFE066; }
+  .timer-bar.warn + .timer-track .timer-fill { background: linear-gradient(90deg, #F59E0B, #FDE68A); }
+  .timer-bar.danger { border-color: #EF4444; background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 100%); animation: timerPulse 0.8s ease-in-out infinite; }
+  .timer-bar.danger .timer-label { color: #FFD1D1; }
+  .timer-bar.danger .timer-clock { color: #FFFFFF; }
+  .timer-bar.danger + .timer-track .timer-fill { background: linear-gradient(90deg, #EF4444, #FCA5A5); }
+  @keyframes timerPulse {
+    0%, 100% { box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
+    50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.35), 0 8px 20px rgba(0,0,0,0.32); }
+  }
+  .timer-bar.overtime { border-color: #94A3B8; background: linear-gradient(90deg, #1E293B 0%, #334155 100%); margin-bottom: 10px; }
+  .timer-bar.overtime .timer-label { color: #E2E8F0; }
+  .timer-bar.overtime .timer-note { font-size: 13px; font-weight: 800; color: #FFE066; }
+
+  /* ── 타임오버 전체 화면 (탈출 실패) ── */
+  .timeover {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+    background: radial-gradient(circle at 50% 28%, #5B0F0F 0%, #240707 52%, #070202 100%);
+    color: #FFFFFF; overflow-y: auto;
+    animation: toFadeIn 0.3s ease-out;
+  }
+  @keyframes toFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .to-stripes {
+    flex: 0 0 auto; height: 22px;
+    background: repeating-linear-gradient(45deg, #E6B800 0 14px, #1A0505 14px 28px);
+    box-shadow: 0 0 24px rgba(230,184,0,0.35);
+  }
+  .to-inner {
+    flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 26px 20px calc(26px + env(safe-area-inset-bottom)); gap: 8px;
+  }
+  .to-badge { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #FCA5A5; border: 1px solid rgba(252,165,165,0.45); border-radius: 999px; padding: 4px 12px; }
+  .to-icon { font-size: 58px; line-height: 1; margin-top: 8px; animation: toShake 1.1s ease-in-out infinite; }
+  @keyframes toShake { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .to-title {
+    margin: 0; font-size: 52px; line-height: 1.02; font-weight: 900; letter-spacing: 1px;
+    color: #FF4D4D; text-shadow: 0 0 22px rgba(255,77,77,0.75), 0 4px 0 #5B0F0F;
+  }
+  .to-fail { font-size: 30px; font-weight: 900; color: #FFFFFF; letter-spacing: 1.5px; margin-top: 2px; }
+  .to-msg { margin: 8px 0 2px; font-size: 15px; font-weight: 700; color: #FECACA; line-height: 1.5; }
+  .to-progress {
+    width: 100%; max-width: 360px; margin: 12px 0 6px; padding: 13px 14px;
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.18); border-radius: 16px;
+  }
+  .to-progress-head { font-size: 12.5px; font-weight: 800; color: #FCA5A5; margin-bottom: 9px; display: flex; justify-content: center; gap: 6px; align-items: baseline; }
+  .to-progress-head b { font-size: 17px; color: #FFFFFF; }
+  .to-stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .to-stage {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 7px 2px; border-radius: 9px; font-size: 13px; font-weight: 800;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.4);
+  }
+  .to-stage span { font-size: 9.5px; letter-spacing: -0.2px; }
+  .to-stage.ok { background: linear-gradient(180deg, #1B7A46 0%, #0F4D2B 100%); border-color: #34C76F; color: #FFFFFF; }
+  .to-stage.ok span { color: #CBE8D7; }
+  .to-progress-sub { margin-top: 9px; font-size: 12.5px; font-weight: 700; color: #FDE68A; line-height: 1.45; }
+  .to-btn {
+    width: 100%; max-width: 360px; border: none; border-radius: 15px; padding: 16px 14px;
+    font-size: 16px; font-weight: 900; cursor: pointer; letter-spacing: -0.2px;
+    transition: transform 0.08s;
+  }
+  .to-btn:active { transform: scale(0.98); }
+  .to-retry { margin-top: 12px; background: linear-gradient(180deg, #FDE047 0%, #E6B800 100%); color: #3B2400; box-shadow: 0 8px 20px rgba(230,184,0,0.35); }
+  .to-continue { background: rgba(255,255,255,0.08); color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.45); }
+
+  /* ── 완료 화면 소요 시간 ── */
+  .clear-result { margin: 14px auto 4px; max-width: 340px; padding: 13px 14px; border-radius: 14px; border: 2px solid; text-align: center; }
+  .clear-result.win { background: linear-gradient(180deg, #E8FFF2 0%, #C9F6DC 100%); border-color: #1B7A46; }
+  .clear-result.over { background: linear-gradient(180deg, #EEF2F7 0%, #D9E1EC 100%); border-color: #64748B; }
+  .clear-result-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .clear-result-time { font-size: 30px; font-weight: 900; color: var(--ink); letter-spacing: -0.5px; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+  .clear-result-msg { font-size: 14px; font-weight: 900; }
+  .clear-result.win .clear-result-msg { color: #0F6A3B; }
+  .clear-result.over .clear-result-msg { color: #334155; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div id="timer-wrap"></div>
   <div class="hero">
     <svg class="pitch-svg" id="hero-pitch" viewBox="0 0 400 90" xmlns="http://www.w3.org/2000/svg">
       <!-- grass stripes -->
@@ -243,6 +337,7 @@
     <button class="reset-link" onclick="resetGame()">진행 초기화</button>
   </div>
 </div>
+<div id="timeover-root"></div>
 
 <script src="jsQR.js"></script>
 <script>
@@ -266,10 +361,13 @@ const BOARD = [
   ["하","프","라","인","이","야"]
 ];
 
+const TIME_LIMIT_MS = 40 * 60 * 1000;
+
 let state = JSON.parse(localStorage.getItem("fsprime_esc_2027_v4") || "null") || {
   cur: 1, done: [false,false,false,false,false],
   drawers: [], ox: {}, crossed: [], trapFound: false, lockUntil: 0,
-  stageStart: {}, hintOpen: {}, qrUnlocked: {}, s3MissionDone: false
+  stageStart: {}, hintOpen: {}, qrUnlocked: {}, s3MissionDone: false,
+  startTime: null, deadline: null, overtimeAccepted: false, clearedAt: null
 };
 function save(){ localStorage.setItem("fsprime_esc_2027_v4", JSON.stringify(state)); }
 function norm(s){ return (s||"").replace(/[\s!！?？.,]/g,"").toLowerCase(); }
@@ -367,6 +465,9 @@ function go(i){
 }
 
 let resetArmed = false;
+function blankState(){
+  return { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, qrUnlocked:{}, s3MissionDone:false, startTime:null, deadline:null, overtimeAccepted:false, clearedAt:null };
+}
 function resetGame(){
   const btn = document.querySelector(".reset-link");
   if(!resetArmed){
@@ -376,12 +477,119 @@ function resetGame(){
     return;
   }
   resetArmed = false;
-  state = { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, qrUnlocked:{} };
+  state = blankState();
   save(); render();
 }
 
+/* ── 40분 제한시간 타이머 ── */
+let tmTimer = null;
+function normalizeTimerState(){
+  if(state.startTime === undefined) state.startTime = null;
+  if(state.deadline === undefined) state.deadline = null;
+  if(state.overtimeAccepted === undefined) state.overtimeAccepted = false;
+  if(state.clearedAt === undefined) state.clearedAt = null;
+  // 타이머 추가 이전에 STAGE 1에 입장해 둔 저장 상태라면 지금부터 제한시간을 시작한다.
+  if(!state.startTime && state.qrUnlocked && state.qrUnlocked[1] && !state.clearedAt && state.cur !== 6){
+    state.startTime = Date.now();
+    state.deadline = state.startTime + TIME_LIMIT_MS;
+    save();
+  }
+}
+function timerInfo(){
+  if(!state.startTime || !state.deadline) return null;
+  if(state.clearedAt || state.cur === 6) return { stopped: true };
+  const remMs = state.deadline - Date.now();
+  return { remMs: remMs, remSec: Math.max(0, Math.ceil(remMs / 1000)), over: remMs <= 0, overtime: !!state.overtimeAccepted };
+}
+function fmtClock(sec){
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function fmtElapsed(ms){
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60), s = total % 60;
+  return m + "분 " + String(s).padStart(2, "0") + "초";
+}
+function stopTimerLoop(){ if(tmTimer){ clearInterval(tmTimer); tmTimer = null; } }
+function renderTimer(){
+  const host = document.getElementById("timer-wrap");
+  if(!host) return;
+  const info = timerInfo();
+  if(!info || info.stopped){ host.innerHTML = ""; stopTimerLoop(); return; }
+  if(info.overtime){
+    host.innerHTML = `<div class="timer-bar overtime" id="timer-bar"><span class="timer-label">⏰ 시간 초과</span><span class="timer-note">(번외)</span></div>`;
+    stopTimerLoop();
+    return;
+  }
+  host.innerHTML = `<div class="timer-bar" id="timer-bar">
+      <span class="timer-label">⏱️ 남은 시간</span>
+      <span class="timer-clock" id="timer-clock">${fmtClock(info.remSec)}</span>
+    </div>
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>`;
+  updateTimerUI();
+  if(!tmTimer) tmTimer = setInterval(updateTimerUI, 250);
+}
+function updateTimerUI(){
+  const info = timerInfo();
+  if(!info || info.stopped || info.overtime){ stopTimerLoop(); return; }
+  const bar = document.getElementById("timer-bar");
+  const clock = document.getElementById("timer-clock");
+  const fill = document.getElementById("timer-fill");
+  if(!bar || !clock){ stopTimerLoop(); return; }
+  const sec = info.remSec;
+  clock.textContent = fmtClock(sec);
+  bar.classList.toggle("warn", sec <= 300 && sec > 60);
+  bar.classList.toggle("danger", sec <= 60 && sec > 0);
+  if(fill) fill.style.width = Math.max(0, Math.min(100, (info.remMs / TIME_LIMIT_MS) * 100)) + "%";
+  renderTimeover();
+}
+function renderTimeover(){
+  const host = document.getElementById("timeover-root");
+  if(!host) return;
+  const info = timerInfo();
+  const show = info && !info.stopped && !info.overtime && info.over;
+  if(!show){ host.innerHTML = ""; return; }
+  if(host.querySelector(".timeover")) return;
+  const clearedStages = state.done ? state.done.filter(Boolean).length : 0;
+  const chips = [1,2,3,4,5].map(i=>{
+    const ok = state.done && state.done[i-1];
+    return `<div class="to-stage ${ok ? "ok" : ""}">${ok ? "✓" : "✕"}<span>STAGE ${i}</span></div>`;
+  }).join("");
+  const remainDesc = clearedStages === 0
+    ? "아직 첫 관문을 열지 못했어요!"
+    : `STAGE ${clearedStages}까지 돌파! 보물상자까지 ${5 - clearedStages}단계가 남아 있었어요.`;
+  host.innerHTML = `<div class="timeover" role="dialog" aria-modal="true" aria-label="타임오버 탈출 실패">
+    <div class="to-stripes"></div>
+    <div class="to-inner">
+      <div class="to-badge">FS PRIME 2027 · OHOO ARENA</div>
+      <div class="to-icon">⏰</div>
+      <h2 class="to-title">TIME OVER</h2>
+      <div class="to-fail">탈출 실패!</div>
+      <p class="to-msg">40분이 지나 아쉽게 탈출에 실패했어요</p>
+      <div class="to-progress">
+        <div class="to-progress-head">돌파한 스테이지 <b>${clearedStages} / 5</b></div>
+        <div class="to-stages">${chips}</div>
+        <div class="to-progress-sub">${remainDesc}</div>
+      </div>
+      <button class="to-btn to-retry" onclick="restartFromTimeout()">🔄 처음부터 다시 도전</button>
+      <button class="to-btn to-continue" onclick="continueOvertime()">🔓 끝까지 이어서 풀기 (번외 진행)</button>
+    </div>
+    <div class="to-stripes"></div>
+  </div>`;
+}
+function continueOvertime(){
+  state.overtimeAccepted = true;
+  save(); render();
+}
+function restartFromTimeout(){
+  state = blankState();
+  unlockStage(1);
+}
+
 function render(){
+  normalizeTimerState();
   renderProg();
+  renderTimer();
   const hp = document.getElementById("hero-pitch");
   if(hp) hp.style.display = (state.cur===1 && !(state.qrUnlocked && state.qrUnlocked[1])) ? "none" : "block";
   const root = document.getElementById("stage-root");
@@ -399,8 +607,19 @@ function render(){
           🛋️ 이제 모두 거실로 모여 주세요!<br>주장 수현이 준비한 보물상자를 함께 열어 봅시다 🎁
         </div>
       </div>
+      ${(() => {
+        if(!state.clearedAt || !state.startTime) return "";
+        const elapsed = Math.max(0, state.clearedAt - state.startTime);
+        const inTime = state.deadline ? (state.clearedAt <= state.deadline) : (elapsed <= TIME_LIMIT_MS);
+        return `<div class="clear-result ${inTime ? "win" : "over"}">
+          <div class="clear-result-label">⏱️ 소요 시간</div>
+          <div class="clear-result-time">${fmtElapsed(elapsed)}</div>
+          <div class="clear-result-msg">${inTime ? "🏆 40분 제한시간 내 탈출 성공!" : "⏱️ 제한시간 초과 · 끝까지 완주!"}</div>
+        </div>`;
+      })()}
       <button class="go-btn" style="padding:11px 20px" onclick="go(1)">1단계부터 다시 보기</button>
     </div>`;
+    renderTimeover();
     return;
   }
 
@@ -636,6 +855,7 @@ function render(){
       <div id="cd-msg" class="msg"></div>
     </div>`;
   }
+  renderTimeover();
   tickCooldown();
   tickHint();
 }
@@ -695,7 +915,9 @@ function check5(){
   if(v==="우리우승까지쭉가자프라임짱이야"){
     state.trapFound = true; save(); render();
   } else if(v==="우승가자"){
-    state.done[4]=true; state.clearedNow=true; state.cur=6; save(); render();
+    state.done[4]=true; state.clearedNow=true; state.cur=6;
+    if(!state.clearedAt) state.clearedAt = Date.now();
+    save(); render();
   } else { startCooldown(); }
 }
 
@@ -704,6 +926,8 @@ function unlockStage(st){
   state.qrUnlocked[st] = true;
   if(!state.stageStart) state.stageStart = {};
   if(!state.stageStart[st]) state.stageStart[st] = Date.now();
+  // STAGE 1에 처음 입장하는 순간 40분 제한시간 시작 (이미 진행 중이면 기존 deadline 유지)
+  if(!state.startTime){ state.startTime = Date.now(); state.deadline = state.startTime + TIME_LIMIT_MS; }
   save(); render();
 }
 function unlockByCode(st){
