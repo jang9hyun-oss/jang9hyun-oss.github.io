@@ -251,6 +251,33 @@
     min-height: 100vh;
   }
   body.cover .side-card { display: none; }
+  body.solving .layout { grid-template-columns: 1fr; }
+  body.solving .side-card { display: none; }
+  .vote-counter {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .vote-counter-num {
+    font-size: clamp(72px, 7.5vw, 96px);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .vote-counter-num .total { font-size: 0.58em; font-weight: 800; opacity: 0.8; }
+  .vote-counter-label {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .vote-counter.done .vote-counter-label { color: var(--gold); }
   body.cover .main-card {
     position: relative;
     flex: 1;
@@ -411,7 +438,7 @@ const BONUS_ROUNDS = [
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 const STORE_KEY = "fsprime_host_state_v2";
 const QUIZ_URL = "https://jang9hyun-oss.github.io/quiz/";
-const STAGES = ["title", "qr", "s1", "s2", "bonus", "s3", "final"];
+const STAGES = ["title", "qr", "s1", "s1_rank", "s2", "s2_rank", "bonus", "bonus_rank", "s3", "final"];
 
 let peer = null;
 const conns = new Map();
@@ -478,7 +505,6 @@ function initPeer() {
         if (state.revealed && msg.roundKey === currentRoundKey()) return;
         if (!state.votes[msg.roundKey]) state.votes[msg.roundKey] = {};
         state.votes[msg.roundKey][msg.pid] = msg.choice;
-        checkAutoReveal();
         saveAndBroadcast();
       } else if (msg.type === "bonus_submit" && msg.pid && typeof msg.elapsed === "number") {
         const rk = currentRoundKey();
@@ -565,18 +591,6 @@ function getRoundVotes() {
   return (state.votes && state.votes[currentRoundKey()]) || {};
 }
 
-function checkAutoReveal() {
-  if (state.revealed) return;
-  if (state.stage !== "s1" && state.stage !== "s2") return;
-  const playerIds = Object.keys(state.players || {});
-  if (playerIds.length === 0) return;
-  const rVotes = getRoundVotes();
-  const votedCount = playerIds.filter(id => rVotes[id] !== undefined).length;
-  if (votedCount >= playerIds.length) {
-    revealCurrentRound(true);
-  }
-}
-
 function revealCurrentRound(skipSave = false) {
   const rk = currentRoundKey();
   if (state.revealed && state.scoredRound === rk) return;
@@ -635,6 +649,7 @@ function render() {
   const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
   const openConns = [...conns.values()].filter(c => c.open).length;
   document.body.classList.toggle("cover", state.stage === "title" || state.stage === "qr");
+  document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3");
 
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
   document.getElementById("voteCountPill").textContent =
@@ -736,15 +751,17 @@ function render() {
             `).join("")}
           </div>
         </div>
-      ` : ""}
+      ` : `
+        <div class="vote-counter ${players.length > 0 && votedCount >= players.length ? "done" : ""}">
+          <div class="vote-counter-num">${votedCount}<span class="total"> / ${players.length}</span></div>
+          <div class="vote-counter-label">${players.length > 0 && votedCount >= players.length ? "투표 완료!" : "투표 완료"}</div>
+        </div>
+      `}
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "qr" : "s1"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
-        <div style="display:flex;gap:8px;">
-          ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">⚡ 결과 공개하기</button>` : ""}
-          <button class="btn-next" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s2', 0)`}">
-            ${state.idx < S1.length - 1 ? "다음 질문" : "스테이지 2로"}
-          </button>
-        </div>
+        ${state.revealed
+          ? `<button class="btn-next" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s1_rank', 0)`}">${state.idx < S1.length - 1 ? "다음 질문" : "다음"}</button>`
+          : `<button class="btn-next" onclick="revealCurrentRound()">결과 공개</button>`}
       </div>
     `;
   } else if (state.stage === "s2") {
@@ -769,15 +786,17 @@ function render() {
           <div style="font-weight:900;font-size:18px;margin-bottom:4px;">🎉 정답: ${q.answer}</div>
           <div>${q.reason}</div>
         </div>
-      ` : ""}
+      ` : `
+        <div class="vote-counter ${players.length > 0 && votedCount >= players.length ? "done" : ""}">
+          <div class="vote-counter-num">${votedCount}<span class="total"> / ${players.length}</span></div>
+          <div class="vote-counter-label">${players.length > 0 && votedCount >= players.length ? "투표 완료!" : "투표 완료"}</div>
+        </div>
+      `}
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s1" : "s2"}', ${state.idx === 0 ? S1.length - 1 : state.idx - 1})">← 이전 문제</button>
-        <div style="display:flex;gap:8px;">
-          ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">✨ 정답 공개하기</button>` : ""}
-          <button class="btn-next" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('bonus', 0)`}">
-            ${state.idx < S2.length - 1 ? "다음 문제" : "보너스 게임으로"}
-          </button>
-        </div>
+        ${state.revealed
+          ? `<button class="btn-next" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('s2_rank', 0)`}">${state.idx < S2.length - 1 ? "다음 문제" : "다음"}</button>`
+          : `<button class="btn-next" onclick="revealCurrentRound()">결과 공개</button>`}
       </div>
     `;
   } else if (state.stage === "bonus") {
@@ -823,12 +842,9 @@ function render() {
       ` : ""}
       <div class="controls">
         <button class="btn btn-dark" onclick="${state.idx > 0 ? `jumpStage('bonus', ${state.idx - 1})` : `jumpStage('s2', ${S2.length - 1})`}">← 이전</button>
-        <div style="display:flex;gap:8px;">
-          ${!state.revealed ? `<button class="btn btn-green" onclick="revealBonus()">🏁 결과 공개하기</button>` : ""}
-          <button class="btn-next" onclick="${state.idx < BONUS_ROUNDS.length - 1 ? `jumpStage('bonus', ${state.idx + 1})` : `jumpStage('s3', 0)`}">
-            ${state.idx < BONUS_ROUNDS.length - 1 ? "다음 라운드" : "스테이지 3으로"}
-          </button>
-        </div>
+        ${state.revealed
+          ? `<button class="btn-next" onclick="${state.idx < BONUS_ROUNDS.length - 1 ? `jumpStage('bonus', ${state.idx + 1})` : `jumpStage('bonus_rank', 0)`}">${state.idx < BONUS_ROUNDS.length - 1 ? "다음 라운드" : "다음"}</button>`
+          : `<button class="btn-next" onclick="revealBonus()">결과 공개</button>`}
       </div>
     `;
   } else if (state.stage === "s3") {
@@ -856,6 +872,36 @@ function render() {
             ${state.idx < S3.length - 1 ? "다음 문제" : "최종 순위 보기"}
           </button>
         </div>
+      </div>
+    `;
+  } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
+    const rankInfo = {
+      s1_rank: { label: "1단계 완료 · 중간 순위", prev: "s1", prevIdx: S1.length - 1, next: "s2" },
+      s2_rank: { label: "2단계 완료 · 중간 순위", prev: "s2", prevIdx: S2.length - 1, next: "bonus" },
+      bonus_rank: { label: "보너스 완료 · 중간 순위", prev: "bonus", prevIdx: BONUS_ROUNDS.length - 1, next: "s3" }
+    }[state.stage];
+    main.innerHTML = `
+      <div><span class="badge">🏁 ${rankInfo.label}</span></div>
+      <h2 class="q-title">중간 순위</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${players.length ? players.map((p, i) => `
+          <div class="rank-row" style="padding:14px 18px;font-size:18px;${i === 0 ? "border:2px solid var(--gold);background:var(--gold-soft);" : ""}">
+            <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <b style="color:var(--gold);font-size:20px;">${p.score}점</b>
+              <div class="score-btns">
+                <button class="mini-btn" onclick="addScore('${p.id}', 15)">+15</button>
+                <button class="mini-btn" onclick="addScore('${p.id}', 10)">+10</button>
+                <button class="mini-btn" onclick="addScore('${p.id}', 5)">+5</button>
+                <button class="mini-btn" onclick="addScore('${p.id}', -5)">-5</button>
+              </div>
+            </div>
+          </div>
+        `).join("") : `<div style="color:var(--muted);font-size:15px;">아직 입장한 참가자가 없어요.</div>`}
+      </div>
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('${rankInfo.prev}', ${rankInfo.prevIdx})">← 이전</button>
+        <button class="btn-next" onclick="jumpStage('${rankInfo.next}', 0)">다음</button>
       </div>
     `;
   } else {

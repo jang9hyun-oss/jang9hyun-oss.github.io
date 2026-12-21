@@ -546,6 +546,21 @@ function render() {
       </div>
       ${renderRankHTML(players)}
     `;
+  } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
+    const label = state.stage === "s1_rank" ? "1단계 완료 · 중간 순위"
+      : state.stage === "s2_rank" ? "2단계 완료 · 중간 순위"
+      : "보너스 완료 · 중간 순위";
+    card.innerHTML = `
+      <span class="badge">🏁 ${label}</span>
+      <div class="rank-list">
+        ${players.map((p, i) => `
+          <div class="rank-row ${p.id === playerId ? "me" : ""}">
+            <span><b>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}위`}</b> ${p.name}</span>
+            <b>${p.score}점</b>
+          </div>
+        `).join("")}
+      </div>
+    `;
   } else {
     const myRank = players.findIndex(p => p.id === playerId) + 1;
     card.innerHTML = `
