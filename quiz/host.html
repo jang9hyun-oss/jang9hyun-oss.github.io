@@ -979,16 +979,16 @@ const INTRO_META = {
     playerBullets: ["우리 팀 실제 이야기로 만든 추리 게임이에요!", "진행자에게 예/아니오로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 +15점!"]
   },
   s4_intro: {
-    title: "STAGE 4 · 우리의 이야기",
+    title: "LAST STAGE · 우리의 이야기",
     bullets: [
-      "1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)",
-      "3번: 각자 <b>2027년의 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)",
+      "1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌",
+      "3번: 각자 <b>2027년의 목표</b> 한 줄 적고 함께 나눠요 🎯",
       "결과는 카드를 <b>하나씩 클릭</b>해서 같이 읽어요!"
     ],
     prev: ["s3_answer", S3.length - 1], next: ["s4", 0],
     playerTitle: "우리의 이야기",
-    playerWait: "잠시 후 4단계가 시작돼요!",
-    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 2027년의 목표 한 줄 적기 🎯 → 다른 멤버 목표에 공감 투표 (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
+    playerWait: "잠시 후 라스트 스테이지가 시작돼요!",
+    playerBullets: ["1·2번: 우리 팀원 1명을 고르고 이유 한 줄을 적어요 💌", "3번: 각자 2027년의 목표 한 줄 적고 함께 나눠요 🎯", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
   }
 };
 
@@ -1854,7 +1854,7 @@ function render() {
       hostS4OpenRk = rkS4; hostS4Open = new Set();
       main.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="badge">스테이지 4 · 우리의 이야기 ${state.idx + 1} / ${S4.length}${isGoal ? " · 목표 한 줄" : ` · 1표당 ${q.points}점`}</span>
+          <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1} / ${S4.length}${isGoal ? " · 목표 한 줄" : ""}</span>
           <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
         </div>
         <h2 class="q-title" style="font-size:34px;padding:8px 0;">${q.q}</h2>
@@ -1865,7 +1865,7 @@ function render() {
         <div class="controls">
           <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s4_intro" : "s4"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
           ${isGoal
-            ? `<button class="btn-next" onclick="openS4GoalVote()">목표 공개 &amp; 공감 투표</button>`
+            ? `<button class="btn-next" onclick="openS4GoalVote()">목표 공개</button>`
             : `<button class="btn-next" onclick="revealCurrentRound()">결과 보기</button>`}
         </div>
       `;
@@ -1877,7 +1877,7 @@ function render() {
       const maxCount = voted.length ? Number(counts[voted[0].id]) : 0;
       main.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="badge">스테이지 4 · 우리의 이야기 ${state.idx + 1} / ${S4.length} · 결과</span>
+          <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1} / ${S4.length} · 결과</span>
           <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 이유가 열려요 💌</span>
         </div>
         <h2 class="q-title" style="font-size:30px;">${q.q}</h2>
@@ -1892,7 +1892,7 @@ function render() {
                    onclick="toggleS4Open('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleS4Open('${p.id}');}">
                 <div class="s4-card-head">
                   <div class="s4-name">${escapeHTML(p.name)}</div>
-                  <div class="s4-count"><b>${n}표</b><span>(+${n * q.points}점)</span></div>
+                  <div class="s4-count"><b>${n}표</b></div>
                 </div>
                 ${reasons.length
                   ? `<div class="s4-toggle">${open ? "💌 이유 접기" : `💌 이유 ${reasons.length}개 보기`}</div>`
@@ -1921,11 +1921,11 @@ function render() {
       .sort((a, b) => a.name.localeCompare(b.name, "ko"));
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span class="badge">스테이지 4 · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 투표</span>
+        <span class="badge">LAST STAGE · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 투표</span>
         <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 목표가 짠! 열려요</span>
       </div>
       <div class="s4-vote-head">
-        <h2 class="q-title" style="font-size:32px;margin:0;">${q.q}</h2>
+        <h2 class="q-title" style="font-size:32px;margin:0;">가장 공감 가는 2027년 목표에 ❤️ 눌러 주세요!</h2>
         <div class="s4-vote-count ${players.length > 0 && gvDone >= players.length ? "done" : ""}">
           <span class="s4-vc-label">❤️ 공감 투표 완료</span>
           <b class="s4-vc-num">${gvDone}<span class="total"> / ${players.length}명</span></b>
@@ -1966,7 +1966,7 @@ function render() {
     const maxC = writers.length ? Number(counts[writers[0].id] || 0) : 0;
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span class="badge">스테이지 4 · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 결과</span>
+        <span class="badge">LAST STAGE · 우리의 이야기 ${S4_GOAL_IDX + 1} / ${S4.length} · 공감 결과</span>
         <span style="color:var(--muted);font-weight:700;">${q.topic} · 카드를 누르면 목표를 다시 읽을 수 있어요</span>
       </div>
       <h2 class="q-title" style="font-size:30px;">🎯 2027년의 목표 · 공감 결과</h2>
@@ -1980,7 +1980,7 @@ function render() {
                  onclick="toggleS4Open('${p.id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleS4Open('${p.id}');}">
               <div class="s4-card-head">
                 <div class="s4-name">${escapeHTML(p.name)}</div>
-                <div class="s4-count"><b>${n}표</b><span>(+${n * q.points}점)</span></div>
+                <div class="s4-count"><b>${n}표</b></div>
               </div>
               <div class="s4-toggle">${open ? "🎯 목표 접기" : "🎯 목표 보기"}</div>
               ${open

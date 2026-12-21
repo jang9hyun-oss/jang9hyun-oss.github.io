@@ -489,9 +489,9 @@ const INTRO_META = {
     bullets: ["우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!", "진행자에게 <b>예/아니오</b>로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 <b>+15점</b>!"]
   },
   s4_intro: {
-    badge: "STAGE 4", title: "우리의 이야기",
-    wait: "잠시 후 4단계가 시작돼요!",
-    bullets: ["1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌 (받은 표 1표당 +5점!)", "3번: 각자 <b>2027년의 목표</b> 한 줄 적기 🎯 → 다른 멤버 목표에 <b>공감 투표</b> (받은 공감 1표당 +5점!)", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
+    badge: "LAST STAGE", title: "우리의 이야기",
+    wait: "잠시 후 라스트 스테이지가 시작돼요!",
+    bullets: ["1·2번: 우리 팀원 <b>1명</b>을 고르고 <b>이유 한 줄</b>을 적어요 💌", "3번: 각자 <b>2027년의 목표</b> 한 줄 적고 함께 나눠요 🎯", "결과는 카드를 하나씩 클릭해서 같이 읽어요!"]
   }
 };
 
@@ -531,6 +531,8 @@ let lastSeenBonusStartAt = 0;
 let swRaf = null;
 let editingName = false; // 입장 완료 화면에서 '이름 수정하기'를 눌러 입장 카드로 돌아온 상태
 let s4Draft = { rk: "", choice: "", reason: "" }; // STAGE 4 작성 중인 선택·이유 (상태 수신으로 다시 그려져도 유지)
+// LAST STAGE(라스트 스테이지) 진행 중에는 상단 pill에서 점수를 숨겨 점수 변동을 눈치채지 못하게 한다(final에서 공개)
+const LAST_STAGE_STATES = ["s4_intro", "s4", "s4_goal_vote", "s4_goal_result"];
 
 function scheduleReconnect(ms) {
   if (reconnectTimer) return;
@@ -978,8 +980,9 @@ function render() {
   const me = state.players[playerId] || { name: playerName, score: 0 };
   const brand = document.getElementById("brandText");
   if (brand) brand.textContent = "2027 프라임 신년회";
+  const hideScoreInPill = LAST_STAGE_STATES.includes(state.stage);
   document.getElementById("mePill").textContent = playerName
-    ? `${connected ? "🟢" : "🟡"} ${playerName} · ${me.score || 0}점`
+    ? `${connected ? "🟢" : "🟡"} ${playerName}${hideScoreInPill ? "" : ` · ${me.score || 0}점`}`
     : (connected ? "🟢 진행자 연결됨" : "🟡 진행자 대기 중");
   updateJoinCard();
 
@@ -1198,7 +1201,7 @@ function render() {
       // 3번 문제(2027년의 나의 목표): 사람 선택 없이 자기 목표 한 줄만 제출
       if (myGoal !== undefined) {
         card.innerHTML = `
-          <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
+          <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
           <div class="result-box ok" style="margin-bottom:12px;">
             <div class="result-emoji">✅</div>
             <div class="result-title">목표 작성 완료!</div>
@@ -1221,7 +1224,7 @@ function render() {
       if (s4Draft.rk !== s4rk) s4Draft = { rk: s4rk, choice: "", reason: "" };
       card.dataset.s4sig = sig;
       card.innerHTML = `
-        <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 목표 한 줄</span>
+        <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1}/${S4.length} · 목표 한 줄</span>
         <h2 style="font-size:20px;line-height:1.4;">${q.q}</h2>
         <div class="s4-field-label">2027년의 나의 목표 <small>한 줄로 적어 주세요 🎯</small></div>
         <textarea id="s4Reason" class="input-box s4-reason-input" maxlength="80" rows="2" placeholder="예: 2027년엔 꼭 이루고 싶은 목표 하나 적어 보세요!" oninput="onS4ReasonInput(this)">${escapeHTML(s4Draft.reason)}</textarea>
@@ -1238,13 +1241,12 @@ function render() {
       players.forEach(p => { counts[p.id] = 0; });
       Object.values(s4Votes).forEach(t => { if (counts[t] !== undefined) counts[t]++; });
       const mine = counts[playerId] || 0;
-      const gained = mine * q.points;
       const sorted = players.slice().sort((a, b) => (counts[b.id] - counts[a.id]) || a.name.localeCompare(b.name, "ko"));
       card.innerHTML = `
-        <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 결과</span>
+        <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1}/${S4.length} · 결과</span>
         <div class="result-box ${mine > 0 ? "ok" : "wait"}" style="margin-bottom:12px;">
           <div class="result-emoji">${mine > 0 ? "💌" : "🫧"}</div>
-          <div class="result-title">${mine > 0 ? `내가 받은 표 ${mine}표! (+${gained}점)` : "이번엔 내게 온 표가 없어요"}</div>
+          <div class="result-title">${mine > 0 ? `내가 받은 표 ${mine}표!` : "이번엔 내게 온 표가 없어요"}</div>
           <div class="result-sub">${escapeHTML(q.q)}</div>
         </div>
         <div class="s4-votes-title">이번 질문 득표 결과</div>
@@ -1254,7 +1256,6 @@ function render() {
             return `
               <div class="rank-row ${p.id === playerId ? "me" : ""}" style="${n > 0 ? "" : "opacity:0.55;"}">
                 <span><b>${n}표</b> ${escapeHTML(p.name)}${p.id === playerId ? " (나)" : ""}</span>
-                <b style="color:${n > 0 ? "var(--accent-deep)" : "var(--muted)"};">+${n * q.points}점</b>
               </div>`;
           }).join("")}
         </div>
@@ -1266,7 +1267,7 @@ function render() {
     if (myPick !== undefined) {
       const pickedName = (state.players[myPick] && state.players[myPick].name) || "팀원";
       card.innerHTML = `
-        <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
+        <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
         <div class="result-box ok" style="margin-bottom:12px;">
           <div class="result-emoji">✅</div>
           <div class="result-title">작성 완료!</div>
@@ -1293,7 +1294,7 @@ function render() {
     if (s4Draft.choice && !opts.some(o => o.id === s4Draft.choice)) s4Draft.choice = "";
     card.dataset.s4sig = sig;
     card.innerHTML = `
-      <span class="badge">4단계 · 우리의 이야기 ${state.idx + 1}/${S4.length} · 1표당 ${q.points}점</span>
+      <span class="badge">LAST STAGE · 우리의 이야기 ${state.idx + 1}/${S4.length}</span>
       <h2 style="font-size:20px;line-height:1.4;">${q.q}</h2>
       <div class="s4-field-label">팀원 1명 고르기</div>
       <div class="pick-grid">
@@ -1318,8 +1319,8 @@ function render() {
       .sort((a, b) => a.name.localeCompare(b.name, "ko"));
     const pickedName = myVoteT && state.players[myVoteT] ? state.players[myVoteT].name : "";
     card.innerHTML = `
-      <span class="badge">4단계 · 우리의 이야기 3/3 · 공감 투표</span>
-      <h2 style="font-size:19px;line-height:1.4;">가장 공감 가는 2027년의 목표 1개를 골라 주세요 💌</h2>
+      <span class="badge">LAST STAGE · 우리의 이야기 3/3 · 공감 투표</span>
+      <h2 style="font-size:19px;line-height:1.4;">가장 공감 가는 2027년 목표에 ❤️ 눌러 주세요!</h2>
       ${myVoteT !== undefined
         ? `<div class="result-box ok" style="margin:10px 0 12px;padding:14px;">
             <div class="result-title" style="font-size:17px;">✅ 공감 투표 완료!</div>
@@ -1337,7 +1338,6 @@ function render() {
     `;
   } else if (state.stage === "s4_goal_result") {
     // STAGE 4 · 3번 공감 결과: 받은 공감 표 결과만 깔끔히 (득표 결과 · 실시간 순위표는 띄우지 않는다)
-    const q3 = S4[S4_GOAL_IDX] || S4[S4.length - 1];
     const goalsMap = (state.s4Goals && state.s4Goals[S4_GOAL_RK]) || {};
     const counts = state.s4GoalCounts || {};
     const gVotes = state.s4GoalVotes || {};
@@ -1346,10 +1346,10 @@ function render() {
       .sort((a, b) => (Number(counts[b.id] || 0) - Number(counts[a.id] || 0)) || a.name.localeCompare(b.name, "ko"));
     const mine = Number(counts[playerId] || 0);
     card.innerHTML = `
-      <span class="badge">4단계 · 우리의 이야기 3/3 · 공감 결과</span>
+      <span class="badge">LAST STAGE · 우리의 이야기 3/3 · 공감 결과</span>
       <div class="result-box ${mine > 0 ? "ok" : "wait"}" style="margin-bottom:12px;">
         <div class="result-emoji">🎯</div>
-        <div class="result-title">${mine > 0 ? `내 목표에 공감 ${mine}표! (+${mine * q3.points}점)` : "내 목표에 아직 공감 표가 없어요"}</div>
+        <div class="result-title">${mine > 0 ? `내 목표에 공감 ${mine}표!` : "내 목표에 아직 공감 표가 없어요"}</div>
         <div class="result-sub">${myVoteT && state.players[myVoteT] ? `💌 내가 공감한 목표: ${escapeHTML(state.players[myVoteT].name)}` : ""}</div>
       </div>
       <div class="s4-votes-title">2027년의 목표 공감 결과</div>
@@ -1359,7 +1359,6 @@ function render() {
           return `
             <div class="rank-row ${p.id === playerId ? "me" : ""}" style="${n > 0 ? "" : "opacity:0.55;"}">
               <span><b>${n}표</b> ${escapeHTML(p.name)}${p.id === playerId ? " (나)" : ""}</span>
-              <b style="color:${n > 0 ? "var(--accent-deep)" : "var(--muted)"};">+${n * q3.points}점</b>
             </div>`;
         }).join("")}
       </div>
