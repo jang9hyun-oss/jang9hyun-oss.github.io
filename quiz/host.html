@@ -7,6 +7,12 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="quiz-data.js"></script>
 <style>
+  @font-face {
+    font-family: 'PartialSansKR-Regular';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-1@1.1/PartialSansKR-Regular.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+  }
   :root {
     --bg: #0B0D12;
     --surface: #151922;
@@ -293,18 +299,18 @@
   }
   .cover-title {
     margin: 0;
-    font-size: clamp(44px, 7vw, 88px);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    line-height: 1.12;
+    font-family: 'PartialSansKR-Regular', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: clamp(34px, 4.2vw, 50px);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
     background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 55%, #C8952A 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .cover-rule { width: 72px; height: 4px; border-radius: 999px; background: var(--gold); }
-  .cover-sub { margin: 0; font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; color: var(--text); }
-  .cover-note { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .cover-rule { width: 64px; height: 4px; border-radius: 999px; background: var(--gold); }
+  .cover-sub { margin: 0; font-size: clamp(16px, 2vw, 22px); font-weight: 800; color: var(--text); }
   .btn-xl {
     padding: 18px 42px;
     font-size: 22px;
@@ -382,7 +388,7 @@
 <body>
 <div class="layout">
   <header class="topbar">
-    <div class="brand">⚽ FS PRIME 2부 · 악당 영준을 물리쳐라! (진행자)</div>
+    <div class="brand">⚽ FS PRIME 2부 퀴즈 (진행자)</div>
     <div class="top-actions">
       <span class="pill" id="connPill">⏳ 서버 연결 중...</span>
       <span class="pill" id="playerCountPill">👥 입장 0명</span>
@@ -698,9 +704,8 @@ function render() {
         <div class="cover-kicker">FS PRIME · NEW YEAR PARTY</div>
         <h1 class="cover-title">2027 프라임 신년회</h1>
         <div class="cover-rule"></div>
-        <p class="cover-sub">⚽ 2부 퀴즈 · 악당 영준을 물리쳐라!</p>
+        <p class="cover-sub">⚽ 2부 퀴즈</p>
         <button class="btn btn-gold btn-xl" onclick="jumpStage('qr', 0)">다음 →</button>
-        <p class="cover-note">다음 화면에서 참가자 입장 QR이 나와요 · 현재 입장 ${players.length}명</p>
       </div>
     `;
   } else if (state.stage === "qr") {
@@ -897,7 +902,7 @@ function render() {
   } else {
     main.innerHTML = `
       <div><span class="badge">🏆 2부 퀴즈 최종 결과</span></div>
-      <h2 class="q-title">악당 영준 격퇴 완료! 최종 순위</h2>
+      <h2 class="q-title">최종 순위</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
         ${players.length ? players.map((p, i) => `
           <div class="rank-row" style="padding:16px 20px;font-size:18px;${i === 0 ? "border:2px solid var(--gold);background:var(--gold-soft);" : ""}">

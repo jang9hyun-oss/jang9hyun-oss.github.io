@@ -7,6 +7,12 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="quiz-data.js"></script>
 <style>
+  @font-face {
+    font-family: 'PartialSansKR-Regular';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-1@1.1/PartialSansKR-Regular.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+  }
   :root {
     --bg: #0D0F14;
     --surface: #171A21;
@@ -146,9 +152,14 @@
   }
   .chip.me { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
   .hero-title {
-    font-size: 30px; font-weight: 900; margin: 8px 0 10px;
+    font-family: 'PartialSansKR-Regular', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 24px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25; margin: 8px 0 10px;
     background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 60%, #C8952A 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .join-title-font {
+    font-family: 'PartialSansKR-Regular', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 20px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25;
   }
   .hidden { display: none !important; }
 </style>
@@ -161,7 +172,7 @@
   </header>
 
   <section id="joinCard" class="card">
-    <span class="badge" id="joinBadge">😈 악당 영준을 물리쳐라!</span>
+    <span class="badge" id="joinBadge">⚽ FS PRIME · 2부 퀴즈</span>
     <h1 id="joinTitle">내 이름으로 입장하기</h1>
     <p class="desc" id="joinDesc">문제는 큰 화면(노트북)을 보고, 내 폰에서는 정답만 빠르게 눌러 주세요!</p>
     <input id="nameInput" class="input-box" type="text" placeholder="이름 입력 (예: 민경, 홍인)" maxlength="12">
@@ -351,7 +362,7 @@ function updateJoinCard() {
   const desc = document.getElementById("joinDesc");
   if (!badge || !title || !desc) return;
   if (state.stage === "title") {
-    badge.textContent = "🎊 2027 프라임 신년회";
+    badge.textContent = "🎊 FS PRIME · NEW YEAR PARTY";
     title.textContent = "2027 프라임 신년회";
     desc.textContent = "곧 2부 퀴즈가 시작돼요! 아래에 이름을 입력하고 미리 입장해 주세요.";
   } else if (state.stage === "qr") {
@@ -359,10 +370,11 @@ function updateJoinCard() {
     title.textContent = "퀴즈 참가자 입장";
     desc.textContent = "이름을 입력해 입장하면 1단계가 시작될 때 바로 연결돼요!";
   } else {
-    badge.textContent = "😈 악당 영준을 물리쳐라!";
+    badge.textContent = "⚽ 2부 퀴즈";
     title.textContent = "내 이름으로 입장하기";
     desc.textContent = "문제는 큰 화면(노트북)을 보고, 내 폰에서는 정답만 빠르게 눌러 주세요!";
   }
+  title.classList.toggle("join-title-font", state.stage === "title");
 }
 
 function renderRoster(players) {
@@ -548,7 +560,7 @@ function render() {
       <div class="result-box ok">
         <div class="result-emoji">🏆</div>
         <div class="result-title">최종 ${myRank || "-"}위 (${me.score || 0}점)</div>
-        <div class="result-sub">악당 영준 격퇴 완료!</div>
+        <div class="result-sub">2부 퀴즈 완료!</div>
       </div>
       ${renderRankHTML(players)}
     `;
