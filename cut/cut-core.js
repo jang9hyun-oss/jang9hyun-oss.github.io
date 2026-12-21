@@ -7,6 +7,24 @@
   'use strict';
 
   var FONT = "'Jua', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+  var FONT_EMBLEM = "900 %SIZE%px 'Barlow Condensed', 'Jua', 'Pretendard', sans-serif";
+
+  /* 자간을 준 글자를 가운데 정렬로 그립니다 (캔버스 letterSpacing 미지원 브라우저 대비) */
+  function drawSpaced(ctx, text, cx, y, spacing) {
+    var widths = [], total = 0, i, w;
+    for (i = 0; i < text.length; i++) {
+      w = ctx.measureText(text[i]).width;
+      widths.push(w); total += w;
+    }
+    total += spacing * (text.length - 1);
+    var x = cx - total / 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    for (i = 0; i < text.length; i++) {
+      ctx.fillText(text[i], x, y);
+      x += widths[i] + spacing;
+    }
+    ctx.textAlign = 'center';
+  }
 
   /* ---------- 레이아웃 (디자인 좌표 기준) ---------- */
   var LAYOUTS = {
@@ -177,48 +195,36 @@
     },
     header: function (ctx, L, o) {
       var cx = L.W / 2;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        var lh = 104, lw = lh * (1193 / 542);
-        ctx.drawImage(o.logos.prime, cx - lw / 2, 24, lw, lh);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = '#F04E43';
-        ctx.font = '54px ' + FONT;
-        ctx.fillText('2027 프라임 신년회', cx, 190);
-        sparkle(ctx, cx - 292, 172, 15, '#F04E43', 0.85);
-        sparkle(ctx, cx + 292, 172, 15, '#F04E43', 0.85);
-        ctx.fillStyle = '#A8877A';
-        ctx.font = '27px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, 230);
+        ctx.font = '66px ' + FONT;
+        ctx.fillText('2027 프라임 신년회', cx, 152);
+        sparkle(ctx, cx - 372, 130, 16, '#F04E43', 0.85);
+        sparkle(ctx, cx + 372, 130, 16, '#F04E43', 0.85);
       } else {
-        var sh = 72, sw = sh * (1193 / 542);
-        ctx.drawImage(o.logos.prime, 52, 42, sw, sh);
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#F04E43'; ctx.font = '39px ' + FONT;
-        ctx.fillText('2027 프라임 신년회', 238, 79);
-        ctx.fillStyle = '#A8877A'; ctx.font = '22px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', 240, 113);
-        sparkle(ctx, 668, 62, 10, '#F04E43', 0.8);
+        ctx.fillStyle = '#F04E43';
+        ctx.font = '44px ' + FONT;
+        ctx.fillText('2027 프라임 신년회', cx, 98);
+        sparkle(ctx, cx - 246, 84, 11, '#F04E43', 0.85);
+        sparkle(ctx, cx + 246, 84, 11, '#F04E43', 0.85);
       }
     },
     footer: function (ctx, L, o) {
       var f = L.footer, cx = L.W / 2;
-      ctx.save();
-      ctx.strokeStyle = '#F2C4B8'; ctx.lineWidth = 3; ctx.setLineDash([12, 12]);
-      ctx.beginPath(); ctx.moveTo(f.x + 40, f.y + 44); ctx.lineTo(f.x + f.w - 40, f.y + 44); ctx.stroke();
-      ctx.restore();
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        ctx.fillStyle = '#F04E43'; ctx.font = '46px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, f.y + 114);
-        ctx.fillStyle = '#A8877A'; ctx.font = '30px ' + FONT;
-        ctx.fillText('FS PRIME · OHOO HOUSE', cx, f.y + 166);
-        heart(ctx, cx - 236, f.y + 154, 11, '#F6A79D');
-        heart(ctx, cx + 236, f.y + 154, 11, '#F6A79D');
+        var lh = 112, lw = lh * (1193 / 542);
+        ctx.drawImage(o.logos.prime, cx - lw / 2, f.y + 18, lw, lh);
+        ctx.fillStyle = '#F04E43'; ctx.font = '33px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 190);
+        heart(ctx, cx - 186, f.y + 178, 10, '#F6A79D');
+        heart(ctx, cx + 186, f.y + 178, 10, '#F6A79D');
       } else {
-        ctx.fillStyle = '#F04E43'; ctx.font = '31px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, f.y + 80);
-        ctx.fillStyle = '#A8877A'; ctx.font = '21px ' + FONT;
-        ctx.fillText('FS PRIME · OHOO HOUSE', cx, f.y + 116);
+        var slh = 74, slw = slh * (1193 / 542);
+        ctx.drawImage(o.logos.prime, cx - slw / 2, f.y + 10, slw, slh);
+        ctx.fillStyle = '#F04E43'; ctx.font = '25px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 117);
       }
     },
     overlay: function (ctx, L) {
@@ -262,59 +268,46 @@
     },
     header: function (ctx, L, o) {
       var cx = L.W / 2;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        ctx.save();
-        ctx.translate(cx, 72); ctx.rotate(-0.035);
-        setShadow(ctx, o.shadows !== false, 'rgba(110,15,10,0.3)', 20, 8);
-        ctx.fillStyle = '#FFF9F2';
-        rr(ctx, -216, -57, 432, 114, 40); ctx.fill();
-        ctx.restore();
-        ctx.save();
-        ctx.translate(cx, 70); ctx.rotate(-0.035);
-        var lh = 74, lw = lh * (1193 / 542);
-        ctx.drawImage(o.logos.prime, -lw / 2, -lh / 2, lw, lh);
-        ctx.restore();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#FFFFFF'; ctx.font = '48px ' + FONT;
-        ctx.fillText('2027 프라임 신년회', cx, 192);
-        ctx.fillStyle = 'rgba(255,246,236,0.95)'; ctx.font = '24px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, 228);
-        sparkle(ctx, cx - 280, 180, 14, '#FFF3DC', 0.9);
-        sparkle(ctx, cx + 280, 180, 14, '#FFF3DC', 0.9);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '66px ' + FONT;
+        ctx.fillText('2027 프라임 신년회', cx, 152);
+        sparkle(ctx, cx - 372, 130, 16, '#FFF3DC', 0.9);
+        sparkle(ctx, cx + 372, 130, 16, '#FFF3DC', 0.9);
       } else {
-        ctx.save();
-        ctx.translate(112, 80); ctx.rotate(-0.04);
-        ctx.fillStyle = '#FFF9F2';
-        rr(ctx, -74, -42, 148, 84, 28); ctx.fill();
-        var slh = 54, slw = slh * (1193 / 542);
-        ctx.drawImage(o.logos.prime, -slw / 2, -slh / 2, slw, slh);
-        ctx.restore();
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#FFFFFF'; ctx.font = '37px ' + FONT;
-        ctx.fillText('2027 프라임 신년회', 226, 78);
-        ctx.fillStyle = 'rgba(255,246,236,0.95)'; ctx.font = '22px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', 228, 113);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '44px ' + FONT;
+        ctx.fillText('2027 프라임 신년회', cx, 98);
+        sparkle(ctx, cx - 246, 84, 11, '#FFF3DC', 0.9);
+        sparkle(ctx, cx + 246, 84, 11, '#FFF3DC', 0.9);
       }
     },
     footer: function (ctx, L, o) {
       var f = L.footer, cx = L.W / 2;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ctx.setLineDash([12, 12]);
-      ctx.beginPath(); ctx.moveTo(f.x + 40, f.y + 44); ctx.lineTo(f.x + f.w - 40, f.y + 44); ctx.stroke();
-      ctx.restore();
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        ctx.fillStyle = '#FFFFFF'; ctx.font = '46px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, f.y + 114);
-        ctx.fillStyle = 'rgba(255,246,236,0.95)'; ctx.font = '30px ' + FONT;
-        ctx.fillText('FS PRIME · OHOO HOUSE', cx, f.y + 166);
-        sparkle(ctx, cx - 238, 154 + f.y, 12, '#FFF3DC', 0.9);
-        sparkle(ctx, cx + 238, 154 + f.y, 12, '#FFF3DC', 0.9);
+        ctx.save();
+        ctx.translate(cx, f.y + 74); ctx.rotate(-0.03);
+        setShadow(ctx, o.shadows !== false, 'rgba(110,15,10,0.3)', 20, 8);
+        ctx.fillStyle = '#FFF9F2';
+        rr(ctx, -172, -61, 344, 122, 42); ctx.fill();
+        ctx.shadowColor = 'transparent';
+        var lh = 82, lw = lh * (1193 / 542);
+        ctx.drawImage(o.logos.prime, -lw / 2, -lh / 2, lw, lh);
+        ctx.restore();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '33px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 198);
+        sparkle(ctx, cx - 186, f.y + 186, 11, '#FFF3DC', 0.9);
+        sparkle(ctx, cx + 186, f.y + 186, 11, '#FFF3DC', 0.9);
       } else {
-        ctx.fillStyle = '#FFFFFF'; ctx.font = '31px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, f.y + 80);
-        ctx.fillStyle = 'rgba(255,246,236,0.95)'; ctx.font = '21px ' + FONT;
-        ctx.fillText('FS PRIME · OHOO HOUSE', cx, f.y + 116);
+        ctx.save();
+        ctx.translate(cx, f.y + 50); ctx.rotate(-0.03);
+        ctx.fillStyle = '#FFF9F2';
+        rr(ctx, -112, -42, 224, 84, 28); ctx.fill();
+        var slh = 54, slw = slh * (1193 / 542);
+        ctx.drawImage(o.logos.prime, -slw / 2, -slh / 2, slw, slh);
+        ctx.restore();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '25px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 122);
       }
     },
     overlay: function (ctx, L) {
@@ -366,46 +359,32 @@
     },
     header: function (ctx, L, o) {
       var cx = L.W / 2;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        var eh = 130, ew = eh * (960 / 1450);
-        ctx.drawImage(o.logos.emblem, cx - ew / 2, 8, ew, eh);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#F5C451'; ctx.font = '44px ' + FONT;
-        ctx.fillText('FS PRIME · 2027 신년회', cx, 188);
-        ctx.fillStyle = '#A9D6B9'; ctx.font = '24px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, 227);
-        sparkle(ctx, cx - 300, 172, 13, '#F5C451', 0.75);
-        sparkle(ctx, cx + 300, 172, 13, '#F5C451', 0.75);
+        ctx.fillStyle = '#F5C451'; ctx.font = FONT_EMBLEM.replace('%SIZE%', '88');
+        drawSpaced(ctx, 'FS PRIME', cx, 154, 9);
+        sparkle(ctx, cx - 246, 128, 16, '#F5C451', 0.8);
+        sparkle(ctx, cx + 246, 128, 16, '#F5C451', 0.8);
       } else {
-        var seh = 96, sew = seh * (960 / 1450);
-        ctx.drawImage(o.logos.emblem, 46, 32, sew, seh);
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = '#F5C451'; ctx.font = '32px ' + FONT;
-        ctx.fillText('FS PRIME · 2027 신년회', 124, 76);
-        ctx.fillStyle = '#A9D6B9'; ctx.font = '21px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', 126, 112);
+        ctx.fillStyle = '#F5C451'; ctx.font = FONT_EMBLEM.replace('%SIZE%', '58');
+        drawSpaced(ctx, 'FS PRIME', cx, 100, 6);
+        sparkle(ctx, cx - 168, 82, 11, '#F5C451', 0.8);
+        sparkle(ctx, cx + 168, 82, 11, '#F5C451', 0.8);
       }
     },
     footer: function (ctx, L, o) {
       var f = L.footer, cx = L.W / 2;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(245,196,81,0.5)'; ctx.lineWidth = 2.5;
-      var gap = L.id === 'grid' ? 30 : 18;
-      ctx.beginPath(); ctx.moveTo(f.x + 30, f.y + 44); ctx.lineTo(cx - gap, f.y + 44);
-      ctx.moveTo(cx + gap, f.y + 44); ctx.lineTo(f.x + f.w - 30, f.y + 44); ctx.stroke();
-      ctx.restore();
-      diamond(ctx, cx, f.y + 44, L.id === 'grid' ? 11 : 8, '#F5C451', 0.95);
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        ctx.fillStyle = '#EAF6EE'; ctx.font = '34px ' + FONT;
-        ctx.fillText('OHOO HOUSE · 2027.01.23 - 24', cx, f.y + 116);
-        ctx.fillStyle = '#F5C451'; ctx.font = '26px ' + FONT;
-        ctx.fillText("FS PRIME · SEOUL WOMEN'S FUTSAL CLUB", cx, f.y + 168);
+        var eh = 120, ew = eh * (960 / 1450);
+        ctx.drawImage(o.logos.emblem, cx - ew / 2, f.y + 14, ew, eh);
+        ctx.fillStyle = '#A9D6B9'; ctx.font = '33px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 200);
       } else {
-        ctx.fillStyle = '#EAF6EE'; ctx.font = '25px ' + FONT;
-        ctx.fillText('OHOO HOUSE · 2027.01.23 - 24', cx, f.y + 74);
-        ctx.fillStyle = '#F5C451'; ctx.font = '18px ' + FONT;
-        ctx.fillText("FS PRIME · SEOUL WOMEN'S FUTSAL CLUB", cx, f.y + 110);
+        var seh = 80, sew = seh * (960 / 1450);
+        ctx.drawImage(o.logos.emblem, cx - sew / 2, f.y + 8, sew, seh);
+        ctx.fillStyle = '#A9D6B9'; ctx.font = '25px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 120);
       }
     },
     overlay: function (ctx, L) {
@@ -447,52 +426,38 @@
     },
     header: function (ctx, L, o) {
       var cx = L.W / 2;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        var eh = 126, ew = eh * (960 / 1450);
-        ctx.drawImage(o.logos.emblem, cx - ew / 2, 8, ew, eh);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        var tg = ctx.createLinearGradient(0, 150, 0, 196);
+        var tg = ctx.createLinearGradient(0, 80, 0, 158);
         tg.addColorStop(0, '#FCEBC0'); tg.addColorStop(0.55, '#F5C451'); tg.addColorStop(1, '#C99B3E');
-        ctx.fillStyle = tg; ctx.font = '45px ' + FONT;
-        ctx.fillText('FS PRIME · 2027 신년회', cx, 188);
-        ctx.fillStyle = '#BFA76E'; ctx.font = '24px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', cx, 227);
-        sparkle(ctx, cx - 300, 172, 12, '#F5C451', 0.7);
-        sparkle(ctx, cx + 300, 172, 12, '#F5C451', 0.7);
+        ctx.fillStyle = tg; ctx.font = FONT_EMBLEM.replace('%SIZE%', '88');
+        drawSpaced(ctx, 'FS PRIME', cx, 154, 9);
+        sparkle(ctx, cx - 246, 128, 16, '#F5C451', 0.75);
+        sparkle(ctx, cx + 246, 128, 16, '#F5C451', 0.75);
       } else {
-        var seh = 94, sew = seh * (960 / 1450);
-        ctx.drawImage(o.logos.emblem, 48, 33, sew, seh);
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        var sg = ctx.createLinearGradient(0, 48, 0, 80);
+        var sg = ctx.createLinearGradient(0, 52, 0, 104);
         sg.addColorStop(0, '#FCEBC0'); sg.addColorStop(1, '#D2A94B');
-        ctx.fillStyle = sg; ctx.font = '32px ' + FONT;
-        ctx.fillText('FS PRIME · 2027 신년회', 128, 76);
-        ctx.fillStyle = '#BFA76E'; ctx.font = '21px ' + FONT;
-        ctx.fillText('2027.01.23 - 24', 130, 112);
+        ctx.fillStyle = sg; ctx.font = FONT_EMBLEM.replace('%SIZE%', '58');
+        drawSpaced(ctx, 'FS PRIME', cx, 100, 6);
+        sparkle(ctx, cx - 168, 82, 11, '#F5C451', 0.75);
+        sparkle(ctx, cx + 168, 82, 11, '#F5C451', 0.75);
       }
     },
     footer: function (ctx, L, o) {
       var f = L.footer, cx = L.W / 2;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(245,196,81,0.45)'; ctx.lineWidth = 2;
-      var gap = L.id === 'grid' ? 30 : 18;
-      ctx.beginPath(); ctx.moveTo(f.x + 30, f.y + 44); ctx.lineTo(cx - gap, f.y + 44);
-      ctx.moveTo(cx + gap, f.y + 44); ctx.lineTo(f.x + f.w - 30, f.y + 44); ctx.stroke();
-      ctx.restore();
-      diamond(ctx, cx, f.y + 44, L.id === 'grid' ? 10 : 7, '#F5C451', 0.95);
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       if (L.id === 'grid') {
-        var fg = ctx.createLinearGradient(0, f.y + 82, 0, f.y + 122);
+        var eh = 116, ew = eh * (960 / 1450);
+        ctx.drawImage(o.logos.emblem, cx - ew / 2, f.y + 16, ew, eh);
+        var fg = ctx.createLinearGradient(0, f.y + 168, 0, f.y + 206);
         fg.addColorStop(0, '#FCEBC0'); fg.addColorStop(1, '#D2A94B');
-        ctx.fillStyle = fg; ctx.font = '36px ' + FONT;
-        ctx.fillText('OHOO HOUSE · 2027.01.23 - 24', cx, f.y + 116);
-        ctx.fillStyle = '#A8945F'; ctx.font = '25px ' + FONT;
-        ctx.fillText('FS PRIME · 2027 신년회', cx, f.y + 168);
+        ctx.fillStyle = fg; ctx.font = '33px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 200);
       } else {
-        ctx.fillStyle = '#F0CE84'; ctx.font = '25px ' + FONT;
-        ctx.fillText('OHOO HOUSE · 2027.01.23 - 24', cx, f.y + 74);
-        ctx.fillStyle = '#A8945F'; ctx.font = '19px ' + FONT;
-        ctx.fillText('FS PRIME · 2027 신년회', cx, f.y + 110);
+        var seh = 78, sew = seh * (960 / 1450);
+        ctx.drawImage(o.logos.emblem, cx - sew / 2, f.y + 8, sew, seh);
+        ctx.fillStyle = '#E8CE8E'; ctx.font = '25px ' + FONT;
+        ctx.fillText('2027.01.23 - 24', cx, f.y + 120);
       }
     },
     overlay: function (ctx, L) {
