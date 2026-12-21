@@ -7,7 +7,7 @@
 <title>2027 프라임 신년회 네컷 · FS PRIME</title>
 <style>
   @font-face { font-family: 'Jua'; src: url('Jua-subset.woff2') format('woff2'); font-display: swap; }
-  @font-face { font-family: 'Barlow Condensed'; src: url('BarlowCondensed-Black-subset.woff') format('woff2'); font-weight: 900; font-display: swap; }
+  @font-face { font-family: 'Montserrat'; src: url('Montserrat-Black-latin.woff2') format('woff2'); font-weight: 900; font-display: swap; }
   :root {
     --bg: #0E0F12; --bg2: #14161A; --panel: #171A1F; --panel2: #1E2229; --line: rgba(255,255,255,0.09);
     --text: #F4F1EA; --muted: #9A958C; --coral: #F04E43; --coral2: #FF6B60; --gold: #F5C451;
@@ -64,7 +64,7 @@
   }
   @media (min-width: 980px) { .stage { flex: 1; height: auto; min-height: 0; } }
   .stage-fit { position: relative; flex: none; }
-  .preview, .result-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 16px; display: block; }
+  .preview, .result-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; display: block; }
   .preview { box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
   .result-img {
     object-fit: fill; z-index: 2; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
@@ -79,6 +79,7 @@
     text-shadow: 0 14px 36px rgba(0,0,0,0.45);
     animation: cd-pop .98s cubic-bezier(.2,.85,.25,1) both;
   }
+  .countdown span.two { font-size: clamp(98px, 22vmin, 260px); }
   @keyframes cd-pop {
     0% { transform: scale(1.5); opacity: 0; }
     18% { transform: scale(1.02); opacity: 1; }
@@ -140,8 +141,7 @@
   .card h2::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex: none; }
   .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
-  .theme-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  @media (max-width: 360px) { .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .theme-card {
     position: relative; min-height: 44px; border-radius: 14px; border: 2px solid transparent; background: #121419;
     padding: 6px 6px 8px; display: flex; flex-direction: column; gap: 6px; color: var(--text); transition: border-color .15s, transform .08s;
@@ -195,7 +195,7 @@
   .recv-progress { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
   .recv-progress .bar { flex: 1; height: 8px; border-radius: 999px; background: #1C2027; overflow: hidden; }
   .recv-progress .bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #F04E43, #F5C451); border-radius: 999px; transition: width .15s; }
-  #recvImg { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,0.6); display: block; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+  #recvImg { width: 100%; height: auto; border-radius: 0; box-shadow: 0 18px 50px rgba(0,0,0,0.6); display: block; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
   .recv-actions { display: flex; flex-direction: column; gap: 8px; }
   .recv-actions .btn { width: 100%; }
   .recv-video { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
@@ -364,9 +364,11 @@
     ]
   };
   var CHUNK = 12000;
-  var TL_STEP = 50;   // 타임랩스 재생 1프레임 간격(ms) — 140ms 샘플링의 약 2.8배속
-  var TL_HOLD = 4;    // 마지막 완성컷을 잠시 보여 주는 프레임 수
-  var RECORD_MS = 4500;
+  var COUNTDOWN_MS = 10000;  // 컷당 카운트다운 10초 (4컷 총 40초)
+  var SAMPLE_MS = 320;       // 타임랩스 프레임 수집 간격(ms) — 10초에 약 32프레임
+  var TL_STEP = 150;         // 타임랩스 재생 1프레임 간격(ms) — 1바퀴(약 36~37프레임) ≈ 5.4~5.6초
+  var TL_HOLD = 4;           // 마지막 완성컷을 잠시 보여 주는 프레임 수
+  var RECORD_MS = 5600;      // 완성 타임랩스 녹화 길이(초) — 5~6초 내외
 
   var qs = new URLSearchParams(location.search);
   var getTarget = qs.get('get');
@@ -685,7 +687,7 @@
     if (!show) els.countdownBox.innerHTML = '';
   }
   function setCountdownNum(n) {
-    els.countdownBox.innerHTML = '<span>' + n + '</span>';
+    els.countdownBox.innerHTML = '<span' + (n >= 10 ? ' class="two"' : '') + '>' + n + '</span>';
   }
   function flash() {
     els.flash.classList.remove('go');
@@ -728,11 +730,11 @@
       function step() {
         if (!state.shooting || token !== shootToken) { showCountdown(false); resolve('cancelled'); return; }
         var elapsed = performance.now() - startT;
-        var remain = Math.ceil((3000 - elapsed) / 1000);
-        var num = Math.max(1, Math.min(3, remain));
+        var remain = Math.ceil((COUNTDOWN_MS - elapsed) / 1000);
+        var num = Math.max(1, Math.min(10, remain));
         if (num !== lastNum) { lastNum = num; setCountdownNum(num); beep(880, 0.07, 0.05); }
-        if (elapsed - lastSample >= 140) { lastSample = elapsed; sampleFrame(frames); }
-        if (elapsed >= 3000) {
+        if (elapsed - lastSample >= SAMPLE_MS) { lastSample = elapsed; sampleFrame(frames); }
+        if (elapsed >= COUNTDOWN_MS) {
           sampleFrame(frames);
           captureShot(i);
           showCountdown(false);
@@ -1119,6 +1121,7 @@
       var stopped = new Promise(function (resolve) { rec.onstop = resolve; rec.onerror = resolve; });
       rec.start();
       var loop = function () {
+        if (!state.videoExporting) return;
         var el = performance.now() - t0;
         drawAt(el);
         els.btnSaveVideo.textContent = '⏺ 타임랩스 만드는 중… ' + Math.min(RECORD_MS, el / 1000).toFixed(1) + 's';
@@ -1301,7 +1304,7 @@
      ============================================================ */
   async function initBooth() {
     try {
-      await Promise.all([document.fonts.load('40px Jua'), document.fonts.load('900 40px "Barlow Condensed"', 'FS PRIME'), document.fonts.ready]);
+      await Promise.all([document.fonts.load('40px Jua'), document.fonts.load('900 40px "Montserrat"', 'FS PRIME'), document.fonts.ready]);
     } catch (e) {}
     state.fontsReady = true;
     try {
