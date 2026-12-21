@@ -136,17 +136,17 @@ window.FS_S3_DATA = [
 //  · type "goal_text"  : 사람 선택 없이 각자 2027년 목표 한 줄 작성 → 다른 멤버 목표에 공감 투표 (본인 제외, 받은 공감 1표당 +5점, 결과 카드 클릭 시 목표 펼침)
 window.FS_S4_DATA = [
   {
-    id: "s4_1",
-    type: "vote_reason",
-    topic: "💌 고마운 마음",
-    q: "고마웠는데 제대로 말 못 한 사람은?",
-    points: 5
-  },
-  {
     id: "s4_2",
     type: "vote_reason",
     topic: "👟 하루만 훔쳐 쓰고 싶은 플레이",
     q: "플레이 스타일이나 장점을 딱 하루만 훔쳐 쓰고 싶은 사람은?",
+    points: 5
+  },
+  {
+    id: "s4_1",
+    type: "vote_reason",
+    topic: "💌 고마운 마음",
+    q: "고마웠는데 제대로 말 못 한 사람은?",
     points: 5
   },
   {
