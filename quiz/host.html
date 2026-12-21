@@ -197,6 +197,65 @@
     font-size: 16px;
     line-height: 1.65;
   }
+  .answer-layout { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+  .answer-box {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 32px 38px;
+    font-size: clamp(21px, 1.45vw, 25px);
+    line-height: 1.72;
+    font-weight: 500;
+  }
+  .answer-box b { color: #C4342A; font-weight: 800; }
+  .award-box {
+    background: rgba(240, 78, 67, 0.05);
+    border: 1px solid rgba(240, 78, 67, 0.22);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .award-head { font-size: 18px; font-weight: 900; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .award-head b { color: var(--accent-deep); }
+  .award-head span { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .award-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .award-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid var(--line-strong);
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+  }
+  .award-btn:hover { border-color: var(--accent); }
+  .award-btn:active { transform: scale(0.98); }
+  .award-btn.on { background: rgba(34, 160, 107, 0.12); border-color: rgba(34, 160, 107, 0.55); color: #17805A; }
+  .award-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    flex: none;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #FFFFFF;
+  }
+  .award-btn.on .award-check { background: var(--green); border-color: var(--green); }
+  .award-score { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--muted); }
+  .award-btn.on .award-score { color: #17805A; }
   .vote-bar-row {
     display: grid;
     grid-template-columns: 90px 1fr 56px;
@@ -662,6 +721,7 @@
     .qr-body { grid-template-columns: 1fr; }
     body.cover .main-card { padding: 26px 18px; }
     .mystery-box { padding: 24px 22px; }
+    .answer-box { padding: 24px 22px; }
   }
 </style>
 </head>
@@ -785,7 +845,7 @@ function calcBonusAwards(results, target, basePoints) {
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 const STORE_KEY = "fsprime_host_state_v2";
 const QUIZ_URL = "https://jang9hyun-oss.github.io/quiz/";
-const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "final"];
+const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "s3_answer", "final"];
 
 let peer = null;
 const conns = new Map();
@@ -794,7 +854,7 @@ let state = loadState();
 let bonusTarget = 10.00;
 
 function defaultState() {
-  return { stage: "title", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, players: {}, votes: {} };
 }
 
 function loadState() {
@@ -808,6 +868,8 @@ function loadState() {
       if (!saved.players) saved.players = {};
       if (!saved.votes) saved.votes = {};
       if (!saved.bonusResults) saved.bonusResults = {};
+      if (!saved.s3Winners) saved.s3Winners = {};
+      delete saved.s2TruthOpen;
       return saved;
     }
   } catch (e) {}
@@ -1023,13 +1085,34 @@ function jumpStage(stage, idx = 0) {
   state.stage = stage;
   state.idx = idx;
   state.revealed = false;
-  state.s2TruthOpen = false;
   state.bonusStartAt = 0;
   saveAndBroadcast();
 }
 
-function toggleTruth() {
-  state.s2TruthOpen = !state.s2TruthOpen;
+// 3단계 바다거북스프: 정답(진실) 페이지에서 맞힌 멤버를 눌러 +15점 반영/취소
+function s3RoundKey(idx = state.idx) {
+  return `s3_${idx}`;
+}
+
+function getS3Winners(idx = state.idx) {
+  const w = state.s3Winners && state.s3Winners[s3RoundKey(idx)];
+  return Array.isArray(w) ? w : [];
+}
+
+function toggleS3Winner(pid) {
+  if (!state.players[pid]) return;
+  if (!state.s3Winners) state.s3Winners = {};
+  const rk = s3RoundKey();
+  const cur = getS3Winners().slice();
+  const i = cur.indexOf(pid);
+  if (i >= 0) {
+    cur.splice(i, 1);
+    state.players[pid].score = Number(state.players[pid].score || 0) - 15;
+  } else {
+    cur.push(pid);
+    state.players[pid].score = Number(state.players[pid].score || 0) + 15;
+  }
+  state.s3Winners[rk] = cur;
   saveAndBroadcast();
 }
 
@@ -1040,13 +1123,14 @@ function render() {
   const openConns = [...conns.values()].filter(c => c.open).length;
   const introNow = INTRO_META[state.stage];
   document.body.classList.toggle("cover", state.stage === "title" || state.stage === "qr" || Boolean(introNow));
-  document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3");
+  document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3" || state.stage === "s3_answer");
   document.body.classList.toggle("bonus-blind", hostBonusBlind());
 
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
   document.getElementById("voteCountPill").textContent =
     (state.stage === "s1" || state.stage === "s2")
       ? `🗳️ 투표 완료 ${votedCount} / ${players.length}명`
+      : state.stage === "s3_answer" ? "✅ 정답 화면"
       : introNow ? "📖 스테이지 소개" : `🎯 현장 진행 중`;
 
   const rankEl = document.getElementById("rankList");
@@ -1318,22 +1402,40 @@ function render() {
       <div class="stage3-layout">
         <div class="mystery-box">${q.story}</div>
       </div>
-      ${state.s2TruthOpen ? `
-        <div class="reveal-box">
-          <div style="font-weight:900;font-size:17px;margin-bottom:6px;">🐢 숨겨진 진실 (진행자 확인용)</div>
-          <div>${q.truth}</div>
-        </div>
-      ` : ""}
       <div class="controls">
-        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s3_intro" : "s3"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-dark" onclick="toggleTruth()">
-            ${state.s2TruthOpen ? "🙈 진실 숨기기" : "🔐 진실 보기"}
-          </button>
-          <button class="btn-next" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">
-            ${state.idx < S3.length - 1 ? "다음 문제" : "최종 순위 보기"}
-          </button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s3_intro" : "s3_answer"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
+        <button class="btn-next" onclick="jumpStage('s3_answer', ${state.idx})">정답 보기</button>
+      </div>
+    `;
+  } else if (state.stage === "s3_answer") {
+    const q = S3[state.idx];
+    const winners = getS3Winners();
+    const awardPlayers = players.slice().sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    main.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length} · 정답</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
+      </div>
+      <h2 class="q-title">🐢 숨겨진 진실</h2>
+      <div class="answer-layout">
+        <div class="answer-box">${q.truth}</div>
+        <div class="award-box">
+          <div class="award-head">🎯 정답을 맞힌 멤버에게 <b>+15점</b> <span>이름을 누르면 점수가 바로 반영돼요 · 다시 누르면 취소</span></div>
+          ${awardPlayers.length ? `<div class="award-grid">
+            ${awardPlayers.map(p => {
+              const on = winners.includes(p.id);
+              return `<button class="award-btn ${on ? "on" : ""}" onclick="toggleS3Winner('${p.id}')">
+                <span class="award-check">${on ? "✓" : ""}</span>
+                <span class="award-name">${p.name}</span>
+                <span class="award-score">${p.score}점</span>
+              </button>`;
+            }).join("")}
+          </div>` : `<div style="color:var(--muted);font-weight:700;">아직 입장한 참가자가 없어요.</div>`}
         </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('s3', ${state.idx})">← 문제로</button>
+        <button class="btn-next" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">${state.idx < S3.length - 1 ? "다음 문제" : "최종 순위 보기"}</button>
       </div>
     `;
   } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {

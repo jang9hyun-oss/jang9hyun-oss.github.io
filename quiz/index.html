@@ -180,6 +180,18 @@
   .result-emoji { font-size: 38px; margin-bottom: 6px; }
   .result-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
   .result-sub { font-size: 13.5px; color: var(--muted); }
+  .truth-box {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .truth-title { font-size: 15px; font-weight: 900; margin-bottom: 6px; color: var(--accent-deep); }
+  .truth-box b { color: var(--accent-deep); font-weight: 800; }
 
   .rank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .rank-row {
@@ -529,6 +541,11 @@ function getPlayersArr() {
   })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "ko"));
 }
 
+function getS3Winners(idx) {
+  const w = state.s3Winners && state.s3Winners[`s3_${idx}`];
+  return Array.isArray(w) ? w : [];
+}
+
 function renderRankHTML(players) {
   return `
     <div style="margin-top:6px;">
@@ -749,11 +766,31 @@ function render() {
       `;
     }
   } else if (state.stage === "s3") {
+    const q = S3[state.idx];
     card.innerHTML = `
       <span class="badge">3단계 · 바다거북스프 ${state.idx + 1}/${S3.length}</span>
       <div class="result-box wait">
         <div class="result-emoji">🕵️‍♀️</div>
         <div class="result-title">다 같이 추리 중!</div>
+        <div class="result-sub">${q.topic}</div>
+      </div>
+      ${renderRankHTML(players)}
+    `;
+  } else if (state.stage === "s3_answer") {
+    const q = S3[state.idx];
+    const winners = getS3Winners(state.idx);
+    const iWon = winners.includes(playerId);
+    const winnerNames = winners.map(id => (state.players[id] || {}).name || "회원");
+    card.innerHTML = `
+      <span class="badge">3단계 · 바다거북스프 ${state.idx + 1}/${S3.length} · 정답</span>
+      <div class="result-box ${iWon ? "ok" : "wait"}">
+        <div class="result-emoji">${iWon ? "🎉" : "🕵️‍♀️"}</div>
+        <div class="result-title">${iWon ? "정답! (+15점)" : (winners.length ? "아쉽게 정답을 못 맞혔어요" : "정답 공개!")}</div>
+        <div class="result-sub">${winners.length ? `정답 멤버: ${winnerNames.join(", ")} (+15점)` : "정답 멤버를 정하는 중이에요"}</div>
+      </div>
+      <div class="truth-box">
+        <div class="truth-title">🐢 숨겨진 진실</div>
+        <div>${q.truth}</div>
       </div>
       ${renderRankHTML(players)}
     `;
