@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FS PRIME 2027 방탈출 · 진행자</title>
+<style>
+  :root {
+    --pitch-dark: #0A2719;
+    --pitch-mid: #14472D;
+    --pitch-light: #1D6541;
+    --cream: #FFF9E9;
+    --cream-deep: #F4E8C7;
+    --gold: #E6B800;
+    --gold-bright: #FFE066;
+    --gold-soft: #FFF1B8;
+    --ink: #102419;
+    --muted: #5B7063;
+    --green: #1B7A46;
+    --orange: #D97706;
+    --red: #B91C1C;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; padding: 22px 0; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Liberation Sans", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 1200px 680px at 50% -12%, rgba(47, 159, 99, 0.42) 0%, rgba(20, 71, 45, 0.12) 55%, transparent 78%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 130px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 2px, transparent 2px, transparent 130px),
+      linear-gradient(165deg, #0B2B1B 0%, #14472D 48%, #0B2B1B 100%);
+  }
+  .console {
+    width: min(1840px, calc(100vw - 48px));
+    height: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  /* ── Header ── */
+  .topbar {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #FFFFFF;
+    padding: 0 6px;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .brand img {
+    height: 62px; width: auto; display: block;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.42));
+  }
+  .brand-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .brand-title {
+    font-size: 27px; font-weight: 900; letter-spacing: -0.7px; line-height: 1.16;
+    color: #FFFFFF; text-shadow: 0 2px 10px rgba(0,0,0,0.28);
+  }
+  .brand-title span { color: var(--gold-bright); }
+  .brand-sub {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.1px;
+    color: #BFE6CF;
+  }
+  .top-status { display: flex; align-items: center; gap: 10px; }
+  .net-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 17px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; letter-spacing: -0.1px;
+    color: #D9F4E5; background: rgba(255,255,255,0.09);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .net-pill.ok { color: #C5FFD9; border-color: rgba(124,255,178,0.48); background: rgba(16,102,61,0.46); }
+  .net-pill.warn { color: #FFEA9E; border-color: rgba(230,184,0,0.55); background: rgba(110,72,0,0.38); }
+  .net-pill.bad { color: #FFC0C0; border-color: rgba(239,68,68,0.55); background: rgba(110,20,20,0.38); }
+  .net-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: currentColor;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.08);
+  }
+
+  /* ── Main ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 450px;
+    gap: 16px;
+    min-height: 0;
+  }
+  .timer-card {
+    position: relative; overflow: hidden; min-height: 0;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 24px 36px 26px;
+    border-radius: 28px;
+    border: 3px solid var(--gold);
+    background: linear-gradient(152deg, #FFFDF6 0%, #FFF8E3 54%, #F5E7BD 100%);
+    box-shadow: 0 22px 48px rgba(0,0,0,0.36), inset 0 0 0 1px rgba(255,255,255,0.72);
+    transition: border-color 0.24s ease, background 0.24s ease;
+  }
+  .timer-card::before {
+    content: ""; position: absolute; right: -90px; top: -90px;
+    width: 300px; height: 300px; border-radius: 50%;
+    border: 34px solid rgba(230,184,0,0.075);
+    pointer-events: none;
+  }
+  .timer-card.warn {
+    border-color: #F59E0B;
+    background: linear-gradient(152deg, #FFFDF5 0%, #FFF1D6 54%, #FAD69B 100%);
+  }
+  .timer-card.danger {
+    border-color: #DC2626;
+    background: linear-gradient(152deg, #FFF9F7 0%, #FFE4E1 54%, #F6B7B2 100%);
+  }
+  .timer-card.over {
+    border-color: #B91C1C;
+    background: linear-gradient(152deg, #FFF7F5 0%, #FFE1DD 50%, #EDAAA5 100%);
+  }
+  .timer-card.cleared {
+    border-color: var(--gold);
+    background: linear-gradient(152deg, #FFFDF5 0%, #FFF4CC 52%, #F2DB8B 100%);
+  }
+  .timer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: relative; z-index: 1; }
+  .timer-title {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 19px; font-weight: 900; letter-spacing: -0.3px; color: var(--pitch-dark);
+  }
+  .timer-title-icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; background: var(--pitch-dark); color: var(--gold-bright);
+  }
+  .timer-status {
+    padding: 8px 18px; border-radius: 999px;
+    font-size: 14.5px; font-weight: 900; letter-spacing: -0.1px;
+    background: var(--pitch-dark); color: var(--gold-bright);
+    white-space: nowrap;
+  }
+  .timer-card.running .timer-status { background: #17633B; color: #FFFFFF; }
+  .timer-card.warn .timer-status { background: #C46507; color: #FFFFFF; }
+  .timer-card.danger .timer-status { background: var(--red); color: #FFFFFF; }
+  .timer-card.over .timer-status { background: #7F1D1D; color: #FFFFFF; }
+  .timer-card.cleared .timer-status { background: var(--gold); color: var(--pitch-dark); }
+
+  .timer-center {
+    flex: 1 1 auto; min-height: 0; position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 6px 0;
+  }
+  .timer-clock {
+    font-size: clamp(150px, 15.5vw, 252px);
+    line-height: 0.88; font-weight: 900; letter-spacing: -0.025em;
+    color: var(--pitch-dark); font-variant-numeric: tabular-nums;
+    text-shadow: 0 6px 0 rgba(230,184,0,0.22);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .timer-card.warn .timer-clock { color: #B45309; text-shadow: 0 6px 0 rgba(217,119,6,0.2); }
+  .timer-card.danger .timer-clock { color: #B91C1C; text-shadow: 0 6px 0 rgba(185,28,28,0.18); animation: hostPulse 0.85s ease-in-out infinite; }
+  .timer-card.over .timer-clock { color: #7F1D1D; text-shadow: none; }
+  .timer-card.cleared .timer-clock {
+    font-size: clamp(46px, 4.4vw, 76px);
+    line-height: 1.12; letter-spacing: -2px; margin-bottom: 16px;
+    text-shadow: 0 4px 0 rgba(230,184,0,0.28);
+  }
+  @keyframes hostPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.018); }
+  }
+  .timer-result {
+    min-height: 0; margin-top: 0;
+    font-weight: 900; letter-spacing: -1.2px; line-height: 1.14;
+  }
+  .timer-result:empty { display: none; }
+  .timer-result.fail {
+    margin-top: 10px; font-size: clamp(34px, 3.2vw, 52px); color: #A61B21;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.55);
+  }
+  .timer-result.success {
+    font-size: clamp(34px, 3.1vw, 50px); color: var(--pitch-dark);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.62);
+  }
+  .timer-sub {
+    margin-top: 13px; font-size: 16px; font-weight: 800; color: #5D7164;
+    letter-spacing: -0.15px; line-height: 1.35;
+  }
+  .timer-card.danger .timer-sub { color: #8F2626; }
+  .timer-card.over .timer-sub { color: #822A2A; }
+  .timer-card.cleared .timer-sub { color: #6B5B24; }
+
+  .timer-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 9px; }
+  .timer-track {
+    height: 14px; border-radius: 999px; overflow: hidden;
+    background: rgba(13,46,29,0.12); border: 1px solid rgba(13,46,29,0.1);
+  }
+  .timer-fill {
+    height: 100%; width: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #17633B, #34C76F);
+    transition: width 0.25s linear, background 0.25s ease;
+  }
+  .timer-card.warn .timer-fill { background: linear-gradient(90deg, #C46507, #FBBF24); }
+  .timer-card.danger .timer-fill { background: linear-gradient(90deg, #B91C1C, #EF4444); }
+  .timer-card.over .timer-fill { width: 0 !important; }
+  .timer-card.cleared .timer-fill { background: linear-gradient(90deg, #C18F00, #FFE066); }
+  .timer-foot-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 800; color: #617568; }
+  .timer-foot-row b { color: var(--pitch-dark); }
+
+  /* ── Side QR / devices ── */
+  .side-card {
+    min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 21px 25px 23px; text-align: center;
+    border-radius: 28px; border: 2.5px solid rgba(230,184,0,0.78);
+    background: linear-gradient(180deg, #FFFDF7 0%, #FBF4E3 58%, #F4E8CA 100%);
+    box-shadow: 0 22px 48px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(255,255,255,0.72);
+  }
+  .side-head { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 900; color: var(--pitch-dark); letter-spacing: -0.2px; }
+  .side-head span { font-size: 20px; }
+  .qr-frame {
+    width: min(256px, 78%); aspect-ratio: 1 / 1; flex: 0 0 auto;
+    margin: 8px 0 4px; padding: 12px;
+    background: #FFFFFF; border: 2px solid var(--gold); border-radius: 20px;
+    box-shadow: 0 9px 24px rgba(13,46,29,0.16);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px; }
+  .qr-caption { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+  .qr-url { font-size: 15px; font-weight: 900; color: var(--pitch-dark); letter-spacing: 0.05px; }
+  .qr-hint { font-size: 12.5px; font-weight: 700; color: #708275; }
+  .device-box {
+    width: 100%; margin-top: 12px; padding: 15px 16px 14px;
+    border-radius: 20px; color: #FFFFFF;
+    background: linear-gradient(150deg, #0D2E1D 0%, #185039 100%);
+    border: 1.5px solid rgba(230,184,0,0.58);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.13);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .device-label { font-size: 12.5px; font-weight: 800; letter-spacing: 1.1px; color: #A6D5BA; }
+  .device-count { font-size: 31px; font-weight: 900; letter-spacing: -0.7px; color: #FFFFFF; line-height: 1.2; white-space: nowrap; }
+  .device-count b { font-size: 41px; color: var(--gold-bright); font-variant-numeric: tabular-nums; margin: 0 2px; }
+  .device-sub { font-size: 12px; font-weight: 700; color: #BFE4CE; }
+
+  /* ── Bottom ── */
+  .bottom-grid {
+    height: 192px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 450px;
+    gap: 16px;
+  }
+  .quarter-card {
+    min-width: 0; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 19px 28px 20px;
+    border-radius: 26px; border: 2.5px solid rgba(230,184,0,0.78);
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #0B2C1C 0%, #145030 58%, #1B623F 100%);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .quarter-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .quarter-label { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; color: #A9D8BD; letter-spacing: -0.1px; }
+  .quarter-label-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 0 4px rgba(230,184,0,0.16); }
+  .quarter-note { font-size: 12.5px; font-weight: 700; color: #8FC4A6; }
+  .quarter-name {
+    font-size: clamp(34px, 2.7vw, 46px); font-weight: 900; letter-spacing: -1.3px; line-height: 1.16;
+    color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.26);
+    padding: 2px 0;
+  }
+  .quarter-steps { display: flex; align-items: center; gap: 9px; }
+  .q-step {
+    flex: 1; height: 32px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.1px;
+    color: rgba(255,255,255,0.38);
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .q-step.reached {
+    color: #102419; background: linear-gradient(180deg, #FFE066 0%, #E6B800 100%);
+    border-color: #FFEC9A; box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  }
+  .q-step.cleared { background: linear-gradient(180deg, #FFF1A8 0%, #F2C200 100%); }
+
+  .controls-card {
+    display: grid; grid-template-rows: 1fr 1fr; gap: 11px;
+    padding: 14px 15px;
+    border-radius: 26px; border: 2.5px solid rgba(230,184,0,0.72);
+    background: linear-gradient(180deg, #FFFDF7 0%, #F8EFD9 100%);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.72);
+  }
+  .ctrl-btn {
+    width: 100%; height: 100%; border-radius: 17px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: inherit; font-size: 20px; font-weight: 900; letter-spacing: -0.4px;
+    cursor: pointer; transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+  .ctrl-btn:active:not(:disabled) { transform: scale(0.985); }
+  .ctrl-start {
+    border: 2px solid #D1A200;
+    background: linear-gradient(180deg, #FFE45C 0%, #E6B800 100%);
+    color: #2D1E00; box-shadow: 0 6px 16px rgba(174,132,0,0.28);
+  }
+  .ctrl-start:hover:not(:disabled) { filter: brightness(1.035); }
+  .ctrl-start:disabled {
+    background: #E9E1CE; border-color: #D8CFBA; color: #8B8678;
+    box-shadow: none; cursor: not-allowed;
+  }
+  .ctrl-reset {
+    border: 2px solid #1B7A46;
+    background: #FFFFFF; color: #0D2E1D;
+    box-shadow: 0 4px 12px rgba(13,46,29,0.08);
+  }
+  .ctrl-reset:hover { background: #F1F9F4; }
+  .ctrl-reset:active { background: #E5F3EB; }
+</style>
+</head>
+<body>
+<main class="console">
+  <header class="topbar">
+    <div class="brand">
+      <img src="fsprime_emblem_gold.png" alt="FS PRIME 엠블럼">
+      <div class="brand-copy">
+        <div class="brand-title">FS PRIME <span>2027</span> · 방탈출 진행자</div>
+        <div class="brand-sub">OHOO HOUSE · 숨겨진 보물을 찾아라! · 진행 상황 &amp; 40분 타이머</div>
+      </div>
+    </div>
+    <div class="top-status">
+      <div class="net-pill" id="conn-pill"><span class="net-dot"></span><span id="conn-text">연결 준비 중...</span></div>
+    </div>
+  </header>
+
+  <section class="main-grid">
+    <div class="timer-card" id="timer-card">
+      <div class="timer-head">
+        <div class="timer-title"><span class="timer-title-icon">⏱</span>40분 제한시간</div>
+        <div class="timer-status" id="timer-status">시작 대기</div>
+      </div>
+      <div class="timer-center">
+        <div class="timer-clock" id="timer-clock">40:00</div>
+        <div class="timer-result" id="timer-result"></div>
+        <div class="timer-sub" id="timer-sub">참가자가 PRIME1로 입장하면 자동으로 시작됩니다</div>
+      </div>
+      <div class="timer-foot">
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="timer-foot-row">
+          <span>제한시간 <b>40분</b></span>
+          <span id="timer-foot-note">모든 참가자 기기와 실시간 동기화</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side-card">
+      <div class="side-head"><span>📱</span>참가자 접속 QR</div>
+      <div class="qr-frame">
+        <img src="web-qr.png" alt="참가자 접속 QR 코드">
+      </div>
+      <div class="qr-caption">
+        <div class="qr-url">jang9hyun-oss.github.io</div>
+        <div class="qr-hint">폰 카메라로 스캔하면 바로 열려요</div>
+      </div>
+      <div class="device-box">
+        <div class="device-label">LIVE ACCESS</div>
+        <div class="device-count">접속 기기 <b id="device-num">0</b>대</div>
+        <div class="device-sub">입장한 폰과 실시간으로 연결됩니다</div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="bottom-grid">
+    <div class="quarter-card">
+      <div class="quarter-head">
+        <div class="quarter-label"><span class="quarter-label-dot"></span>현재 진행 쿼터</div>
+        <div class="quarter-note">가장 앞선 참가자 기준</div>
+      </div>
+      <div class="quarter-name" id="quarter-name">입장 대기 중</div>
+      <div class="quarter-steps" id="quarter-steps">
+        <div class="q-step" data-step="1">1쿼터</div>
+        <div class="q-step" data-step="2">2쿼터</div>
+        <div class="q-step" data-step="3">3쿼터</div>
+        <div class="q-step" data-step="4">4쿼터</div>
+        <div class="q-step" data-step="5">5쿼터</div>
+      </div>
+    </div>
+    <div class="controls-card">
+      <button class="ctrl-btn ctrl-start" id="start-btn" type="button">▶ 40분 타이머 시작</button>
+      <button class="ctrl-btn ctrl-reset" id="reset-btn" type="button">🔄 타이머·진행 초기화</button>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const HOST_PEER_ID = "fsprime-2027-escape-host";
+const STORAGE_KEY = "fsprime_escape_host_v1";
+const TIME_LIMIT_MS = 40 * 60 * 1000;
+const QUARTER_TITLES = {
+  1: "라커룸 서랍의 비밀",
+  2: "5인의 거짓말쟁이",
+  3: "수현이의 비밀 일기",
+  4: "@fs_prime_ 비밀 기록실",
+  5: "피치 위에 숨겨진 한 줄"
+};
+
+const conns = new Map();
+let peer = null;
+let peerRetryTimer = null;
+
+function freshHostState() {
+  return {
+    epoch: Date.now(),
+    startTime: null,
+    deadline: null,
+    clearedAt: null,
+    maxStage: 0
+  };
+}
+
+function loadHostState() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) {}
+  if (!saved || typeof saved !== "object") return freshHostState();
+
+  const base = freshHostState();
+  if (!Number.isFinite(saved.epoch) || saved.epoch <= 0) saved.epoch = base.epoch;
+  if (!Number.isFinite(saved.startTime) || saved.startTime <= 0) {
+    saved.startTime = null;
+    saved.deadline = null;
+  } else {
+    saved.deadline = saved.startTime + TIME_LIMIT_MS;
+  }
+  if (!Number.isFinite(saved.clearedAt) || saved.clearedAt <= 0 || !saved.startTime) {
+    saved.clearedAt = null;
+  }
+  if (saved.clearedAt && saved.clearedAt < saved.startTime) saved.clearedAt = null;
+  saved.maxStage = Number.isFinite(saved.maxStage)
+    ? Math.max(0, Math.min(5, Math.floor(saved.maxStage)))
+    : 0;
+  if (saved.clearedAt) saved.maxStage = 5;
+  return saved;
+}
+
+let state = loadHostState();
+
+function saveHostState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function activeConnections() {
+  return Array.from(conns.values()).filter(c => c && c.open);
+}
+
+function setConnectionStatus(text, cls) {
+  const pill = document.getElementById("conn-pill");
+  const label = document.getElementById("conn-text");
+  if (!pill || !label) return;
+  pill.className = "net-pill" + (cls ? " " + cls : "");
+  label.textContent = text;
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+function formatElapsed(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return String(m).padStart(2, "0") + "분 " + String(s).padStart(2, "0") + "초";
+}
+
+function currentQuarterLabel() {
+  if (state.clearedAt) return "🏆 보물상자 탈출 성공!";
+  if (!state.maxStage) return "입장 대기 중";
+  const n = Math.max(1, Math.min(5, state.maxStage));
+  return `${n}쿼터 · ${QUARTER_TITLES[n]}`;
+}
+
+function timerView() {
+  const now = Date.now();
+  let mode = "standby";
+  let remMs = TIME_LIMIT_MS;
+  let remSec = TIME_LIMIT_MS / 1000;
+
+  if (state.clearedAt) {
+    mode = "cleared";
+    remMs = 0;
+    remSec = 0;
+  } else if (state.startTime && state.deadline) {
+    remMs = state.deadline - now;
+    if (remMs <= 0) {
+      mode = "over";
+      remMs = 0;
+      remSec = 0;
+    } else {
+      remSec = Math.max(0, Math.ceil(remMs / 1000));
+      if (remSec <= 60) mode = "danger";
+      else if (remSec <= 300) mode = "warn";
+      else mode = "running";
+    }
+  }
+  return { mode, remMs, remSec };
+}
+
+function applyTimerView() {
+  const view = timerView();
+  const card = document.getElementById("timer-card");
+  const clock = document.getElementById("timer-clock");
+  const result = document.getElementById("timer-result");
+  const sub = document.getElementById("timer-sub");
+  const status = document.getElementById("timer-status");
+  const fill = document.getElementById("timer-fill");
+  const footNote = document.getElementById("timer-foot-note");
+
+  card.className = "timer-card" + (view.mode === "standby" ? "" : " " + view.mode);
+
+  if (view.mode === "standby") {
+    clock.textContent = "40:00";
+    result.textContent = "";
+    result.className = "timer-result";
+    status.textContent = "시작 대기";
+    sub.textContent = "참가자가 PRIME1로 입장하면 자동으로 시작됩니다";
+    fill.style.width = "100%";
+    footNote.textContent = "모든 참가자 기기와 실시간 동기화";
+    return;
+  }
+
+  if (view.mode === "cleared") {
+    clock.textContent = "🏆 탈출 성공!";
+    result.textContent = "소요 시간 " + formatElapsed(state.clearedAt - state.startTime);
+    result.className = "timer-result success";
+    status.textContent = "탈출 성공";
+    sub.textContent = "타이머가 정지되었습니다 · 모든 참가자 기록 완료";
+    fill.style.width = "100%";
+    footNote.textContent = "초기화하면 새로 시작할 수 있어요";
+    return;
+  }
+
+  clock.textContent = formatClock(view.remSec);
+  if (view.mode === "over") {
+    result.textContent = "TIME OVER · 탈출 실패!";
+    result.className = "timer-result fail";
+    status.textContent = "타임오버";
+    sub.textContent = "40분이 지났어요. 초기화 후 다시 도전할 수 있습니다";
+    fill.style.width = "0%";
+    footNote.textContent = "00:00 · 제한시간 종료";
+    return;
+  }
+
+  result.textContent = "";
+  result.className = "timer-result";
+  const pct = Math.max(0, Math.min(100, (view.remMs / TIME_LIMIT_MS) * 100));
+  fill.style.width = pct + "%";
+  if (view.mode === "danger") {
+    status.textContent = "위험 · 1분 이하";
+    sub.textContent = "1분 이하! 마지막 자물쇠를 서둘러 열어 주세요";
+    footNote.textContent = "빨간색 · 1분 이하";
+  } else if (view.mode === "warn") {
+    status.textContent = "마감 임박 · 5분 이하";
+    sub.textContent = "5분 이하! 남은 쿼터를 확인해 주세요";
+    footNote.textContent = "주황색 · 5분 이하";
+  } else {
+    status.textContent = "진행 중";
+    sub.textContent = "모든 참가자 폰이 같은 시작 시각으로 움직이고 있어요";
+    footNote.textContent = "모든 참가자 기기와 실시간 동기화";
+  }
+}
+
+function renderHost() {
+  applyTimerView();
+
+  const quarterName = document.getElementById("quarter-name");
+  quarterName.textContent = currentQuarterLabel();
+
+  document.querySelectorAll(".q-step").forEach(el => {
+    const n = Number(el.dataset.step);
+    el.classList.toggle("reached", n <= state.maxStage);
+    el.classList.toggle("cleared", !!state.clearedAt);
+  });
+
+  const deviceNum = document.getElementById("device-num");
+  deviceNum.textContent = String(activeConnections().length);
+
+  const startBtn = document.getElementById("start-btn");
+  if (state.clearedAt) {
+    startBtn.textContent = "✅ 탈출 완료";
+    startBtn.disabled = true;
+  } else if (state.startTime) {
+    const view = timerView();
+    if (view.mode === "over") {
+      startBtn.textContent = "⏱ 시간 종료";
+    } else {
+      startBtn.textContent = "⏳ 타이머 진행 중";
+    }
+    startBtn.disabled = true;
+  } else {
+    startBtn.textContent = "▶ 40분 타이머 시작";
+    startBtn.disabled = false;
+  }
+}
+
+function syncMessage(reset) {
+  return {
+    type: "sync",
+    reset: !!reset,
+    state: {
+      epoch: state.epoch,
+      startTime: state.startTime,
+      deadline: state.deadline,
+      clearedAt: state.clearedAt,
+      maxStage: state.maxStage
+    },
+    now: Date.now()
+  };
+}
+
+function sendSyncTo(conn, reset) {
+  if (!conn || !conn.open) return;
+  try { conn.send(syncMessage(reset)); } catch (e) {}
+}
+
+function broadcastSync(reset) {
+  const msg = syncMessage(reset);
+  activeConnections().forEach(conn => {
+    try { conn.send(msg); } catch (e) {}
+  });
+}
+
+function handleProgress(conn, msg) {
+  // 다른 세션(reset 이전) 로컬 캐시에서 온 메시지는 무시하고 현재 상태를 다시 보내준다.
+  const epoch = Number(msg.epoch);
+  if (!Number.isFinite(epoch) || epoch !== Number(state.epoch)) {
+    sendSyncTo(conn, false);
+    return;
+  }
+
+  let changed = false;
+  const incomingStage = Math.max(0, Math.min(5, Math.floor(Number(msg.maxStage) || 0)));
+  if (incomingStage > state.maxStage) {
+    // 가장 앞선 참가자 기준. 뒤처진 폰이 접속해도 절대 내려가지 않는다.
+    state.maxStage = incomingStage;
+    changed = true;
+  }
+
+  const incomingStartRaw = Number(msg.startTime);
+  const incomingStart = (Number.isFinite(incomingStartRaw) && incomingStartRaw > 0)
+    ? Math.round(incomingStartRaw)
+    : null;
+
+  if (incomingStart && !state.clearedAt) {
+    // 첫 입장자(또는 가장 빠른 시작 시각) 기준으로 타이머를 맞춘다.
+    if (!state.startTime || incomingStart < state.startTime) {
+      state.startTime = incomingStart;
+      state.deadline = incomingStart + TIME_LIMIT_MS;
+      changed = true;
+    }
+  }
+
+  const incomingClearedRaw = Number(msg.clearedAt);
+  const incomingCleared = (Number.isFinite(incomingClearedRaw) && incomingClearedRaw > 0)
+    ? Math.round(incomingClearedRaw)
+    : null;
+
+  if (incomingCleared && state.startTime && incomingCleared >= state.startTime) {
+    // 가장 먼저 클리어한 기록을 유지한다.
+    if (!state.clearedAt || incomingCleared < state.clearedAt) {
+      state.clearedAt = incomingCleared;
+      state.maxStage = 5;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    saveHostState();
+    broadcastSync(false);
+  }
+  renderHost();
+}
+
+function handleIncoming(conn, msg) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "sync_request") {
+    sendSyncTo(conn, false);
+  } else if (msg.type === "progress") {
+    handleProgress(conn, msg);
+  }
+}
+
+function initPeer() {
+  if (typeof Peer === "undefined") {
+    setConnectionStatus("오프라인 모드 · 실시간 연결 없음", "bad");
+    return;
+  }
+  if (peer && !peer.destroyed) {
+    try { peer.destroy(); } catch (e) {}
+  }
+  conns.clear();
+  renderHost();
+
+  try {
+    peer = new Peer(HOST_PEER_ID);
+  } catch (e) {
+    setConnectionStatus("연결 재시도 중...", "warn");
+    schedulePeerRetry(3000);
+    return;
+  }
+
+  peer.on("open", () => {
+    if (peerRetryTimer) { clearTimeout(peerRetryTimer); peerRetryTimer = null; }
+    setConnectionStatus("실시간 연결 준비됨", "ok");
+    renderHost();
+  });
+
+  peer.on("connection", conn => {
+    const prev = conns.get(conn.peer);
+    if (prev && prev !== conn) {
+      try { prev.close(); } catch (e) {}
+    }
+    conns.set(conn.peer, conn);
+
+    let initialSyncSent = false;
+    const onOpen = () => {
+      if (!initialSyncSent) {
+        initialSyncSent = true;
+        sendSyncTo(conn, false);
+      }
+      renderHost();
+    };
+    if (conn.open) onOpen();
+    conn.on("open", onOpen);
+    conn.on("data", msg => handleIncoming(conn, msg));
+    const onDown = () => {
+      if (conns.get(conn.peer) === conn) {
+        conns.delete(conn.peer);
+        renderHost();
+      }
+    };
+    conn.on("close", onDown);
+    conn.on("error", onDown);
+    renderHost();
+  });
+
+  peer.on("disconnected", () => {
+    setConnectionStatus("연결 재시도 중...", "warn");
+    if (peer && !peer.destroyed) {
+      try { peer.reconnect(); } catch (e) {}
+    }
+    schedulePeerRetry(3000);
+  });
+
+  peer.on("error", err => {
+    if (err && err.type === "unavailable-id") {
+      setConnectionStatus("다른 진행자 화면이 이미 열려 있음", "warn");
+      schedulePeerRetry(4000);
+    } else {
+      setConnectionStatus("연결 재시도 중...", "warn");
+      schedulePeerRetry(3000);
+    }
+  });
+}
+
+function schedulePeerRetry(ms) {
+  if (peerRetryTimer) return;
+  peerRetryTimer = setTimeout(() => {
+    peerRetryTimer = null;
+    initPeer();
+  }, ms);
+}
+
+function startHostTimer() {
+  if (state.startTime) return;
+  state.startTime = Date.now();
+  state.deadline = state.startTime + TIME_LIMIT_MS;
+  state.clearedAt = null;
+  saveHostState();
+  broadcastSync(false);
+  renderHost();
+}
+
+function resetHost() {
+  state = {
+    epoch: Math.max(Date.now(), (Number(state.epoch) || 0) + 1),
+    startTime: null,
+    deadline: null,
+    clearedAt: null,
+    maxStage: 0
+  };
+  saveHostState();
+  broadcastSync(true);
+  renderHost();
+}
+
+document.getElementById("start-btn").addEventListener("click", startHostTimer);
+document.getElementById("reset-btn").addEventListener("click", resetHost);
+window.addEventListener("beforeunload", () => {
+  if (peer && !peer.destroyed) {
+    try { peer.destroy(); } catch (e) {}
+  }
+});
+
+renderHost();
+initPeer();
+setInterval(applyTimerView, 200);
+</script>
+</body>
+</html>

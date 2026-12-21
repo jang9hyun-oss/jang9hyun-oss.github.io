@@ -335,6 +335,7 @@
 </div>
 <div id="timeover-root"></div>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="jsQR.js"></script>
 <script>
 const DRAWERS = {
@@ -363,7 +364,8 @@ let state = JSON.parse(localStorage.getItem("fsprime_esc_2027_v4") || "null") ||
   cur: 1, done: [false,false,false,false,false],
   drawers: [], ox: {}, crossed: [], trapFound: false, lockUntil: 0,
   stageStart: {}, hintOpen: {}, qrUnlocked: {}, s3MissionDone: false,
-  startTime: null, deadline: null, overtimeAccepted: false, clearedAt: null
+  startTime: null, deadline: null, overtimeAccepted: false, clearedAt: null,
+  hostEpoch: null
 };
 function save(){ localStorage.setItem("fsprime_esc_2027_v4", JSON.stringify(state)); }
 function norm(s){ return (s||"").replace(/[\s!！?？.,]/g,"").toLowerCase(); }
@@ -461,8 +463,8 @@ function go(i){
 }
 
 let resetArmed = false;
-function blankState(){
-  return { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, qrUnlocked:{}, s3MissionDone:false, startTime:null, deadline:null, overtimeAccepted:false, clearedAt:null };
+function blankState(hostEpoch){
+  return { cur:1, done:[false,false,false,false,false], drawers:[], ox:{}, crossed:[], trapFound:false, lockUntil:0, stageStart:{}, hintOpen:{}, qrUnlocked:{}, s3MissionDone:false, startTime:null, deadline:null, overtimeAccepted:false, clearedAt:null, hostEpoch: hostEpoch === undefined ? null : hostEpoch };
 }
 function resetGame(){
   const btn = document.querySelector(".reset-link");
@@ -473,13 +475,14 @@ function resetGame(){
     return;
   }
   resetArmed = false;
-  state = blankState();
+  state = blankState(state.hostEpoch);
   save(); render();
 }
 
 /* ── 40분 제한시간 타이머 ── */
 let tmTimer = null;
 function normalizeTimerState(){
+  if(state.hostEpoch === undefined) state.hostEpoch = null;
   if(state.startTime === undefined) state.startTime = null;
   if(state.deadline === undefined) state.deadline = null;
   if(state.overtimeAccepted === undefined) state.overtimeAccepted = false;
@@ -578,8 +581,117 @@ function continueOvertime(){
   save(); render();
 }
 function restartFromTimeout(){
-  state = blankState();
+  state = blankState(state.hostEpoch);
   unlockStage(1);
+}
+
+/* ── 진행자 실시간 타이머·쿼터 동기화 (PeerJS, 연결 안 되어도 로컬 동작 유지) ── */
+const HOST_PEER_ID = "fsprime-2027-escape-host";
+let hostPeer = null;
+let hostConn = null;
+let hostReconnectTimer = null;
+
+function reachedQuarterStage(){
+  if(state.clearedAt) return 5;
+  let m = 0;
+  for(let i=1;i<=5;i++){
+    if(state.qrUnlocked && state.qrUnlocked[i]) m = i;
+  }
+  return m;
+}
+function reportProgress(){
+  if(!hostConn || !hostConn.open) return;
+  try {
+    hostConn.send({
+      type: "progress",
+      epoch: state.hostEpoch || 0,
+      maxStage: reachedQuarterStage(),
+      clearedAt: state.clearedAt || null,
+      startTime: state.startTime || null,
+      deadline: state.deadline || null
+    });
+  } catch(e) {}
+}
+function applyHostSync(msg){
+  const hs = (msg && msg.state) || {};
+  const incomingEpoch = Number(hs.epoch) || 0;
+  const prevEpoch = Number(state.hostEpoch) || 0;
+  let doReset = !!(msg && msg.reset);
+  if(!doReset && prevEpoch && incomingEpoch && prevEpoch !== incomingEpoch) doReset = true;
+
+  if(doReset){
+    state = blankState(incomingEpoch || prevEpoch || null);
+  } else if(incomingEpoch && Number(state.hostEpoch) !== incomingEpoch){
+    state.hostEpoch = incomingEpoch;
+  }
+
+  const hsStart = Number(hs.startTime);
+  const hsDeadline = Number(hs.deadline);
+  const localStart = Number(state.startTime);
+  const hostHasStart = Number.isFinite(hsStart) && hsStart > 0 && Number.isFinite(hsDeadline) && hsDeadline > 0;
+  // 진행자보다 내 로컬 시작 시각이 더 빠르면 잠깐 유지해 진행자에게 보고하고, 가장 빠른 시각으로 합친다.
+  const keepEarlierLocal = !doReset && Number.isFinite(localStart) && localStart > 0 && hostHasStart && localStart < hsStart;
+  if(hostHasStart && !keepEarlierLocal){
+    if(state.startTime !== hsStart || state.deadline !== hsDeadline){
+      state.startTime = hsStart;
+      state.deadline = hsDeadline;
+      state.overtimeAccepted = false;
+    }
+  }
+  save();
+  render();
+  reportProgress();
+}
+function scheduleHostReconnect(ms){
+  if(hostReconnectTimer) return;
+  hostReconnectTimer = setTimeout(() => {
+    hostReconnectTimer = null;
+    if(!hostPeer || hostPeer.destroyed){ initEscapeSync(); return; }
+    if(hostPeer.open){ connectToEscapeHost(); }
+    else { scheduleHostReconnect(2500); }
+  }, ms);
+}
+function connectToEscapeHost(){
+  if(!hostPeer || hostPeer.destroyed || !hostPeer.open) return;
+  if(hostConn && hostConn.open) return;
+  let c;
+  try { c = hostPeer.connect(HOST_PEER_ID, { reliable: true }); }
+  catch(e) { scheduleHostReconnect(2200); return; }
+  hostConn = c;
+  c.on("open", () => {
+    if(hostConn !== c) return;
+    try { c.send({ type: "sync_request" }); } catch(e) {}
+  });
+  c.on("data", msg => {
+    if(hostConn !== c || !msg || typeof msg !== "object") return;
+    if(msg.type === "sync") applyHostSync(msg);
+    else if(msg.type === "reset") applyHostSync({ reset: true, state: msg.state || {} });
+  });
+  const onDown = () => {
+    if(hostConn !== c) return;
+    hostConn = null;
+    scheduleHostReconnect(2200);
+  };
+  c.on("close", onDown);
+  c.on("error", onDown);
+}
+function initEscapeSync(){
+  if(typeof Peer === "undefined") return; // 오프라인/미니앱: 기존 로컬 타이머만 그대로 동작
+  if(hostPeer && !hostPeer.destroyed){
+    if(hostPeer.open) connectToEscapeHost();
+    return;
+  }
+  try { hostPeer = new Peer(); }
+  catch(e) { scheduleHostReconnect(3000); return; }
+  hostPeer.on("open", () => { connectToEscapeHost(); });
+  hostPeer.on("disconnected", () => {
+    if(hostPeer && !hostPeer.destroyed){ try { hostPeer.reconnect(); } catch(e) {} }
+    scheduleHostReconnect(2500);
+  });
+  hostPeer.on("error", () => {
+    if(hostPeer && hostPeer.open) connectToEscapeHost();
+    scheduleHostReconnect(2500);
+  });
 }
 
 function render(){
@@ -913,7 +1025,7 @@ function check5(){
   } else if(v==="우승가자"){
     state.done[4]=true; state.clearedNow=true; state.cur=6;
     if(!state.clearedAt) state.clearedAt = Date.now();
-    save(); render();
+    save(); render(); reportProgress();
   } else { startCooldown(); }
 }
 
@@ -924,7 +1036,7 @@ function unlockStage(st){
   if(!state.stageStart[st]) state.stageStart[st] = Date.now();
   // STAGE 1에 처음 입장하는 순간 40분 제한시간 시작 (이미 진행 중이면 기존 deadline 유지)
   if(!state.startTime){ state.startTime = Date.now(); state.deadline = state.startTime + TIME_LIMIT_MS; }
-  save(); render();
+  save(); render(); reportProgress();
 }
 function unlockByCode(st){
   const v = norm(document.getElementById("qr-code-in").value).toUpperCase();
@@ -979,6 +1091,7 @@ function scanQR(input, st){
   reader.readAsDataURL(file);
 }
 render();
+initEscapeSync();
 </script>
 </body>
 </html>
