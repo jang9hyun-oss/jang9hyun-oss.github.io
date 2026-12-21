@@ -6,7 +6,15 @@
 <title>FS PRIME 2027 방탈출 · 진행자</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  @font-face {
+    font-family: 'PartialSansKR-Regular';
+    src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-1@1.1/PartialSansKR-Regular.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
   :root {
+    --logo-red: #F04E43;
     --pitch-deep: #0B3D24;
     --pitch-mid: #145A37;
     --pitch-light: #1C6B44;
@@ -103,7 +111,7 @@
 
   /* ── Views ── */
   .view { display: none; min-height: 0; }
-  #view-title.active, #view-guide.active, #view-qr.active { display: flex; }
+  #view-newyear.active, #view-title.active, #view-guide.active, #view-qr.active { display: flex; }
   #view-timer.active {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
@@ -130,6 +138,31 @@
   .text-nav:active { transform: scale(0.98); }
   .nav-next { right: 34px; }
   .nav-prev { left: 34px; }
+
+  /* Newyear opening view (신년회 오프닝) */
+  .newyear-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 48px 80px;
+  }
+  .newyear-logo {
+    width: clamp(360px, 29vw, 560px); height: auto; display: block;
+    margin-bottom: 24px;
+    filter: drop-shadow(0 10px 20px rgba(4, 28, 16, 0.10));
+  }
+  .newyear-title {
+    margin: 0;
+    font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: clamp(64px, 5.9vw, 112px);
+    font-weight: 400;
+    letter-spacing: 0.03em; line-height: 1.12;
+  }
+  .newyear-title .newyear-year { color: #000000; -webkit-text-fill-color: #000000; }
+  .newyear-title .newyear-name { color: var(--logo-red); -webkit-text-fill-color: var(--logo-red); }
+  .newyear-date {
+    margin-top: 22px;
+    font-size: clamp(24px, 1.8vw, 34px); font-weight: 600; letter-spacing: 3px;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
 
   /* Title view */
   .title-card {
@@ -427,7 +460,16 @@
     </div>
   </header>
 
-  <section class="view" id="view-title" aria-label="타이틀 화면">
+  <section class="view" id="view-newyear" aria-label="신년회 오프닝 화면">
+    <div class="intro-card newyear-card">
+      <img class="newyear-logo" src="prime_2027_logo.png" alt="PRIME 2027 로고">
+      <h1 class="newyear-title"><span class="newyear-year">2027</span> <span class="newyear-name">프라임 신년회</span></h1>
+      <div class="newyear-date">2027.01.23 - 24</div>
+      <button class="text-nav nav-next" id="btn-newyear-next" type="button">다음 →</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-title" aria-label="1부 방탈출 타이틀 화면">
     <div class="intro-card title-card">
       <div class="title-crest">
         <img src="fsprime_emblem_gold.png" alt="FS PRIME 엠블럼">
@@ -435,6 +477,7 @@
       <h1 class="title-main">2027 프라임 신년회</h1>
       <div class="title-event"><span class="title-part">1부</span>방탈출: 숨겨진 보물을 찾아라!</div>
       <div class="title-date">2027.01.23 - 24</div>
+      <button class="text-nav nav-prev" id="btn-title-prev" type="button">← 이전</button>
       <button class="text-nav nav-next" id="btn-title-next" type="button">다음</button>
     </div>
   </section>
@@ -552,7 +595,7 @@
 const HOST_PEER_ID = "fsprime-2027-escape-host";
 const STORAGE_KEY = "fsprime_escape_host_v1";
 const VIEW_KEY = "fsprime_escape_host_view_v1";
-const VIEWS = ["title", "guide", "qr", "timer"];
+const VIEWS = ["newyear", "title", "guide", "qr", "timer"];
 const TIME_LIMIT_MS = 40 * 60 * 1000;
 const QUARTER_TITLES = {
   1: "라커룸 서랍의 비밀",
@@ -609,7 +652,7 @@ function loadInitialView() {
     const saved = localStorage.getItem(VIEW_KEY);
     if (VIEWS.includes(saved)) return saved;
   } catch (e) {}
-  return "title";
+  return "newyear";
 }
 
 let currentView = loadInitialView();
@@ -954,6 +997,8 @@ function resetHost() {
 }
 
 document.getElementById("reset-btn").addEventListener("click", resetHost);
+document.getElementById("btn-newyear-next").addEventListener("click", () => setView("title"));
+document.getElementById("btn-title-prev").addEventListener("click", () => setView("newyear"));
 document.getElementById("btn-title-next").addEventListener("click", () => setView("guide"));
 document.getElementById("btn-guide-prev").addEventListener("click", () => setView("title"));
 document.getElementById("btn-guide-next").addEventListener("click", () => setView("qr"));
