@@ -81,17 +81,17 @@
   .stage-tabs {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
   }
   .stage-tab {
-    padding: 12px 10px;
+    padding: 11px 6px;
     border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.08);
     background: var(--surface);
     color: var(--muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
     cursor: pointer;
   }
@@ -259,9 +259,122 @@
     font-variant-numeric: tabular-nums;
     margin: 8px 0;
   }
+  /* 타이틀 / QR 안내 화면 (커버 모드) */
+  body.cover .layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  body.cover .stage-tabs,
+  body.cover .side-card { display: none; }
+  body.cover .main-card {
+    flex: 1;
+    justify-content: center;
+    border-color: rgba(245, 196, 81, 0.35);
+    padding: 40px 36px;
+  }
+  .cover-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+    padding: 34px 10px;
+    min-height: 56vh;
+  }
+  .cover-kicker {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+  }
+  .cover-title {
+    margin: 0;
+    font-size: clamp(44px, 7vw, 88px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 55%, #C8952A 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cover-rule { width: 72px; height: 4px; border-radius: 999px; background: var(--gold); }
+  .cover-sub { margin: 0; font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; color: var(--text); }
+  .cover-note { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .btn-xl {
+    padding: 18px 42px;
+    font-size: 22px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(245, 196, 81, 0.28);
+  }
+
+  .qr-screen { display: flex; flex-direction: column; gap: 22px; }
+  .qr-head { text-align: center; }
+  .qr-head .q-title { margin: 8px 0 6px; }
+  .qr-link { margin: 0; font-size: 17px; font-weight: 800; color: var(--gold); word-break: break-all; }
+  .qr-body {
+    display: grid;
+    grid-template-columns: minmax(280px, 400px) 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .qr-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .qr-box img { width: 100%; max-width: 360px; height: auto; display: block; border-radius: 8px; }
+  .qr-box .qr-url { color: #111214; font-size: 15px; font-weight: 800; }
+  .qr-status { display: flex; flex-direction: column; gap: 12px; }
+  .qr-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .qr-stat {
+    flex: 1 1 150px;
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .qr-stat b { display: block; font-size: 32px; color: var(--gold); font-weight: 900; line-height: 1.25; }
+  .qr-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 58px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--surface-2);
+  }
+  .qr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(34,197,94,0.14);
+    border: 1px solid rgba(34,197,94,0.4);
+    color: #86EFAC;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .qr-empty { color: var(--muted); font-size: 14px; font-weight: 600; }
+
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     .stage-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .qr-body { grid-template-columns: 1fr; }
+    body.cover .main-card { padding: 26px 18px; }
   }
 </style>
 </head>
@@ -278,9 +391,11 @@
   </header>
 
   <nav class="stage-tabs">
+    <button class="stage-tab" data-stage="title">🎊 타이틀</button>
+    <button class="stage-tab" data-stage="qr">📱 QR 접속</button>
     <button class="stage-tab" data-stage="s1">1. 텔레파시 (6)</button>
     <button class="stage-tab" data-stage="s2">2. 가짜 회원 (4)</button>
-    <button class="stage-tab" data-stage="bonus">🎁 보너스 스테이지</button>
+    <button class="stage-tab" data-stage="bonus">🎁 보너스</button>
     <button class="stage-tab" data-stage="s3">3. 바다거북 (4)</button>
     <button class="stage-tab" data-stage="final">🏆 최종 순위</button>
   </nav>
@@ -311,7 +426,9 @@ const BONUS_ROUNDS = [
 ];
 
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
-const STORE_KEY = "fsprime_host_state_v1";
+const STORE_KEY = "fsprime_host_state_v2";
+const QUIZ_URL = "https://jang9hyun-oss.github.io/quiz/";
+const STAGES = ["title", "qr", "s1", "s2", "bonus", "s3", "final"];
 
 let peer = null;
 const conns = new Map();
@@ -319,12 +436,25 @@ const conns = new Map();
 let state = loadState();
 let bonusTarget = 10.00;
 
+function defaultState() {
+  return { stage: "title", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+}
+
 function loadState() {
+  const base = defaultState();
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const saved = Object.assign(base, JSON.parse(raw));
+      if (!STAGES.includes(saved.stage)) saved.stage = "title";
+      if (typeof saved.idx !== "number" || saved.idx < 0) saved.idx = 0;
+      if (!saved.players) saved.players = {};
+      if (!saved.votes) saved.votes = {};
+      if (!saved.bonusResults) saved.bonusResults = {};
+      return saved;
+    }
   } catch (e) {}
-  return { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+  return base;
 }
 
 function saveAndBroadcast() {
@@ -348,10 +478,13 @@ function initPeer() {
     conns.set(conn.peer, conn);
     conn.on("open", () => {
       conn.send({ type: "state", state });
+      render();
     });
     conn.on("data", msg => {
       if (!msg || typeof msg !== "object") return;
-      if (msg.type === "join" && msg.pid && msg.name) {
+      if (msg.type === "sync_request") {
+        if (conn.open) conn.send({ type: "state", state });
+      } else if (msg.type === "join" && msg.pid && msg.name) {
         const prev = state.players[msg.pid];
         state.players[msg.pid] = {
           name: msg.name,
@@ -379,7 +512,8 @@ function initPeer() {
         }
       }
     });
-    conn.on("close", () => conns.delete(conn.peer));
+    conn.on("close", () => { conns.delete(conn.peer); render(); });
+    conn.on("error", () => { conns.delete(conn.peer); render(); });
   });
 
   peer.on("error", err => {
@@ -393,8 +527,11 @@ function initPeer() {
 }
 
 function resetRoom() {
-  state = { stage: "s1", idx: 0, revealed: false, scoredRound: "", s2TruthOpen: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+  state = defaultState();
   saveAndBroadcast();
+  for (const c of conns.values()) {
+    if (c.open) c.send({ type: "need_join" });
+  }
 }
 
 function startBonusAll() {
@@ -513,6 +650,8 @@ function render() {
   const players = getPlayersArr();
   const rVotes = getRoundVotes();
   const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
+  const openConns = [...conns.values()].filter(c => c.open).length;
+  document.body.classList.toggle("cover", state.stage === "title" || state.stage === "qr");
 
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
   document.getElementById("voteCountPill").textContent =
@@ -552,7 +691,50 @@ function render() {
 
   const main = document.getElementById("mainArea");
 
-  if (state.stage === "s1") {
+  if (state.stage === "title") {
+    main.innerHTML = `
+      <div class="cover-wrap">
+        <div class="cover-kicker">FS PRIME · NEW YEAR PARTY</div>
+        <h1 class="cover-title">2027 프라임 신년회</h1>
+        <div class="cover-rule"></div>
+        <p class="cover-sub">⚽ 2부 퀴즈 · 악당 영준을 물리쳐라!</p>
+        <button class="btn btn-gold btn-xl" onclick="jumpStage('qr', 0)">다음 →</button>
+        <p class="cover-note">다음 화면에서 참가자 입장 QR이 나와요 · 현재 입장 ${players.length}명</p>
+      </div>
+    `;
+  } else if (state.stage === "qr") {
+    main.innerHTML = `
+      <div class="qr-screen">
+        <div class="qr-head">
+          <span class="badge">📱 참가자 입장</span>
+          <h2 class="q-title">핸드폰으로 QR을 찍고 입장하세요!</h2>
+          <p class="qr-link">${QUIZ_URL}</p>
+        </div>
+        <div class="qr-body">
+          <div class="qr-box">
+            <img src="quiz-qr.png" alt="참가자 화면 QR 코드">
+            <div class="qr-url">${QUIZ_URL}</div>
+          </div>
+          <div class="qr-status">
+            <div class="qr-stats">
+              <div class="qr-stat">연결된 기기<b>${openConns}대</b></div>
+              <div class="qr-stat">입장한 참가자<b>${players.length}명</b></div>
+            </div>
+            <div class="qr-list">
+              ${players.length
+                ? players.map(p => `<span class="qr-chip">🟢 ${p.name}</span>`).join("")
+                : `<span class="qr-empty">아직 입장한 참가자가 없어요. QR을 찍으면 여기에 실시간으로 표시돼요!</span>`}
+            </div>
+            <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">💡 참가자가 입장하면 명단이 바로 뜨고, 아래 <b>퀴즈 시작</b>을 누르면 모든 참가자 화면이 1단계로 함께 넘어가요.</p>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-dark" onclick="jumpStage('title', 0)">← 타이틀</button>
+          <button class="btn btn-gold btn-xl" style="font-size:18px;padding:14px 28px;" onclick="jumpStage('s1', 0)">퀴즈 시작 (1단계로 이동) →</button>
+        </div>
+      </div>
+    `;
+  } else if (state.stage === "s1") {
     const q = S1[state.idx];
     const counts = {};
     Object.values(rVotes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
@@ -585,7 +767,7 @@ function render() {
         </div>
       `}
       <div class="controls">
-        <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s1', ${state.idx - 1})">← 이전</button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "qr" : "s1"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
         <div style="display:flex;gap:8px;">
           ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">⚡ 결과 공개하기</button>` : ""}
           <button class="btn btn-gold" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s2', 0)`}">
@@ -618,7 +800,7 @@ function render() {
         </div>
       ` : ""}
       <div class="controls">
-        <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s2', ${state.idx - 1})">← 이전 문제</button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s1" : "s2"}', ${state.idx === 0 ? S1.length - 1 : state.idx - 1})">← 이전 문제</button>
         <div style="display:flex;gap:8px;">
           ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">✨ 정답 공개하기</button>` : ""}
           <button class="btn btn-gold" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('bonus', 0)`}">
@@ -700,7 +882,7 @@ function render() {
         </div>
       ` : ""}
       <div class="controls">
-        <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s3', ${state.idx - 1})">← 이전</button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "bonus" : "s3"}', ${state.idx === 0 ? BONUS_ROUNDS.length - 1 : state.idx - 1})">← 이전</button>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-dark" onclick="toggleTruth()">
             ${state.s2TruthOpen ? "🙈 진실 숨기기" : "🔐 진실 보기"}
@@ -716,12 +898,16 @@ function render() {
       <div><span class="badge">🏆 2부 퀴즈 최종 결과</span></div>
       <h2 class="q-title">악당 영준 격퇴 완료! 최종 순위</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        ${players.map((p, i) => `
+        ${players.length ? players.map((p, i) => `
           <div class="rank-row" style="padding:16px 20px;font-size:18px;${i === 0 ? "border:2px solid var(--gold);background:var(--gold-soft);" : ""}">
             <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
             <b style="color:var(--gold);font-size:20px;">${p.score}점</b>
           </div>
-        `).join("")}
+        `).join("") : `<div style="color:var(--muted);font-size:15px;">아직 입장한 참가자가 없어요.</div>`}
+      </div>
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('title', 0)">← 타이틀 화면으로</button>
+        <button class="btn btn-gold" onclick="jumpStage('qr', 0)">📱 참가자 QR 화면으로</button>
       </div>
     `;
   }

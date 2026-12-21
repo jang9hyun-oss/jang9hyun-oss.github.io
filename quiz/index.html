@@ -138,20 +138,32 @@
     font-size: 14px;
   }
   .rank-row.me { border: 1.5px solid var(--gold); background: var(--gold-soft); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4);
+    color: #86EFAC; font-size: 14px; font-weight: 800;
+  }
+  .chip.me { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .hero-title {
+    font-size: 30px; font-weight: 900; margin: 8px 0 10px;
+    background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 60%, #C8952A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="header">
-    <div class="brand">⚽ FS PRIME · 2부 퀴즈</div>
+    <div class="brand" id="brandText">⚽ FS PRIME · 2부 퀴즈</div>
     <div class="me-pill" id="mePill">연결 중...</div>
   </header>
 
   <section id="joinCard" class="card">
-    <span class="badge">😈 악당 영준을 물리쳐라!</span>
-    <h1>내 이름으로 입장하기</h1>
-    <p class="desc">문제는 큰 화면(노트북)을 보고, 내 폰에서는 정답만 빠르게 눌러 주세요!</p>
+    <span class="badge" id="joinBadge">😈 악당 영준을 물리쳐라!</span>
+    <h1 id="joinTitle">내 이름으로 입장하기</h1>
+    <p class="desc" id="joinDesc">문제는 큰 화면(노트북)을 보고, 내 폰에서는 정답만 빠르게 눌러 주세요!</p>
     <input id="nameInput" class="input-box" type="text" placeholder="이름 입력 (예: 민경, 홍인)" maxlength="12">
     <button id="btnJoin" class="btn btn-gold" style="margin-top:12px;">입장하기</button>
   </section>
@@ -177,42 +189,74 @@ localStorage.setItem("fs_pid", playerId);
 let peer = null;
 let conn = null;
 let connected = false;
-let state = { stage: "s1", idx: 0, revealed: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
+let reconnectTimer = null;
+let state = { stage: "title", idx: 0, revealed: false, bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, players: {}, votes: {} };
 let localBonusStartPerf = 0;
 let lastSeenBonusStartAt = 0;
 let swRaf = null;
 
+function scheduleReconnect(ms) {
+  if (reconnectTimer) return;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connectToHost();
+  }, ms);
+}
+
+function sendJoin() {
+  if (conn && conn.open && playerName) {
+    conn.send({ type: "join", pid: playerId, name: playerName });
+  }
+}
+
+function requestSync() {
+  if (conn && conn.open) conn.send({ type: "sync_request" });
+}
+
 function initPeer() {
   peer = new Peer();
   peer.on("open", connectToHost);
+  peer.on("disconnected", () => {
+    if (peer && !peer.destroyed) {
+      try { peer.reconnect(); } catch (e) {}
+    }
+  });
   peer.on("error", () => {
     connected = false;
     render();
-    setTimeout(connectToHost, 2500);
+    if (peer && peer.open) scheduleReconnect(2500);
   });
 }
 
 function connectToHost() {
-  if (!peer || peer.destroyed) return;
-  conn = peer.connect(HOST_PEER_ID, { reliable: true });
-  conn.on("open", () => {
+  if (!peer || peer.destroyed || !peer.open) return;
+  if (conn && conn.open) return;
+  const c = peer.connect(HOST_PEER_ID, { reliable: true });
+  conn = c;
+  c.on("open", () => {
+    if (conn !== c) return;
     connected = true;
-    if (playerName) {
-      conn.send({ type: "join", pid: playerId, name: playerName });
-    }
+    sendJoin();
     render();
   });
-  conn.on("data", msg => {
-    if (msg && msg.type === "state" && msg.state) {
+  c.on("data", msg => {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "state" && msg.state) {
       state = msg.state;
       render();
+    } else if (msg.type === "need_join") {
+      sendJoin();
     }
   });
-  conn.on("close", () => {
+  const onDown = () => {
+    if (conn !== c) return;
     connected = false;
+    conn = null;
     render();
-    setTimeout(connectToHost, 2000);
-  });
+    scheduleReconnect(2000);
+  };
+  c.on("close", onDown);
+  c.on("error", onDown);
 }
 
 function joinGame() {
@@ -220,9 +264,7 @@ function joinGame() {
   if (!n) return;
   playerName = n;
   localStorage.setItem("fs_pname", playerName);
-  if (conn && conn.open) {
-    conn.send({ type: "join", pid: playerId, name: playerName });
-  }
+  sendJoin();
   document.getElementById("joinCard").classList.add("hidden");
   document.getElementById("playCard").classList.remove("hidden");
   render();
@@ -278,15 +320,6 @@ function stopStopwatch() {
   }
   render();
 }
-  if (state.revealed) return;
-  const rk = `${state.stage}_${state.idx}`;
-  if (!state.votes[rk]) state.votes[rk] = {};
-  state.votes[rk][playerId] = choice;
-  render();
-  if (conn && conn.open) {
-    conn.send({ type: "vote", pid: playerId, roundKey: rk, choice });
-  }
-}
 
 function getPlayersArr() {
   return Object.entries(state.players || {}).map(([id, p]) => ({
@@ -312,11 +345,46 @@ function renderRankHTML(players) {
   `;
 }
 
+function updateJoinCard() {
+  const badge = document.getElementById("joinBadge");
+  const title = document.getElementById("joinTitle");
+  const desc = document.getElementById("joinDesc");
+  if (!badge || !title || !desc) return;
+  if (state.stage === "title") {
+    badge.textContent = "🎊 2027 프라임 신년회";
+    title.textContent = "2027 프라임 신년회";
+    desc.textContent = "곧 2부 퀴즈가 시작돼요! 아래에 이름을 입력하고 미리 입장해 주세요.";
+  } else if (state.stage === "qr") {
+    badge.textContent = "📱 참가자 입장";
+    title.textContent = "퀴즈 참가자 입장";
+    desc.textContent = "이름을 입력해 입장하면 1단계가 시작될 때 바로 연결돼요!";
+  } else {
+    badge.textContent = "😈 악당 영준을 물리쳐라!";
+    title.textContent = "내 이름으로 입장하기";
+    desc.textContent = "문제는 큰 화면(노트북)을 보고, 내 폰에서는 정답만 빠르게 눌러 주세요!";
+  }
+}
+
+function renderRoster(players) {
+  if (!players.length) return "";
+  return `
+    <div style="margin-top:6px;">
+      <div style="font-size:14px;font-weight:800;color:var(--muted);margin-bottom:8px;">👥 입장한 멤버 ${players.length}명</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${players.map(p => `<span class="chip ${p.id === playerId ? "me" : ""}">🟢 ${p.name}</span>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
 function render() {
   const me = state.players[playerId] || { name: playerName, score: 0 };
+  const brand = document.getElementById("brandText");
+  if (brand) brand.textContent = (state.stage === "title" || state.stage === "qr") ? "🎊 2027 프라임 신년회" : "⚽ FS PRIME · 2부 퀴즈";
   document.getElementById("mePill").textContent = playerName
     ? `${connected ? "🟢" : "🟡"} ${playerName} · ${me.score || 0}점`
     : (connected ? "🟢 진행자 연결됨" : "🟡 진행자 대기 중");
+  updateJoinCard();
 
   if (!playerName) return;
 
@@ -339,7 +407,26 @@ function render() {
   const myVote = rVotes[playerId];
   const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
 
-  if (state.stage === "s1" || state.stage === "s2") {
+  if (state.stage === "title") {
+    card.innerHTML = `
+      <div style="text-align:center;padding:24px 6px 10px;">
+        <div style="font-size:52px;line-height:1;">⚽</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.25em;color:var(--gold);margin-top:14px;">FS PRIME · NEW YEAR PARTY</div>
+        <h1 class="hero-title">2027 프라임 신년회</h1>
+        <p class="desc">${playerName}님, 환영합니다!<br>곧 2부 퀴즈가 시작돼요.</p>
+      </div>
+    `;
+  } else if (state.stage === "qr") {
+    card.innerHTML = `
+      <span class="badge">📱 참가자 입장 완료</span>
+      <div class="result-box ok">
+        <div class="result-emoji">✅</div>
+        <div class="result-title">${playerName}님, 입장 완료!</div>
+        <div class="result-sub">진행자가 퀴즈를 시작하면 자동으로 1단계로 넘어가요.</div>
+      </div>
+      ${renderRoster(players)}
+    `;
+  } else if (state.stage === "s1" || state.stage === "s2") {
     const isS1 = state.stage === "s1";
     const q = isS1 ? S1[state.idx] : S2[state.idx];
 
@@ -469,6 +556,9 @@ function render() {
 }
 
 document.getElementById("btnJoin").addEventListener("click", joinGame);
+document.getElementById("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") joinGame(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) requestSync(); });
+window.addEventListener("focus", requestSync);
 if (playerName) {
   document.getElementById("nameInput").value = playerName;
   document.getElementById("joinCard").classList.add("hidden");
