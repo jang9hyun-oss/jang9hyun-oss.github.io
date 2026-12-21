@@ -40,7 +40,7 @@
     padding: 20px 24px 36px;
     display: grid;
     grid-template-columns: 1fr 340px;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     gap: 20px;
     min-height: 100vh;
   }
@@ -84,29 +84,6 @@
   .btn-green { background: var(--green); color: #092211; }
   .btn-red { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
   .btn:disabled { opacity: 0.4; cursor: default; }
-
-  .stage-tabs {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 8px;
-  }
-  .stage-tab {
-    padding: 11px 6px;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: var(--surface);
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .stage-tab.active {
-    background: var(--gold-soft);
-    border-color: var(--gold);
-    color: var(--gold);
-  }
 
   .main-card {
     background: var(--surface);
@@ -273,7 +250,6 @@
     justify-content: center;
     min-height: 100vh;
   }
-  body.cover .stage-tabs,
   body.cover .side-card { display: none; }
   body.cover .main-card {
     position: relative;
@@ -393,7 +369,6 @@
 
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
-    .stage-tabs { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 860px) {
     .qr-body { grid-template-columns: 1fr; }
@@ -412,16 +387,6 @@
       <button class="btn btn-red" id="btnReset">🔄 새 게임 초기화</button>
     </div>
   </header>
-
-  <nav class="stage-tabs">
-    <button class="stage-tab" data-stage="title">🎊 타이틀</button>
-    <button class="stage-tab" data-stage="qr">📱 QR 접속</button>
-    <button class="stage-tab" data-stage="s1">1. 텔레파시 (6)</button>
-    <button class="stage-tab" data-stage="s2">2. 가짜 회원 (4)</button>
-    <button class="stage-tab" data-stage="bonus">🎁 보너스</button>
-    <button class="stage-tab" data-stage="s3">3. 바다거북 (4)</button>
-    <button class="stage-tab" data-stage="final">🏆 최종 순위</button>
-  </nav>
 
   <main class="main-card" id="mainArea"></main>
 
@@ -677,10 +642,6 @@ function render() {
       ? `🗳️ 투표 완료 ${votedCount} / ${players.length}명`
       : `🎯 현장 진행 중`;
 
-  document.querySelectorAll(".stage-tab").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.stage === state.stage);
-  });
-
   const rankEl = document.getElementById("rankList");
   if (players.length === 0) {
     rankEl.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">아직 입장한 참가자가 없어요.</div>`;
@@ -930,9 +891,6 @@ function startTimer() {
 function stopTimer() { clearInterval(timerId); timerId = null; }
 function resetTimer(sec) { stopTimer(); timerSec = sec; const el = document.getElementById("timerDisplay"); if (el) el.textContent = `${timerSec}초`; }
 
-document.querySelectorAll(".stage-tab").forEach(btn => {
-  btn.addEventListener("click", () => jumpStage(btn.dataset.stage, 0));
-});
 document.getElementById("btnReset").addEventListener("click", resetRoom);
 
 initPeer();
