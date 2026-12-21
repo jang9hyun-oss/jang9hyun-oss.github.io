@@ -370,6 +370,41 @@ let state = JSON.parse(localStorage.getItem("fsprime_esc_2027_v4") || "null") ||
 function save(){ localStorage.setItem("fsprime_esc_2027_v4", JSON.stringify(state)); }
 function norm(s){ return (s||"").replace(/[\s!！?？.,]/g,"").toLowerCase(); }
 
+/* ── 기본 카메라용 URL QR (?unlock=FSPRIME-STAGE-N) ──
+   QR 문자열이 "FSPRIME-STAGE-N"이든 "https://.../?unlock=FSPRIME-STAGE-N"이든
+   FSPRIME-STAGE-(\d+) 만 보고 같은 쿼터를 연다. */
+function parseStageFromText(s){
+  const m = String(s || "").trim().toUpperCase().match(/FSPRIME-STAGE-(\d+)/);
+  if(!m) return null;
+  const n = Number(m[1]);
+  return (n >= 1 && n <= 5) ? n : null;
+}
+function clearUnlockParam(){
+  try {
+    const u = new URL(location.href);
+    if(!u.searchParams.has("unlock")) return;
+    u.searchParams.delete("unlock");
+    history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+  } catch(e) {}
+}
+const initialUnlockParam = new URLSearchParams(location.search).get("unlock");
+let pendingUnlockStage = parseStageFromText(initialUnlockParam);
+let freshUrlUnlockStage = null;
+function focusStageByQR(st){
+  if(!(st >= 1 && st <= 5)) return;
+  if(state.cur === 6) delete state.clearedNow;
+  state.cur = st;
+  unlockStage(st);
+}
+function applyUrlUnlock(){
+  if(!pendingUnlockStage) return;
+  const st = pendingUnlockStage;
+  pendingUnlockStage = null;
+  focusStageByQR(st);
+  freshUrlUnlockStage = st;
+  clearUnlockParam();
+}
+
 let cdTimer = null;
 let hTimer = null;
 function openHint(st){
@@ -447,18 +482,20 @@ function maxUnlocked(){
   for(let i=0;i<4;i++){ if(state.done[i]) m = i+2; else break; }
   return m;
 }
+function unlockedByQR(i){ return !!(state.qrUnlocked && state.qrUnlocked[i]); }
+function isStageAccessible(i){ return i <= maxUnlocked() || unlockedByQR(i); }
 function renderProg(){
   const p = document.getElementById("prog");
   const maxU = maxUnlocked();
   p.innerHTML = [1,2,3,4,5].map(i=>{
-    const unlocked = i <= maxU;
+    const unlocked = i <= maxU || unlockedByQR(i);
     const cls = state.done[i-1] ? "done" : (state.cur===i ? "active" : "");
     const label = unlocked ? `${i}쿼터` : `🔒 ${i}`;
     return `<div class="step-pill ${cls}" style="${unlocked?'':'opacity:0.45;cursor:not-allowed'}" onclick="go(${i})">${label}</div>`;
   }).join("");
 }
 function go(i){
-  if(i > maxUnlocked()) return;
+  if(!isStageAccessible(i)) return;
   state.cur=i; save(); render();
 }
 
@@ -621,6 +658,14 @@ function applyHostSync(msg){
 
   if(doReset){
     state = blankState(incomingEpoch || prevEpoch || null);
+    if(msg && msg.reset){
+      freshUrlUnlockStage = null;
+    } else if(freshUrlUnlockStage){
+      // 이 페이지를 열자마자 URL QR로 들어온 경우: 이전 세션 캐시(옛 epoch) 때문에 초기화돼도 방금 찍은 쿼터는 유지한다.
+      state.cur = freshUrlUnlockStage;
+      state.qrUnlocked[freshUrlUnlockStage] = true;
+      state.stageStart[freshUrlUnlockStage] = Date.now();
+    }
   } else if(incomingEpoch && Number(state.hostEpoch) !== incomingEpoch){
     state.hostEpoch = incomingEpoch;
   }
@@ -1039,8 +1084,11 @@ function unlockStage(st){
   save(); render(); reportProgress();
 }
 function unlockByCode(st){
-  const v = norm(document.getElementById("qr-code-in").value).toUpperCase();
-  if(v === "PRIME" + st || v === "FSPRIMESTAGE" + st){
+  const raw = (document.getElementById("qr-code-in").value || "").trim();
+  const v = norm(raw).toUpperCase();
+  const fromQR = parseStageFromText(raw);
+  const ok = fromQR ? (fromQR === st) : (v === "PRIME" + st || v === "FSPRIMESTAGE" + st);
+  if(ok){
     unlockStage(st);
   } else {
     const m = document.getElementById("qr-msg");
@@ -1077,12 +1125,14 @@ function scanQR(input, st){
         input.value = "";
         return;
       }
-      const txt = (res.data || "").trim().toUpperCase();
-      if(txt === "FSPRIME-STAGE-" + st){
+      const stageFromQR = parseStageFromText(res.data || "");
+      if(stageFromQR === st){
         unlockStage(st);
       } else {
         m.className = "msg cooldown";
-        m.innerText = "앗, 이건 " + st + "쿼터용 QR이 아니에요! 다른 QR을 찾아 주세요.";
+        m.innerText = stageFromQR
+          ? ("앗, 이건 " + stageFromQR + "쿼터용 QR이에요! 지금은 " + st + "쿼터 QR을 찍어 주세요.")
+          : ("앗, 이건 " + st + "쿼터용 QR이 아니에요! 다른 QR을 찾아 주세요.");
         input.value = "";
       }
     };
@@ -1090,6 +1140,7 @@ function scanQR(input, st){
   };
   reader.readAsDataURL(file);
 }
+applyUrlUnlock();
 render();
 initEscapeSync();
 </script>
