@@ -354,6 +354,17 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var PHOTO_NAME = 'FS_PRIME_2027_네컷.png';
+  var ICE_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+      { urls: 'turn:us-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+      { urls: 'turn:openrelay.metered.ca:80?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+    ]
+  };
   var CHUNK = 12000;
   var TL_STEP = 50;   // 타임랩스 재생 1프레임 간격(ms) — 140ms 샘플링의 약 2.8배속
   var TL_HOLD = 4;    // 마지막 완성컷을 잠시 보여 주는 프레임 수
@@ -1199,7 +1210,7 @@
     setQrStatus('QR 만드는 중…');
     els.qrTarget.innerHTML = '';
     try {
-      var p = new Peer(null, { debug: 1 });
+      var p = new Peer(null, { debug: 1, config: ICE_CONFIG });
       peer = p;
       p.on('open', function (id) {
         if (peer !== p) return;
@@ -1270,6 +1281,17 @@
     conn.send({ t: 'done' });
     conn._done = true; updateQrUI();
   }
+  window.__cutDebug = function () {
+    return {
+      peerId: peerId, peerDestroyed: !!(peer && peer.destroyed), peerDisconnected: !!(peer && peer.disconnected),
+      conns: conns.map(function (c) {
+        return { open: !!c.open, done: !!c._done,
+          pc: c.peerConnection ? c.peerConnection.iceConnectionState : null,
+          dc: c.dataChannel ? c.dataChannel.readyState : null };
+      }),
+      qrStatus: els.qrStatus.textContent
+    };
+  };
   var broadcastTimer = null;
   function scheduleBroadcast() {
     if (broadcastTimer) clearTimeout(broadcastTimer);
@@ -1417,7 +1439,7 @@
       if (typeof Peer === 'undefined') { showError('인터넷에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'); return; }
       setStatus('아이패드와 연결하는 중…', true);
       try {
-        rPeer = new Peer();
+        rPeer = new Peer(null, { config: ICE_CONFIG });
       } catch (e) { showError('연결을 시작하지 못했어요. 다시 시도해 주세요.'); return; }
       rPeer.on('open', function () {
         try { rConn = rPeer.connect(targetId, { reliable: true }); } catch (e) { showError('연결하지 못했어요. QR을 다시 찍어 주세요.'); return; }
@@ -1518,6 +1540,17 @@
       var a = document.createElement('a'); a.href = videoUrl; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 30000);
     });
     rEls.retry.addEventListener('click', connect);
+
+    window.__cutRecvDebug = function () {
+      return {
+        peerOpen: !!(rPeer && rPeer.open), peerDisconnected: !!(rPeer && rPeer.disconnected),
+        connOpen: !!(rConn && rConn.open),
+        pc: rConn && rConn.peerConnection ? rConn.peerConnection.iceConnectionState : null,
+        dc: rConn && rConn.dataChannel ? rConn.dataChannel.readyState : null,
+        cur: rCur ? { kind: rCur.kind, got: rCur.got, size: rCur.size } : null,
+        photo: !!photoBlob, video: !!videoBlob, status: rEls.statusText.textContent
+      };
+    };
 
     connect();
   }
