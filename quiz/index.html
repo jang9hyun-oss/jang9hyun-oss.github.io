@@ -525,13 +525,15 @@ function render() {
         <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · ${br.points}점</span>
         <div class="result-box wait" style="margin-bottom:0;">
           <div class="result-emoji">⏱️</div>
-          <div class="result-title">목표: ${target}초 딱 맞추기!</div>
+          <div class="result-title">시간을 맞춰라!</div>
+          <div class="result-sub">목표 ${target}초</div>
         </div>
       `;
     } else {
       card.innerHTML = `
         <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · 진행 중!</span>
-        <h2><span style="color:var(--gold);">${target}초</span>다 싶을 때 누르세요!</h2>
+        <h2>⏱️ 시간을 맞춰라!</h2>
+        <p class="desc" style="font-size:16px;font-weight:800;">목표 <span style="color:var(--gold);">${target}초</span></p>
         <div id="swDisplay" style="font-size:44px;font-weight:900;text-align:center;color:var(--gold);margin:24px 0;font-variant-numeric:tabular-nums;">
           🙈 ??.??초
         </div>

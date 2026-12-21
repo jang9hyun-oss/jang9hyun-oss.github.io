@@ -818,12 +818,10 @@ function render() {
         <span class="badge">🎁 보너스 ${state.idx + 1} / ${BONUS_ROUNDS.length} · ${br.points}점</span>
         <span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명</span>
       </div>
-      <h2 class="q-title">⏱️ <span style="color:var(--gold);">${target}초</span>라고 생각하는 순간 버튼을 눌러라! (${br.points}점)</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        ${BONUS_ROUNDS.map((r, i) => `
-          <button class="btn ${state.idx === i ? "btn-gold" : "btn-dark"}" onclick="jumpStage('bonus', ${i})">${r.target}초 (${r.points}점)</button>
-        `).join("")}
-        <button class="btn btn-green" onclick="startBonusAll()">▶ 다 같이 시작!</button>
+      <h2 class="q-title">⏱️ 시간을 맞춰라!</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span class="pill" style="font-size:18px;font-weight:800;padding:10px 18px;">⏱️ ${target}초 (${br.points}점)</span>
+        ${!state.revealed ? `<button class="btn btn-green" onclick="startBonusAll()">▶ 다 같이 시작!</button>` : ""}
       </div>
       ${state.revealed ? `
         <div class="reveal-box">
