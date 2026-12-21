@@ -420,6 +420,20 @@
   .letter-to { font-size: 13px; font-weight: 900; color: var(--accent-deep); letter-spacing: 0.01em; padding-right: 40px; position: relative; z-index: 1; }
   .letter-body { margin: 10px 2px 12px; font-size: 15.5px; font-weight: 700; line-height: 1.65; color: #3C2F1F; white-space: pre-wrap; position: relative; z-index: 1; }
   .letter-from { text-align: right; font-size: 13px; font-weight: 900; color: #8A6A3B; letter-spacing: 0.02em; position: relative; z-index: 1; }
+  .letter-from.from-reveal {
+    display: block; width: fit-content; margin-left: auto; text-align: right;
+    background: transparent; border: 1.5px dashed rgba(138, 106, 59, 0.50); border-radius: 999px;
+    padding: 4px 12px; font-family: inherit; cursor: pointer;
+    text-decoration: underline dotted; text-underline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .letter-from.from-reveal:hover { border-color: var(--accent); color: var(--accent-deep); }
+  .letter-from.from-reveal:active { transform: scale(0.96); }
+  .letter-from.from-reveal.revealed {
+    background: var(--accent-soft); border: 1.5px solid var(--accent);
+    color: var(--accent-deep); text-decoration: none;
+  }
+  .letter-from.from-reveal:disabled { opacity: 0.7; cursor: default; text-decoration: none; }
   .letter-empty {
     padding: 16px 14px; border-radius: 16px; text-align: center;
     background: #FFFBF2; border: 1.5px dashed #E8D3AC;
@@ -1030,7 +1044,8 @@ function lettersForVoteRound(rk) {
   return Object.entries(votes).map(([fromId, targetId]) => ({
     targetId,
     targetName: (state.players[targetId] || {}).name || "",
-    reason: String(reasons[fromId] || "").trim()
+    reason: String(reasons[fromId] || "").trim(),
+    fromName: (state.players[fromId] || {}).name || ""
   }));
 }
 
@@ -1048,15 +1063,34 @@ function allMyLetters() {
   return out;
 }
 
-function renderLetterCard(l) {
+// 편지 카드의 From. ?? → 탭하면 From. {보낸 사람 이름}으로 토글(다시 탭하면 ??로 돌아감)
+const revealedLetterKeys = new Set();
+function toggleLetterFrom(btn) {
+  const name = btn.getAttribute("data-from") || "";
+  const key = btn.getAttribute("data-key") || "";
+  if (!name) return;
+  if (revealedLetterKeys.has(key)) {
+    revealedLetterKeys.delete(key);
+    btn.classList.remove("revealed");
+    btn.textContent = "From. ??";
+  } else {
+    revealedLetterKeys.add(key);
+    btn.classList.add("revealed");
+    btn.textContent = `From. ${name}`;
+  }
+}
+
+function renderLetterCard(l, key = "") {
   const myName = (state.players[playerId] && state.players[playerId].name) || playerName || "나";
   const toName = l.targetName || myName;
+  const fromName = String(l.fromName || "").trim();
+  const shown = Boolean(fromName) && revealedLetterKeys.has(key);
   return `
     <div class="letter-card">
       <div class="letter-stamp" aria-hidden="true">💌</div>
       <div class="letter-to">To. ${escapeHTML(toName)}</div>
       <div class="letter-body">${escapeHTML(l.reason || "")}</div>
-      <div class="letter-from">From. ??</div>
+      <button type="button" class="letter-from from-reveal ${shown ? "revealed" : ""}" data-key="${escapeHTML(key)}" data-from="${escapeHTML(fromName)}" ${fromName ? `onclick="toggleLetterFrom(this)" title="눌러서 보낸 사람 보기"` : "disabled"}>From. ${shown ? escapeHTML(fromName) : "??"}</button>
     </div>`;
 }
 
@@ -1455,7 +1489,7 @@ function render() {
       const lettersHTML = myLetters.length
         ? `<div class="letter-section">
             <div class="letter-section-title"><span>💌 나에게 도착한 편지</span><span class="letter-count">${myLetters.length}통</span></div>
-            ${myLetters.map(l => renderLetterCard(l)).join("")}
+            ${myLetters.map((l, i) => renderLetterCard(l, `${s4rk}:${i}`)).join("")}
           </div>`
         : `<div class="letter-section">
             <div class="letter-section-title"><span>💌 나에게 도착한 편지</span></div>
@@ -1580,13 +1614,13 @@ function render() {
       <div class="final-teaser">🥁 두구두구두구... 최종 순위 발표 직전!</div>
     `;
   } else if (state.stage === "s4_pre_rank") {
-    // 최종 순위 발표 직전: 3번 목표 공감 점수는 아직 합산 전 — 참가자 폰은 대기 화면
+    // 최종 순위 발표 직전 반전 안내 — 점수 pill은 계속 숨김(LAST_STAGE_STATES), final에서 공개
     card.innerHTML = `
-      <span class="badge">🥁 최종 순위 발표 직전</span>
+      <span class="badge">🎬 최종 발표 직전</span>
       <div class="result-box wait" style="margin-bottom:0;">
-        <div class="result-emoji">🥁</div>
-        <div class="result-title">🥁 두구두구두구... 최종 순위 발표 직전!</div>
-        <div class="result-sub">3번 목표 공감 점수까지 합한 진짜 최종 순위가 곧 공개돼요 🏆</div>
+        <div class="result-emoji">😳</div>
+        <div class="result-title">잠깐! 사실… LAST STAGE 투표도 점수로 들어갔어요! 😳</div>
+        <div class="result-sub">두구두구두구… 진짜 최종 순위는?!</div>
       </div>
     `;
   } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
@@ -1646,7 +1680,7 @@ function render() {
           <span class="letter-vault-meta">${vaultLetters.length}통 ${letterVaultOpen ? "▲" : "▼"}</span>
         </button>
         ${letterVaultOpen ? (vaultLetters.length
-          ? `<div class="letter-vault-list">${vaultLetters.map(x => `<div class="letter-vault-item">${x.topic ? `<div class="letter-topic">${escapeHTML(x.topic)}</div>` : ""}${renderLetterCard(x.letter)}</div>`).join("")}</div>`
+          ? `<div class="letter-vault-list">${vaultLetters.map((x, i) => `<div class="letter-vault-item">${x.topic ? `<div class="letter-topic">${escapeHTML(x.topic)}</div>` : ""}${renderLetterCard(x.letter, `vault:${i}`)}</div>`).join("")}</div>`
           : `<div class="letter-empty" style="margin-top:10px;">오늘은 나에게 도착한 편지가 없어요. 그래도 함께한 마음은 오래 남아 있어요 💛</div>`) : ""}
       </div>
     `;
