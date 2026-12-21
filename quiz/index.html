@@ -260,22 +260,13 @@
     margin-top: 4px;
   }
   .hero-date .date-sep { color: inherit; padding: 0 0.12em; }
-  .prep-art {
-    width: 160px;
-    height: 160px;
-    object-fit: cover;
-    border-radius: 24px;
-    border: 1px solid rgba(240, 78, 67, 0.14);
-    display: block;
-    margin: 0 auto 12px;
-  }
   .prep-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     font-size: 15px;
     line-height: 1.5;
     font-weight: 600;
@@ -339,17 +330,17 @@ const BONUS_SCORE_TABLES = {
 const BONUS_WINDOW = 1.0;
 const INTRO_META = {
   s1_intro: {
-    art: "assets/intro_s1.png", badge: "STAGE 1", title: "우리 팀 텔레파시",
+    badge: "STAGE 1", title: "우리 팀 텔레파시",
     wait: "잠시 후 1단계가 시작돼요!",
     bullets: ["질문을 보고, 가장 어울리는 멤버 <b>1명</b>을 골라요!", "가장 많은 표를 받은 멤버를 고른 사람 모두 <b>+10점</b>!"]
   },
   s2_intro: {
-    art: "assets/intro_s2.png", badge: "STAGE 2", title: "가짜 회원을 찾아라",
+    badge: "STAGE 2", title: "가짜 회원을 찾아라",
     wait: "잠시 후 2단계가 시작돼요!",
     bullets: ["진짜 단톡방 대화 속에 <b>AI가 쓴 가짜 카톡 1개</b>가 숨어 있어요!", "정답을 맞히면 <b>+15점</b>!"]
   },
   bonus_intro: {
-    art: "assets/intro_bonus.png", badge: "BONUS", title: "시간을 맞춰라!",
+    badge: "BONUS", title: "시간을 맞춰라!",
     wait: "잠시 후 보너스 게임이 시작돼요!",
     bullets: ["시작 후 <b>3초까지만</b> 숫자가 보이고, 그 뒤엔 가려져요 🙈", "목표 시간이 됐다고 생각하는 순간 <b>버튼을 누르세요!</b>", "오차 <b>±1초 이내</b>인 사람만! 가까운 순서대로 점수 🏅"],
     rounds: [
@@ -359,7 +350,7 @@ const INTRO_META = {
     ]
   },
   s3_intro: {
-    art: "assets/intro_s3.png", badge: "STAGE 3", title: "바다거북스프",
+    badge: "STAGE 3", title: "바다거북스프",
     wait: "잠시 후 3단계가 시작돼요!",
     bullets: ["우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!", "진행자에게 <b>예/아니오</b>로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 <b>+15점</b>!"]
   }
@@ -637,10 +628,9 @@ function render() {
     const intro = INTRO_META[state.stage];
     card.innerHTML = `
       <span class="badge">${intro.badge} · 준비</span>
-      <div class="result-box wait" style="padding:18px 14px 16px;">
-        <img class="prep-art" src="${intro.art}" alt="">
+      <div class="result-box wait" style="padding:26px 14px 24px;">
         <div class="result-title intro-red-title">${intro.title}</div>
-        <div class="result-sub" style="color:var(--accent-deep);font-weight:800;margin-top:4px;">${intro.wait}</div>
+        <div class="result-sub" style="color:var(--accent-deep);font-weight:800;margin-top:8px;">${intro.wait}</div>
       </div>
       <ul class="prep-list">
         ${intro.bullets.map(b => `<li>${b}</li>`).join("")}
@@ -825,7 +815,7 @@ if (playerName) {
   document.getElementById("joinCard").classList.add("hidden");
   document.getElementById("playCard").classList.remove("hidden");
 }
-[...Object.values(INTRO_META).map(m => m.art), "assets/prime_2027_logo.png"].forEach(src => { const im = new Image(); im.src = src; });
+[...["assets/prime_2027_logo.png"]].forEach(src => { const im = new Image(); im.src = src; });
 initPeer();
 render();
 </script>

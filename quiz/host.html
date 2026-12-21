@@ -570,17 +570,8 @@
   .btn-next-lg { font-size: 20px; padding: 16px 28px; }
   .cover-next { position: absolute; right: 36px; bottom: 28px; padding: 12px 16px; }
   /* 스테이지 인트로(설명) 화면 */
-  .intro-wrap { gap: 20px; padding: 20px 10px 64px; min-height: 60vh; }
-  .intro-art {
-    width: clamp(170px, 24vh, 220px);
-    height: clamp(170px, 24vh, 220px);
-    object-fit: cover;
-    border-radius: 30px;
-    border: 1px solid rgba(240, 78, 67, 0.14);
-    box-shadow: 0 12px 30px rgba(31, 36, 45, 0.10);
-    display: block;
-  }
-  .intro-title { font-size: clamp(36px, 4.4vw, 56px); }
+  .intro-wrap { gap: 26px; padding: 20px 10px 64px; min-height: 60vh; }
+  .intro-title { font-size: clamp(42px, 5vw, 66px); }
   .intro-title .intro-tag,
   .intro-title .dot-sep {
     color: var(--logo-black);
@@ -600,8 +591,8 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    font-size: clamp(18px, 1.4vw, 22px);
+    gap: 12px;
+    font-size: clamp(20px, 1.55vw, 25px);
     line-height: 1.5;
     font-weight: 600;
     color: #3A4150;
@@ -768,7 +759,6 @@ const BONUS_WINDOW = 1.0;
 
 const INTRO_META = {
   s1_intro: {
-    art: "assets/intro_s1.png",
     title: "STAGE 1 · 우리 팀 텔레파시",
     bullets: [
       "질문을 보고, 가장 어울리는 멤버 <b>1명</b>을 골라요!",
@@ -780,7 +770,6 @@ const INTRO_META = {
     playerBullets: ["질문을 보고 가장 어울리는 멤버 1명을 골라요!", "가장 많은 표를 받은 멤버를 고른 사람 모두 +10점!"]
   },
   s2_intro: {
-    art: "assets/intro_s2.png",
     title: "STAGE 2 · 가짜 회원을 찾아라",
     bullets: [
       "우리 팀 진짜 단톡방 대화 속에 <b>AI가 쓴 가짜 카톡 1개</b>가 숨어 있어요!",
@@ -792,7 +781,6 @@ const INTRO_META = {
     playerBullets: ["진짜 단톡방 대화 속 AI가 쓴 가짜 카톡 1개를 찾아요!", "정답을 맞히면 +15점!"]
   },
   bonus_intro: {
-    art: "assets/intro_bonus.png",
     title: "BONUS · 시간을 맞춰라!",
     bullets: [
       "시작 후 <b>3초까지만</b> 숫자가 보이고, 그 뒤엔 가려져요 🙈",
@@ -810,7 +798,6 @@ const INTRO_META = {
     playerBullets: ["시작 후 3초까지만 숫자가 보이고, 그 뒤엔 가려져요!", "목표 시간이 됐다고 생각하는 순간 버튼을 누르세요!", "오차 ±1초 이내인 사람만! 가까운 순서대로 점수!"]
   },
   s3_intro: {
-    art: "assets/intro_s3.png",
     title: "STAGE 3 · 바다거북스프",
     bullets: [
       "우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!",
@@ -1207,7 +1194,6 @@ function render() {
   } else if (introNow) {
     main.innerHTML = `
       <div class="cover-wrap intro-wrap">
-        <img class="intro-art" src="${introNow.art}" alt="">
         <h1 class="cover-title intro-title">${(() => {
           const parts = introNow.title.split(" · ");
           if (parts.length < 2) return introNow.title;
@@ -1506,8 +1492,8 @@ function resetTimer(sec) { stopTimer(); timerSec = sec; const el = document.getE
 
 document.getElementById("btnReset").addEventListener("click", resetRoom);
 
-// 미리 받아두기: 스테이지 전환 순간에 그림이 바로 뜨도록
-[...Object.values(INTRO_META).map(m => m.art), "assets/prime_2027_logo.png"].forEach(src => { const im = new Image(); im.src = src; });
+// 미리 받아두기: 스테이지 전환 순간에 로고가 바로 뜨도록
+["assets/prime_2027_logo.png"].forEach(src => { const im = new Image(); im.src = src; });
 
 initPeer();
 render();
