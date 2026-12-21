@@ -445,7 +445,7 @@ function renderProg(){
   p.innerHTML = [1,2,3,4,5].map(i=>{
     const unlocked = i <= maxU;
     const cls = state.done[i-1] ? "done" : (state.cur===i ? "active" : "");
-    const label = unlocked ? `STAGE ${i}` : `🔒 ${i}`;
+    const label = unlocked ? `${i}쿼터` : `🔒 ${i}`;
     return `<div class="step-pill ${cls}" style="${unlocked?'':'opacity:0.45;cursor:not-allowed'}" onclick="go(${i})">${label}</div>`;
   }).join("");
 }
@@ -543,11 +543,11 @@ function renderTimeover(){
   const clearedStages = state.done ? state.done.filter(Boolean).length : 0;
   const chips = [1,2,3,4,5].map(i=>{
     const ok = state.done && state.done[i-1];
-    return `<div class="to-stage ${ok ? "ok" : ""}">${ok ? "✓" : "✕"}<span>STAGE ${i}</span></div>`;
+    return `<div class="to-stage ${ok ? "ok" : ""}">${ok ? "✓" : "✕"}<span>${i}쿼터</span></div>`;
   }).join("");
   const remainDesc = clearedStages === 0
     ? "아직 첫 관문을 열지 못했어요!"
-    : `STAGE ${clearedStages}까지 돌파! 보물상자까지 ${5 - clearedStages}단계가 남아 있었어요.`;
+    : `${clearedStages}쿼터까지 돌파! 보물상자까지 ${5 - clearedStages}쿼터가 남아 있었어요.`;
   host.innerHTML = `<div class="timeover" role="dialog" aria-modal="true" aria-label="타임오버 탈출 실패">
     <div class="to-stripes"></div>
     <div class="to-inner">
@@ -557,7 +557,7 @@ function renderTimeover(){
       <div class="to-fail">탈출 실패!</div>
       <p class="to-msg">40분이 지나 아쉽게 탈출에 실패했어요</p>
       <div class="to-progress">
-        <div class="to-progress-head">돌파한 스테이지 <b>${clearedStages} / 5</b></div>
+        <div class="to-progress-head">돌파한 쿼터 <b>${clearedStages} / 5</b></div>
         <div class="to-stages">${chips}</div>
         <div class="to-progress-sub">${remainDesc}</div>
       </div>
@@ -607,7 +607,7 @@ function render(){
           <div class="clear-result-msg">${inTime ? "🏆 40분 제한시간 내 탈출 성공!" : "⏱️ 제한시간 초과 · 끝까지 완주!"}</div>
         </div>`;
       })()}
-      <button class="go-btn" style="padding:11px 20px" onclick="go(1)">1단계부터 다시 보기</button>
+      <button class="go-btn" style="padding:11px 20px" onclick="go(1)">1쿼터부터 다시 보기</button>
     </div>`;
     renderTimeover();
     return;
@@ -677,14 +677,14 @@ function render(){
     };
     const spot = QR_SPOT_HINTS[st];
     root.innerHTML = `<div class="card qr-gate">
-      <div class="stage-tag">STAGE ${st} · 입장 QR 필요</div>
-      <h2>🔒 STAGE ${st} 잠금 해제</h2>
-      <p class="desc">이전 단계를 풀었어요!<br>숙소 어딘가에 숨겨진 <b>STAGE ${st} QR 코드</b>를 찾아<br>아래 버튼으로 찍으면 다음 문제가 열립니다.</p>
+      <div class="stage-tag">${st}쿼터 · 입장 QR 필요</div>
+      <h2>🔒 ${st}쿼터 잠금 해제</h2>
+      <p class="desc">이전 쿼터를 풀었어요!<br>숙소 어딘가에 숨겨진 <b>${st}쿼터 QR 코드</b>를 찾아<br>아래 버튼으로 찍으면 다음 문제가 열립니다.</p>
       ${spot ? `<div style="margin:10px auto 4px;max-width:340px;background:#FFF8D6;border:1.5px solid #E6B800;border-radius:12px;padding:10px 12px;text-align:left;color:#5C4300;">
         <div style="font-size:12px;font-weight:800;margin-bottom:4px;">${spot.icon} ${spot.title}</div>
         <div style="font-size:13px;font-weight:700;line-height:1.45;">"${spot.text}"</div>
       </div>` : ""}
-      <label class="qr-btn">📷 STAGE ${st} QR 찍기<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, ${st})"></label>
+      <label class="qr-btn">📷 ${st}쿼터 QR 찍기<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, ${st})"></label>
       <div id="qr-msg" class="msg"></div>
       <div class="qr-fallback">
         인식이 안 될 때는 QR 아래 입장 코드 입력
@@ -703,7 +703,7 @@ function render(){
       return `<div class="drawer-btn open${picked?' picked':''}" onclick="toggleDrawer(${n})"><span class="num">${n}</span>${DRAWERS[n]}</div>`;
     }).join("");
     root.innerHTML = `<div class="card">
-      <h2>STAGE 1 · 라커룸 서랍의 비밀</h2>
+      <h2>1쿼터 · 라커룸 서랍의 비밀</h2>
       <p class="desc">다섯 문장이 암시하는 숫자를 떠올려 아래 서랍에서 글자를 순서대로 찾아 보세요.</p>
       <div class="clue-box">
         <div class="s1-row"><div class="s1-txt">1. 심판의 휘슬이 울린 뒤, 키커와 골키퍼가 단둘이 숨을 고르며 마주 서는 가장 가까운 결투의 거리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0m</span>':''}</div>
@@ -732,7 +732,7 @@ function render(){
     });
     tbl += `</table>`;
     root.innerHTML = `<div class="card">
-      <h2>STAGE 2 · 5인의 거짓말쟁이</h2>
+      <h2>2쿼터 · 5인의 거짓말쟁이</h2>
       <p class="desc">5명 중 <b>딱 1명만</b> 두 말 모두 거짓말이에요! 표를 탭해 O/X로 추리하고 민경·성연·연주·다은·민정 순서 장소 번호 5자리를 입력하세요.</p>
       <img src="stage2_rooms.png" alt="OHOO HOUSE 평면도" style="width:100%;border-radius:14px;border:1.5px solid #CFE3D7;margin-bottom:10px;display:block;">
       <div class="talk-list">
@@ -772,7 +772,7 @@ function render(){
     </div>`;
   } else if(state.cur===3){
     root.innerHTML = `<div class="card">
-      <h2>STAGE 3 · 수현이의 비밀 일기</h2>
+      <h2>3쿼터 · 수현이의 비밀 일기</h2>
       <p class="desc">누군가의 풋살 가방 밑에 낡은 일기장이 떨어져 있다. 수현이의 글씨인데, 중요한 말은 모두 이상한 자음으로 적혀 있다.</p>
       <div class="diary-paper">
         <div class="diary-title">— 수현이의 비밀 일기 —</div>
@@ -792,7 +792,7 @@ function render(){
     </div>`;
   } else if(state.cur===4){
     root.innerHTML = `<div class="card">
-      <h2>STAGE 4 · @fs_prime_ 비밀 기록실</h2>
+      <h2>4쿼터 · @fs_prime_ 비밀 기록실</h2>
       <p class="desc">방(<b>@fs_prime_</b>)마다 숨은 숫자가 하나씩 있어요. 아래 기록을 보고 그 숫자를 알아내, <b>세 방의 숫자를 더해 46이 되는 방 번호</b>를 작은 수부터 적으세요!</p>
       <div class="clue-box">
         <div class="s1-row"><div class="s1-txt"><b>1호</b> · 고양불스 위민 감독 코치님 소개 글</div></div>
@@ -828,7 +828,7 @@ function render(){
       }
     }
     root.innerHTML = `<div class="card">
-      <h2>STAGE 5 · 피치 위에 숨겨진 한 줄</h2>
+      <h2>5쿼터 · 피치 위에 숨겨진 한 줄</h2>
       <p class="desc">네 가지 풋살 수수께끼의 답을 피치 위에서 찾아 줄을 그어 보세요. 남은 글자를 입력하면 마지막 힌트가 열립니다!</p>
       <div class="clue-box">
         <div class="s1-row"><div class="s1-txt">1. 우리가 자주 실패하는 구장 예약... 성동구 한강변 전철역 이름 구장 (3글자)</div></div>
@@ -964,7 +964,7 @@ function scanQR(input, st){
         unlockStage(st);
       } else {
         m.className = "msg cooldown";
-        m.innerText = "앗, 이건 STAGE " + st + "용 QR이 아니에요! 다른 QR을 찾아 주세요.";
+        m.innerText = "앗, 이건 " + st + "쿼터용 QR이 아니에요! 다른 QR을 찾아 주세요.";
         input.value = "";
       }
     };
