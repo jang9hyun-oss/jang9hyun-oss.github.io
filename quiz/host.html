@@ -303,36 +303,40 @@
     background-clip: text;
     color: transparent;
   }
-  .cover-next {
-    position: absolute;
-    right: 36px;
-    bottom: 28px;
+  .btn-next {
     background: transparent;
     border: none;
     box-shadow: none;
-    padding: 6px 4px;
+    padding: 14px 22px;
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
     color: var(--gold);
-    opacity: 0.85;
     cursor: pointer;
-    transition: opacity 120ms ease, color 120ms ease;
+    transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
   }
-  .cover-next:hover { opacity: 1; color: #FFE7A3; text-decoration: underline; text-underline-offset: 4px; }
-  .cover-next:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
-  .cover-next:active { transform: scale(0.98); }
-  .btn-xl {
-    padding: 18px 42px;
-    font-size: 22px;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(245, 196, 81, 0.28);
-  }
+  .btn-next:hover { color: #FFE7A3; text-decoration: underline; text-underline-offset: 4px; }
+  .btn-next:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .btn-next:active { transform: scale(0.98); opacity: 0.85; }
+  .btn-next-lg { font-size: 20px; padding: 16px 28px; }
+  .cover-next { position: absolute; right: 36px; bottom: 28px; padding: 12px 16px; }
 
   .qr-screen { display: flex; flex-direction: column; gap: 22px; }
   .qr-head { text-align: center; }
   .qr-head .q-title { margin: 8px 0 6px; }
+  .qr-notice {
+    display: inline-block;
+    margin: 8px auto 10px;
+    padding: 11px 18px;
+    border-radius: 14px;
+    background: var(--gold-soft);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    color: var(--gold);
+    font-size: 17px;
+    font-weight: 800;
+  }
   .qr-link { margin: 0; font-size: 17px; font-weight: 800; color: var(--gold); word-break: break-all; }
   .qr-body {
     display: grid;
@@ -400,7 +404,7 @@
 <body>
 <div class="layout">
   <header class="topbar">
-    <div class="brand">⚽ FS PRIME 2부 퀴즈 (진행자)</div>
+    <div class="brand">2027 프라임 신년회</div>
     <div class="top-actions">
       <span class="pill" id="connPill">⏳ 서버 연결 중...</span>
       <span class="pill" id="playerCountPill">👥 입장 0명</span>
@@ -422,15 +426,10 @@
   <main class="main-card" id="mainArea"></main>
 
   <aside class="side-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
       <span style="font-size:16px;font-weight:900;">🏆 실시간 순위표</span>
-      <span style="font-size:12px;color:var(--muted);">초록불 = 투표완료</span>
     </div>
     <div class="rank-list" id="rankList"></div>
-    <p style="margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5;">
-      💡 <b>1·2단계</b>는 입장한 멤버 <b>전원이 답을 누르면</b> 자동으로 정답이 공개돼요!<br>
-      💡 이 노트북 화면을 켜 두어야 7명의 핸드폰과 실시간 연결돼요.
-    </p>
   </aside>
 </div>
 
@@ -715,7 +714,7 @@ function render() {
       <div class="cover-wrap">
         <h1 class="cover-title">2027 프라임 신년회</h1>
       </div>
-      <button class="cover-next" onclick="jumpStage('qr', 0)">다음</button>
+      <button class="btn-next cover-next" onclick="jumpStage('qr', 0)">다음</button>
     `;
   } else if (state.stage === "qr") {
     main.innerHTML = `
@@ -723,6 +722,7 @@ function render() {
         <div class="qr-head">
           <span class="badge">📱 참가자 입장</span>
           <h2 class="q-title">핸드폰으로 QR을 찍고 입장하세요!</h2>
+          <p class="qr-notice">반드시 이름을 적어 주세요! (예: 수현)</p>
           <p class="qr-link">${QUIZ_URL}</p>
         </div>
         <div class="qr-body">
@@ -738,14 +738,13 @@ function render() {
             <div class="qr-list">
               ${players.length
                 ? players.map(p => `<span class="qr-chip">🟢 ${p.name}</span>`).join("")
-                : `<span class="qr-empty">아직 입장한 참가자가 없어요. QR을 찍으면 여기에 실시간으로 표시돼요!</span>`}
+                : `<span class="qr-empty">아직 입장한 참가자가 없어요.</span>`}
             </div>
-            <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">💡 참가자가 입장하면 명단이 바로 뜨고, 아래 <b>퀴즈 시작</b>을 누르면 모든 참가자 화면이 1단계로 함께 넘어가요.</p>
           </div>
         </div>
         <div class="controls">
           <button class="btn btn-dark" onclick="jumpStage('title', 0)">← 타이틀</button>
-          <button class="btn btn-gold btn-xl" style="font-size:18px;padding:14px 28px;" onclick="jumpStage('s1', 0)">퀴즈 시작 (1단계로 이동) →</button>
+          <button class="btn-next btn-next-lg" onclick="jumpStage('s1', 0)">퀴즈 시작</button>
         </div>
       </div>
     `;
@@ -776,17 +775,13 @@ function render() {
             `).join("")}
           </div>
         </div>
-      ` : `
-        <div class="mystery-box" style="text-align:center;color:var(--muted);">
-          각자 핸드폰으로 가장 어울리는 멤버 1명을 투표하고 있어요! (${votedCount}/${players.length}명 완료)
-        </div>
-      `}
+      ` : ""}
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "qr" : "s1"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
         <div style="display:flex;gap:8px;">
           ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">⚡ 결과 공개하기</button>` : ""}
-          <button class="btn btn-gold" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s2', 0)`}">
-            ${state.idx < S1.length - 1 ? "다음 질문 →" : "스테이지 2로 →"}
+          <button class="btn-next" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s2', 0)`}">
+            ${state.idx < S1.length - 1 ? "다음 질문" : "스테이지 2로"}
           </button>
         </div>
       </div>
@@ -818,8 +813,8 @@ function render() {
         <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s1" : "s2"}', ${state.idx === 0 ? S1.length - 1 : state.idx - 1})">← 이전 문제</button>
         <div style="display:flex;gap:8px;">
           ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">✨ 정답 공개하기</button>` : ""}
-          <button class="btn btn-gold" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('bonus', 0)`}">
-            ${state.idx < S2.length - 1 ? "다음 문제 →" : "🎁 보너스 게임으로 →"}
+          <button class="btn-next" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('bonus', 0)`}">
+            ${state.idx < S2.length - 1 ? "다음 문제" : "보너스 게임으로"}
           </button>
         </div>
       </div>
@@ -864,19 +859,13 @@ function render() {
             }).join("") : `<div style="color:var(--muted);">제출된 기록이 없어요.</div>`}
           </div>
         </div>
-      ` : `
-        <div class="mystery-box" style="text-align:center;color:var(--muted);">
-          ${started
-            ? `⏱️ 다 같이 카운트 중! 마음속으로 <b>${target}초</b> 세고 폰 버튼을 누르세요 (${doneCount}/${players.length}명 완료)`
-            : `<b>▶ 다 같이 시작!</b> 버튼을 누르면 모든 폰에서 동시에 <b>${target}초</b> 카운트가 시작돼요.`}
-        </div>
-      `}
+      ` : ""}
       <div class="controls">
         <button class="btn btn-dark" onclick="${state.idx > 0 ? `jumpStage('bonus', ${state.idx - 1})` : `jumpStage('s2', ${S2.length - 1})`}">← 이전</button>
         <div style="display:flex;gap:8px;">
           ${!state.revealed ? `<button class="btn btn-green" onclick="revealBonus()">🏁 결과 공개하기</button>` : ""}
-          <button class="btn btn-gold" onclick="${state.idx < BONUS_ROUNDS.length - 1 ? `jumpStage('bonus', ${state.idx + 1})` : `jumpStage('s3', 0)`}">
-            ${state.idx < BONUS_ROUNDS.length - 1 ? "다음 라운드 →" : "🐢 스테이지 3으로 →"}
+          <button class="btn-next" onclick="${state.idx < BONUS_ROUNDS.length - 1 ? `jumpStage('bonus', ${state.idx + 1})` : `jumpStage('s3', 0)`}">
+            ${state.idx < BONUS_ROUNDS.length - 1 ? "다음 라운드" : "스테이지 3으로"}
           </button>
         </div>
       </div>
@@ -902,8 +891,8 @@ function render() {
           <button class="btn btn-dark" onclick="toggleTruth()">
             ${state.s2TruthOpen ? "🙈 진실 숨기기" : "🔐 진실 보기"}
           </button>
-          <button class="btn btn-gold" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">
-            ${state.idx < S3.length - 1 ? "다음 문제 →" : "🏆 최종 순위 보기 →"}
+          <button class="btn-next" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">
+            ${state.idx < S3.length - 1 ? "다음 문제" : "최종 순위 보기"}
           </button>
         </div>
       </div>
@@ -922,7 +911,7 @@ function render() {
       </div>
       <div class="controls">
         <button class="btn btn-dark" onclick="jumpStage('title', 0)">← 타이틀 화면으로</button>
-        <button class="btn btn-gold" onclick="jumpStage('qr', 0)">📱 참가자 QR 화면으로</button>
+        <button class="btn-next" onclick="jumpStage('qr', 0)">참가자 QR 화면으로</button>
       </div>
     `;
   }
