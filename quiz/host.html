@@ -15,17 +15,23 @@
     font-style: normal;
   }
   :root {
-    --bg: #0B0D12;
-    --surface: #151922;
-    --surface-2: #1E2430;
-    --gold: #F5C451;
-    --gold-soft: rgba(245, 196, 81, 0.14);
-    --text: #F5F6F8;
-    --muted: #98A2B3;
+    --bg: #FFF9F3;
+    --surface: #FFFFFF;
+    --surface-2: #F4EDE3;
+    --accent: #E84A3C;
+    --accent-deep: #C7362A;
+    --accent-soft: rgba(232, 74, 60, 0.10);
+    --amber: #D98A00;
+    --amber-soft: rgba(217, 138, 0, 0.12);
+    --text: #1E232C;
+    --muted: #667085;
+    --line: rgba(31, 36, 45, 0.08);
+    --line-strong: rgba(31, 36, 45, 0.14);
+    --shadow: 0 10px 28px rgba(31, 36, 45, 0.08);
     --kakao-bg: #BACEE0;
     --kakao-mine: #FEE500;
-    --green: #22C55E;
-    --red: #EF4444;
+    --green: #22A06B;
+    --red: #E84A3C;
   }
   * { box-sizing: border-box; }
   body {
@@ -46,18 +52,19 @@
     min-height: 100vh;
   }
   .topbar {
+    box-shadow: var(--shadow);
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid var(--line);
     border-radius: 18px;
     padding: 14px 20px;
     flex-wrap: wrap;
   }
-  .brand { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 18px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+  .brand { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 18px; font-weight: 900; color: var(--accent); display: flex; align-items: center; gap: 10px; }
   .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pill {
     padding: 7px 13px;
@@ -67,8 +74,8 @@
     font-weight: 700;
     color: var(--text);
   }
-  .pill.gold { background: var(--gold-soft); color: var(--gold); }
-  .pill.green { background: rgba(34,197,94,0.16); color: #86EFAC; }
+  .pill.gold { background: var(--accent-soft); color: var(--accent-deep); }
+  .pill.green { background: rgba(34, 160, 107, 0.12); color: #17805A; }
   .btn {
     border: none;
     border-radius: 12px;
@@ -80,15 +87,16 @@
     transition: transform 120ms ease, opacity 120ms ease;
   }
   .btn:active { transform: scale(0.98); }
-  .btn-gold { background: var(--gold); color: #111214; }
-  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
-  .btn-green { background: var(--green); color: #092211; }
-  .btn-red { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+  .btn-gold { background: var(--accent); color: #FFFFFF; }
+  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+  .btn-green { background: var(--green); color: #FFFFFF; }
+  .btn-red { background: rgba(232, 74, 60, 0.08); color: #C0392B; border: 1px solid rgba(232, 74, 60, 0.28); }
   .btn:disabled { opacity: 0.4; cursor: default; }
 
   .main-card {
     background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
     border-radius: 22px;
     padding: 26px;
     display: flex;
@@ -97,7 +105,8 @@
   }
   .side-card {
     background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
     border-radius: 22px;
     padding: 20px;
     display: flex;
@@ -109,8 +118,8 @@
     display: inline-block;
     padding: 5px 12px;
     border-radius: 999px;
-    background: var(--gold-soft);
-    color: var(--gold);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
     font-size: 13px;
     font-weight: 800;
   }
@@ -160,14 +169,33 @@
 
   .mystery-box {
     background: var(--surface-2);
-    border-radius: 18px;
-    padding: 24px;
-    font-size: 20px;
-    line-height: 1.75;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px 32px;
+    font-size: clamp(22px, 1.55vw, 26px);
+    line-height: 1.72;
+    font-weight: 500;
+  }
+  .mystery-box b { color: #C7362A; font-weight: 800; }
+  .stage3-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .mystery-art {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 26px;
+    border: 1px solid rgba(232, 74, 60, 0.14);
+    box-shadow: 0 10px 26px rgba(31, 36, 45, 0.10);
+    display: block;
   }
   .reveal-box {
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.4);
+    background: rgba(34, 160, 107, 0.10);
+    border: 1px solid rgba(34, 160, 107, 0.35);
     border-radius: 16px;
     padding: 18px 20px;
     font-size: 16px;
@@ -189,7 +217,7 @@
   }
   .vote-fill {
     height: 100%;
-    background: var(--gold);
+    background: var(--accent);
     border-radius: 999px;
     transition: width 300ms ease;
   }
@@ -202,7 +230,7 @@
     gap: 10px;
     margin-top: auto;
     padding-top: 8px;
-    border-top: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid var(--line);
   }
   .rank-list { display: flex; flex-direction: column; gap: 8px; }
   .rank-row {
@@ -220,10 +248,10 @@
     width: 9px;
     height: 9px;
     border-radius: 999px;
-    background: #475467;
+    background: #C4CBD6;
     display: inline-block;
   }
-  .voted-dot.done { background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+  .voted-dot.done { background: var(--green); box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.18); }
   .score-btns { display: flex; gap: 4px; }
   .mini-btn {
     border: none;
@@ -232,14 +260,14 @@
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    background: rgba(255,255,255,0.1);
+    background: rgba(31, 36, 45, 0.07);
     color: var(--text);
   }
-  .mini-btn:hover { background: var(--gold); color: #111; }
+  .mini-btn:hover { background: var(--accent); color: #FFFFFF; }
   .timer-big {
     font-size: 56px;
     font-weight: 900;
-    color: var(--gold);
+    color: var(--accent);
     text-align: center;
     font-variant-numeric: tabular-nums;
     margin: 8px 0;
@@ -267,7 +295,7 @@
     font-size: clamp(72px, 7.5vw, 96px);
     font-weight: 900;
     line-height: 1;
-    color: var(--gold);
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
   }
@@ -278,21 +306,31 @@
     letter-spacing: 0.1em;
     color: var(--muted);
   }
-  .vote-counter.done .vote-counter-label { color: var(--gold); }
-  .bonus-live {
+  .vote-counter.done .vote-counter-label { color: var(--accent); }
+  .bonus-board {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 0 8px;
+  }
+  .bonus-live {
+    flex: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 14px;
-    padding: 10px 0;
+    padding: 4px 0 10px;
   }
+  body.bonus-blind .bonus-live { display: none; }
   .bonus-timer {
     font-size: clamp(64px, 7vw, 96px);
     font-weight: 900;
     line-height: 1;
-    color: var(--gold);
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
   }
@@ -301,8 +339,87 @@
     font-size: 24px;
     font-weight: 800;
     color: var(--text);
+    text-align: center;
     font-variant-numeric: tabular-nums;
   }
+  body.bonus-blind .bonus-done {
+    font-size: clamp(30px, 3vw, 44px);
+    font-weight: 900;
+    color: var(--accent);
+  }
+  body.bonus-blind .bonus-bars { max-width: 1060px; }
+  body.bonus-blind .bonus-track { height: 20px; margin: 96px 0 86px; }
+  body.bonus-blind .bonus-dot { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+  body.bonus-blind .bonus-dot .bonus-name { font-size: 20px; }
+  body.bonus-blind .bonus-dot.up .bonus-name { bottom: 30px; }
+  body.bonus-blind .bonus-dot.down .bonus-name { top: 30px; }
+  body.bonus-blind .bonus-dot.up.hi .bonus-name { bottom: 56px; }
+  body.bonus-blind .bonus-dot.up.lo .bonus-name { bottom: 26px; }
+  body.bonus-blind .bonus-dot.down.lo .bonus-name { top: 26px; }
+  body.bonus-blind .bonus-dot.down.hi .bonus-name { top: 56px; }
+  /* 보너스 결과 타임라인 */
+  .bonus-flag-row { position: relative; height: 26px; margin-top: 4px; }
+  .bonus-target-flag {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(232, 74, 60, 0.35);
+    color: var(--accent-deep);
+    font-size: 16px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .bonus-target-flag.edge-l { transform: none; }
+  .bonus-target-flag.edge-r { transform: translateX(-100%); }
+  .bonus-band {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    background: rgba(34, 160, 107, 0.13);
+    border-left: 1px dashed rgba(34, 160, 107, 0.45);
+    border-right: 1px dashed rgba(34, 160, 107, 0.45);
+    border-radius: 4px;
+  }
+  .bonus-target-line {
+    position: absolute;
+    top: -12px;
+    bottom: -12px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--accent);
+    border-radius: 999px;
+    box-shadow: 0 0 8px rgba(232, 74, 60, 0.45);
+  }
+  .bonus-bars.result .bonus-track { height: 16px; margin: 78px 0 74px; }
+  .bonus-bars.result .bonus-dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+  .bonus-bars.result .bonus-dot .bonus-name { font-size: 15px; }
+  .bonus-bars.result .bonus-dot.up .bonus-name { bottom: 22px; }
+  .bonus-bars.result .bonus-dot.down .bonus-name { top: 22px; }
+  .bonus-bars.result .bonus-dot.up.hi .bonus-name { bottom: 44px; }
+  .bonus-bars.result .bonus-dot.up.lo .bonus-name { bottom: 20px; }
+  .bonus-bars.result .bonus-dot.down.lo .bonus-name { top: 20px; }
+  .bonus-bars.result .bonus-dot.down.hi .bonus-name { top: 44px; }
+  .bonus-dot.ok { background: var(--green); box-shadow: 0 0 0 4px rgba(34, 160, 107, 0.20), 0 0 12px rgba(34, 160, 107, 0.45); }
+  .bonus-dot.miss { background: #B8BFC9; box-shadow: none; opacity: 0.7; }
+  .bonus-dot.ok .bonus-name { color: #17805A; font-weight: 900; }
+  .bonus-dot.miss .bonus-name { color: var(--muted); }
+  .bonus-result { padding: 12px 16px; }
+  .bonus-result-list { display: flex; flex-direction: column; gap: 4px; }
+  .bonus-result-list .rank-row { padding: 5px 12px; font-size: 15px; }
+  .bonus-result-list .rank-row.hit { border: 1.5px solid var(--accent); background: var(--accent-soft); }
+  .bonus-result-list .rank-row.miss { opacity: 0.62; }
+  .bonus-blind-hint {
+    display: none;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  body.bonus-blind .bonus-blind-hint { display: block; }
   .bonus-bars {
     width: 100%;
     max-width: 980px;
@@ -315,7 +432,7 @@
     height: 14px;
     border-radius: 999px;
     background: var(--surface-2);
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid var(--line);
     margin: 52px 0 46px;
   }
   .bonus-dot {
@@ -325,8 +442,8 @@
     height: 18px;
     margin: -9px 0 0 -9px;
     border-radius: 50%;
-    background: var(--gold);
-    box-shadow: 0 0 0 4px rgba(245,196,81,0.2), 0 0 12px rgba(245,196,81,0.6);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(232, 74, 60, 0.16), 0 0 12px rgba(232, 74, 60, 0.40);
   }
   .bonus-dot .bonus-name {
     position: absolute;
@@ -345,7 +462,7 @@
     position: relative;
     flex: 1;
     justify-content: center;
-    border-color: rgba(245, 196, 81, 0.35);
+    border-color: rgba(232, 74, 60, 0.22);
     padding: 40px 36px;
   }
   .cover-wrap {
@@ -364,7 +481,7 @@
     font-weight: 400;
     letter-spacing: 0.01em;
     line-height: 1.2;
-    background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 55%, #C8952A 100%);
+    background: linear-gradient(180deg, #FF7A66 0%, #E84A3C 55%, #C7362A 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -379,15 +496,79 @@
     font-size: 18px;
     font-weight: 800;
     letter-spacing: 0.02em;
-    color: var(--gold);
+    color: var(--accent);
     cursor: pointer;
     transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
   }
-  .btn-next:hover { color: #FFE7A3; text-decoration: underline; text-underline-offset: 4px; }
-  .btn-next:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .btn-next:hover { color: #B93227; text-decoration: underline; text-underline-offset: 4px; }
+  .btn-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn-next:active { transform: scale(0.98); opacity: 0.85; }
   .btn-next-lg { font-size: 20px; padding: 16px 28px; }
   .cover-next { position: absolute; right: 36px; bottom: 28px; padding: 12px 16px; }
+  /* 스테이지 인트로(설명) 화면 */
+  .intro-wrap { gap: 20px; padding: 20px 10px 64px; min-height: 60vh; }
+  .intro-art {
+    width: clamp(170px, 24vh, 220px);
+    height: clamp(170px, 24vh, 220px);
+    object-fit: cover;
+    border-radius: 30px;
+    border: 1px solid rgba(232, 74, 60, 0.14);
+    box-shadow: 0 12px 30px rgba(31, 36, 45, 0.10);
+    display: block;
+  }
+  .intro-title { font-size: clamp(36px, 4.4vw, 56px); }
+  .intro-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: clamp(18px, 1.4vw, 22px);
+    line-height: 1.5;
+    font-weight: 600;
+    color: #3A4150;
+    text-align: left;
+  }
+  .intro-list li { position: relative; padding-left: 28px; }
+  .intro-list li::before {
+    content: "✦";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 900;
+  }
+  .intro-list b { color: var(--accent); font-weight: 900; }
+  .intro-rounds { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .intro-round {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(232, 74, 60, 0.28);
+    color: #6B3A33;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .intro-round b { color: var(--accent-deep); margin-right: 5px; }
+  .intro-nav { position: absolute; bottom: 28px; padding: 12px 16px; }
+  .intro-prev { left: 36px; }
+  .intro-next { right: 36px; }
+  .title-sub {
+    margin: 14px 0 0;
+    font-size: clamp(16px, 1.2vw, 20px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #9B6A60;
+  }
+  .title-logo {
+    width: clamp(210px, 22vw, 320px);
+    height: auto;
+    display: block;
+    margin: 0 auto 4px;
+    filter: drop-shadow(0 8px 16px rgba(31, 36, 45, 0.12));
+  }
 
   .qr-screen { display: flex; flex-direction: column; gap: 22px; }
   .qr-head { text-align: center; }
@@ -397,13 +578,13 @@
     margin: 8px auto 10px;
     padding: 11px 18px;
     border-radius: 14px;
-    background: var(--gold-soft);
-    border: 1px solid rgba(245, 196, 81, 0.45);
-    color: var(--gold);
+    background: var(--accent-soft);
+    border: 1px solid rgba(232, 74, 60, 0.35);
+    color: var(--accent-deep);
     font-size: 17px;
     font-weight: 800;
   }
-  .qr-link { margin: 0; font-size: 17px; font-weight: 800; color: var(--gold); word-break: break-all; }
+  .qr-link { margin: 0; font-size: 17px; font-weight: 800; color: var(--accent-deep); word-break: break-all; }
   .qr-body {
     display: grid;
     grid-template-columns: minmax(280px, 400px) 1fr;
@@ -418,7 +599,8 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    box-shadow: 0 10px 26px rgba(31, 36, 45, 0.12);
+    border: 1px solid var(--line);
   }
   .qr-box img { width: 100%; max-width: 360px; height: auto; display: block; border-radius: 8px; }
   .qr-box .qr-url { color: #111214; font-size: 15px; font-weight: 800; }
@@ -433,7 +615,7 @@
     font-weight: 700;
     color: var(--muted);
   }
-  .qr-stat b { display: block; font-size: 32px; color: var(--gold); font-weight: 900; line-height: 1.25; }
+  .qr-stat b { display: block; font-size: 32px; color: var(--accent); font-weight: 900; line-height: 1.25; }
   .qr-list {
     display: flex;
     flex-wrap: wrap;
@@ -449,9 +631,9 @@
     gap: 6px;
     padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(34,197,94,0.14);
-    border: 1px solid rgba(34,197,94,0.4);
-    color: #86EFAC;
+    background: rgba(34, 160, 107, 0.10);
+    border: 1px solid rgba(34, 160, 107, 0.35);
+    color: #17805A;
     font-weight: 800;
     font-size: 15px;
   }
@@ -463,6 +645,8 @@
   @media (max-width: 860px) {
     .qr-body { grid-template-columns: 1fr; }
     body.cover .main-card { padding: 26px 18px; }
+    .stage3-layout { grid-template-columns: 1fr; }
+    .mystery-art { max-width: 320px; margin: 0 auto; }
   }
 </style>
 </head>
@@ -497,11 +681,103 @@ const BONUS_ROUNDS = [
   { target: 45, points: 10, label: "2라운드 · 45초" },
   { target: 27, points: 15, label: "3라운드 · 27초" }
 ];
+const BONUS_SCORE_TABLES = {
+  5: [5, 4, 3, 2, 1],
+  10: [10, 8, 6, 4, 2],
+  15: [15, 12, 9, 6, 3]
+};
+const BONUS_WINDOW = 1.0;
+
+const S3_ART = [
+  "assets/stage3_1.png",
+  "assets/stage3_2.png",
+  "assets/stage3_3.png",
+  "assets/stage3_4.png"
+];
+
+const INTRO_META = {
+  s1_intro: {
+    art: "assets/intro_s1.png",
+    title: "STAGE 1 · 우리 팀 텔레파시",
+    bullets: [
+      "질문을 보고, 가장 어울리는 멤버 <b>1명</b>을 골라요!",
+      "가장 많은 표를 받은 멤버를 고른 사람 모두 <b>+10점</b>!"
+    ],
+    prev: ["qr", 0], next: ["s1", 0],
+    playerTitle: "우리 팀 텔레파시",
+    playerWait: "잠시 후 1단계가 시작돼요!",
+    playerBullets: ["질문을 보고 가장 어울리는 멤버 1명을 골라요!", "가장 많은 표를 받은 멤버를 고른 사람 모두 +10점!"]
+  },
+  s2_intro: {
+    art: "assets/intro_s2.png",
+    title: "STAGE 2 · 가짜 회원을 찾아라",
+    bullets: [
+      "우리 팀 진짜 단톡방 대화 속에 <b>AI가 쓴 가짜 카톡 1개</b>가 숨어 있어요!",
+      "정답을 맞히면 <b>+15점</b>!"
+    ],
+    prev: ["s1_rank", 0], next: ["s2", 0],
+    playerTitle: "가짜 회원을 찾아라",
+    playerWait: "잠시 후 2단계가 시작돼요!",
+    playerBullets: ["진짜 단톡방 대화 속 AI가 쓴 가짜 카톡 1개를 찾아요!", "정답을 맞히면 +15점!"]
+  },
+  bonus_intro: {
+    art: "assets/intro_bonus.png",
+    title: "BONUS · 시간을 맞춰라!",
+    bullets: [
+      "시작 후 <b>3초까지만</b> 숫자가 보이고, 그 뒤엔 가려져요 🙈",
+      "목표 시간이 됐다고 생각하는 순간 <b>버튼을 누르세요!</b>",
+      "오차 <b>±1초 이내</b>인 사람만! 가까운 순서대로 점수 🏅"
+    ],
+    rounds: [
+      { label: "1라운드", score: "5 · 4 · 3 · 2 · 1점" },
+      { label: "2라운드", score: "10 · 8 · 6 · 4 · 2점" },
+      { label: "3라운드", score: "15 · 12 · 9 · 6 · 3점" }
+    ],
+    prev: ["s2_rank", 0], next: ["bonus", 0],
+    playerTitle: "시간을 맞춰라!",
+    playerWait: "잠시 후 보너스 게임이 시작돼요!",
+    playerBullets: ["시작 후 3초까지만 숫자가 보이고, 그 뒤엔 가려져요!", "목표 시간이 됐다고 생각하는 순간 버튼을 누르세요!", "오차 ±1초 이내인 사람만! 가까운 순서대로 점수!"]
+  },
+  s3_intro: {
+    art: "assets/intro_s3.png",
+    title: "STAGE 3 · 바다거북스프",
+    bullets: [
+      "우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!",
+      "진행자에게 <b>예/아니오</b>로 질문하며 숨은 진실을 맞혀 보세요!",
+      "정답을 맞히면 <b>+15점</b>!"
+    ],
+    prev: ["bonus_rank", 0], next: ["s3", 0],
+    playerTitle: "바다거북스프",
+    playerWait: "잠시 후 3단계가 시작돼요!",
+    playerBullets: ["우리 팀 실제 이야기로 만든 추리 게임이에요!", "진행자에게 예/아니오로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 +15점!"]
+  }
+};
+
+function calcBonusAwards(results, target, basePoints) {
+  const table = BONUS_SCORE_TABLES[basePoints] || [basePoints];
+  const list = Object.entries(results || {}).map(([pid, elapsed]) => {
+    const el = Number(elapsed);
+    const diff = Math.abs(el - target);
+    return { pid, elapsed: el, diff, qualified: diff <= BONUS_WINDOW + 1e-9, rank: null, points: 0 };
+  });
+  const qualified = list.filter(a => a.qualified).sort((a, b) => a.diff - b.diff);
+  qualified.forEach(a => {
+    let rank = 1;
+    for (const o of qualified) {
+      if (o.diff < a.diff - 0.001) rank++;
+      else break;
+    }
+    a.rank = rank;
+    a.points = table[Math.min(rank - 1, table.length - 1)];
+  });
+  list.sort((a, b) => a.diff - b.diff || a.pid.localeCompare(b.pid));
+  return list;
+}
 
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 const STORE_KEY = "fsprime_host_state_v2";
 const QUIZ_URL = "https://jang9hyun-oss.github.io/quiz/";
-const STAGES = ["title", "qr", "s1", "s1_rank", "s2", "s2_rank", "bonus", "bonus_rank", "s3", "final"];
+const STAGES = ["title", "qr", "s1_intro", "s1", "s1_rank", "s2_intro", "s2", "s2_rank", "bonus_intro", "bonus", "bonus_rank", "s3_intro", "s3", "final"];
 
 let peer = null;
 const conns = new Map();
@@ -623,15 +899,11 @@ function revealBonus(skipSave = false) {
   const results = (state.bonusResults && state.bonusResults[rk]) || {};
 
   if (state.scoredRound !== rk) {
-    const entries = Object.entries(results)
-      .filter(([pid]) => state.players[pid])
-      .map(([pid, elapsed]) => ({ pid, diff: Math.abs(elapsed - br.target) }));
-    if (entries.length > 0) {
-      const minDiff = Math.min(...entries.map(e => e.diff));
-      entries.filter(e => Math.abs(e.diff - minDiff) < 0.001).forEach(e => {
-        state.players[e.pid].score = Number(state.players[e.pid].score || 0) + br.points;
-      });
-    }
+    calcBonusAwards(results, br.target, br.points).forEach(a => {
+      if (a.qualified && state.players[a.pid]) {
+        state.players[a.pid].score = Number(state.players[a.pid].score || 0) + a.points;
+      }
+    });
   }
   state.revealed = true;
   state.scoredRound = rk;
@@ -646,26 +918,43 @@ let hostBonusRaf = null;
 let hostBonusStartSeen = 0;
 let hostBonusPerf = 0;
 
+function hostBonusBlind() {
+  return Boolean(
+    state.stage === "bonus" && state.bonusStartAt && !state.revealed &&
+    hostBonusStartSeen === state.bonusStartAt &&
+    (performance.now() - hostBonusPerf) >= 3000
+  );
+}
+
 function syncHostBonusTimer() {
   const active = state.stage === "bonus" && state.bonusStartAt && !state.revealed;
   if (!active) {
     if (hostBonusRaf) cancelAnimationFrame(hostBonusRaf);
     hostBonusRaf = null;
     hostBonusStartSeen = 0;
+    document.body.classList.remove("bonus-blind");
     return;
   }
   if (state.bonusStartAt !== hostBonusStartSeen) {
     hostBonusStartSeen = state.bonusStartAt;
     hostBonusPerf = performance.now();
+    document.body.classList.remove("bonus-blind");
   }
   if (hostBonusRaf) return;
   const loop = () => {
-    if (state.stage !== "bonus" || !state.bonusStartAt || state.revealed) { hostBonusRaf = null; return; }
+    if (state.stage !== "bonus" || !state.bonusStartAt || state.revealed) {
+      hostBonusRaf = null;
+      document.body.classList.remove("bonus-blind");
+      return;
+    }
     const sec = (performance.now() - hostBonusPerf) / 1000;
     const el = document.getElementById("hostTimerDisplay");
-    if (el) {
-      el.textContent = sec < 3.0 ? `${sec.toFixed(2)}초` : "🙈 ??.??초";
-      el.classList.toggle("blind", sec >= 3.0);
+    if (sec < 3.0) {
+      document.body.classList.remove("bonus-blind");
+      if (el) el.textContent = `${sec.toFixed(2)}초`;
+    } else {
+      document.body.classList.add("bonus-blind");
+      if (el) el.textContent = "";
     }
     hostBonusRaf = requestAnimationFrame(loop);
   };
@@ -741,14 +1030,16 @@ function render() {
   const rVotes = getRoundVotes();
   const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
   const openConns = [...conns.values()].filter(c => c.open).length;
-  document.body.classList.toggle("cover", state.stage === "title" || state.stage === "qr");
+  const introNow = INTRO_META[state.stage];
+  document.body.classList.toggle("cover", state.stage === "title" || state.stage === "qr" || Boolean(introNow));
   document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3");
+  document.body.classList.toggle("bonus-blind", hostBonusBlind());
 
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
   document.getElementById("voteCountPill").textContent =
     (state.stage === "s1" || state.stage === "s2")
       ? `🗳️ 투표 완료 ${votedCount} / ${players.length}명`
-      : `🎯 현장 진행 중`;
+      : introNow ? "📖 스테이지 소개" : `🎯 현장 진행 중`;
 
   const rankEl = document.getElementById("rankList");
   if (players.length === 0) {
@@ -781,7 +1072,9 @@ function render() {
   if (state.stage === "title") {
     main.innerHTML = `
       <div class="cover-wrap">
+        <img class="title-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
         <h1 class="cover-title">2027 프라임 신년회</h1>
+        <p class="title-sub">2027.01.23 - 24</p>
       </div>
       <button class="btn-next cover-next" onclick="jumpStage('qr', 0)">다음</button>
     `;
@@ -813,9 +1106,26 @@ function render() {
         </div>
         <div class="controls">
           <button class="btn btn-dark" onclick="jumpStage('title', 0)">← 타이틀</button>
-          <button class="btn-next btn-next-lg" onclick="jumpStage('s1', 0)">퀴즈 시작</button>
+          <button class="btn-next btn-next-lg" onclick="jumpStage('s1_intro', 0)">퀴즈 시작</button>
         </div>
       </div>
+    `;
+  } else if (introNow) {
+    main.innerHTML = `
+      <div class="cover-wrap intro-wrap">
+        <img class="intro-art" src="${introNow.art}" alt="">
+        <h1 class="cover-title intro-title">${introNow.title}</h1>
+        <ul class="intro-list">
+          ${introNow.bullets.map(b => `<li>${b}</li>`).join("")}
+        </ul>
+        ${introNow.rounds ? `
+          <div class="intro-rounds">
+            ${introNow.rounds.map(r => `<span class="intro-round"><b>${r.label}</b> ${r.score}</span>`).join("")}
+          </div>
+        ` : ""}
+      </div>
+      <button class="btn-next intro-nav intro-prev" onclick="jumpStage('${introNow.prev[0]}', ${introNow.prev[1]})">← 이전</button>
+      <button class="btn-next intro-nav intro-next" onclick="jumpStage('${introNow.next[0]}', ${introNow.next[1]})">다음</button>
     `;
   } else if (state.stage === "s1") {
     const q = S1[state.idx];
@@ -851,7 +1161,7 @@ function render() {
         </div>
       `}
       <div class="controls">
-        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "qr" : "s1"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s1_intro" : "s1"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
         ${state.revealed
           ? `<button class="btn-next" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s1_rank', 0)`}">${state.idx < S1.length - 1 ? "다음 질문" : "다음"}</button>`
           : `<button class="btn-next" onclick="revealCurrentRound()">결과 공개</button>`}
@@ -886,7 +1196,7 @@ function render() {
         </div>
       `}
       <div class="controls">
-        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s1" : "s2"}', ${state.idx === 0 ? S1.length - 1 : state.idx - 1})">← 이전 문제</button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s2_intro" : "s2"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전 문제</button>
         ${state.revealed
           ? `<button class="btn-next" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('s2_rank', 0)`}">${state.idx < S2.length - 1 ? "다음 문제" : "다음"}</button>`
           : `<button class="btn-next" onclick="revealCurrentRound()">결과 공개</button>`}
@@ -903,54 +1213,83 @@ function render() {
     const pressedSorted = pressed.slice().sort((a, b) => results[a.id] - results[b.id]);
     const maxElapsed = pressedSorted.reduce((m, p) => Math.max(m, results[p.id]), 0);
     const scaleMax = Math.max(target * 1.5, maxElapsed * 1.05, 1);
-    const ranked = players
-      .filter(p => results[p.id] !== undefined)
-      .map(p => ({ ...p, elapsed: results[p.id], diff: Math.abs(results[p.id] - target) }))
-      .sort((a, b) => a.diff - b.diff);
-    const minDiff = ranked.length ? ranked[0].diff : null;
+    const blind = hostBonusBlind();
+    const awards = calcBonusAwards(results, target, br.points);
+    const pctOf = v => Math.min(100, Math.max(0, (v / scaleMax) * 100));
+    const targetPct = pctOf(target);
+    const bandL = pctOf(Math.max(0, target - BONUS_WINDOW));
+    const bandW = pctOf(target + BONUS_WINDOW) - bandL;
 
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="badge">🎁 보너스 ${state.idx + 1} / ${BONUS_ROUNDS.length} · ${br.points}점</span>
-        ${state.revealed ? `<span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명</span>` : ""}
+        ${state.revealed ? `<span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명 · ±1초 이내만 점수</span>` : ""}
       </div>
-      <h2 class="q-title">⏱️ 시간을 맞춰라!</h2>
+      ${state.revealed ? "" : `<h2 class="q-title">⏱️ 시간을 맞춰라!</h2>`}
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <span class="pill" style="font-size:18px;font-weight:800;padding:10px 18px;">⏱️ ${target}초 (${br.points}점)</span>
-        ${!state.revealed ? `<button class="btn btn-green" onclick="startBonusAll()">▶ 다 같이 시작!</button>` : ""}
+        <span class="pill" style="font-size:18px;font-weight:800;padding:10px 18px;">⏱️ 목표 ${target}초 (${br.points}점)</span>
+        ${!state.revealed && !started ? `<button class="btn btn-green" onclick="startBonusAll()">▶ 다 같이 시작!</button>` : ""}
       </div>
       ${state.revealed ? `
-        <div class="reveal-box">
-          <div style="font-weight:900;font-size:18px;margin-bottom:10px;">🏆 ${target}초 맞추기 결과 (1등 +${br.points}점 자동 반영!)</div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${ranked.length ? ranked.map((r, i) => {
-              const isWin = Math.abs(r.diff - minDiff) < 0.001;
-              return `
-                <div class="rank-row" style="${isWin ? "border:1.5px solid var(--gold);background:var(--gold-soft);" : ""}">
-                  <span><b>${isWin ? "🥇 1등" : `${i+1}위`}</b> ${r.name}</span>
-                  <span><b>${r.elapsed.toFixed(2)}초</b> (오차 ${r.diff.toFixed(2)}초)</span>
-                </div>
-              `;
-            }).join("") : `<div style="color:var(--muted);">제출된 기록이 없어요.</div>`}
+        <div class="bonus-board">
+          <div class="bonus-bars result">
+            <div class="bonus-flag-row">
+              <span class="bonus-target-flag ${targetPct < 8 ? "edge-l" : targetPct > 92 ? "edge-r" : ""}" style="left:${targetPct.toFixed(2)}%">🎯 ${target.toFixed(2)}초</span>
+            </div>
+            <div class="bonus-track">
+              <div class="bonus-band" style="left:${bandL.toFixed(2)}%;width:${bandW.toFixed(2)}%"></div>
+              <div class="bonus-target-line" style="left:${targetPct.toFixed(2)}%"></div>
+              ${pressedSorted.map((p, i) => {
+                const aw = awards.find(a => a.pid === p.id) || { qualified: false };
+                const pct = pctOf(results[p.id]);
+                const edge = pct < 5 ? " edge-l" : pct > 95 ? " edge-r" : "";
+                const lvl = i % 4;
+                const cls = lvl === 0 ? "up hi" : lvl === 1 ? "down lo" : lvl === 2 ? "up lo" : "down hi";
+                return `<div class="bonus-dot ${aw.qualified ? "ok" : "miss"} ${cls}${edge}" style="left:${pct.toFixed(2)}%"><span class="bonus-name">${p.name} · ${results[p.id].toFixed(2)}초</span></div>`;
+              }).join("")}
+            </div>
+          </div>
+          <div class="reveal-box bonus-result">
+            <div style="font-weight:900;font-size:17px;margin-bottom:10px;">🏆 ${target}초 맞추기 결과 <span style="color:var(--muted);font-weight:700;font-size:13px;">오차 ±1초 이내 → 가까운 순서대로 ${BONUS_SCORE_TABLES[br.points].join(" · ")}점</span></div>
+            <div class="bonus-result-list">
+              ${awards.length ? awards.map(a => {
+                const p = players.find(x => x.id === a.pid) || { name: (state.players[a.pid] || {}).name || "회원" };
+                const medal = a.qualified ? (a.rank === 1 ? "🥇" : a.rank === 2 ? "🥈" : a.rank === 3 ? "🥉" : `${a.rank}위`) : "—";
+                return `
+                  <div class="rank-row ${a.qualified ? "hit" : "miss"}">
+                    <span><b>${medal}</b> ${p.name}</span>
+                    <span style="display:flex;align-items:center;gap:12px;">
+                      <span>${a.elapsed.toFixed(2)}초 <span style="color:var(--muted);">(오차 ${a.diff.toFixed(2)}초)</span></span>
+                      <b style="min-width:92px;text-align:right;color:${a.qualified ? "var(--accent-deep)" : "var(--muted)"};">${a.qualified ? `+${a.points}점` : "0점 (범위 밖)"}</b>
+                    </span>
+                  </div>
+                `;
+              }).join("") : `<div style="color:var(--muted);">제출된 기록이 없어요.</div>`}
+            </div>
           </div>
         </div>
       ` : `
-        <div class="bonus-live">
-          <div class="bonus-timer" id="hostTimerDisplay">0.00초</div>
-          <div class="bonus-done">완료 ${doneCount} / ${players.length}명</div>
+        <div class="bonus-board">
+          <div class="bonus-live" ${blind ? `style="display:none"` : ""}>
+            <div class="bonus-timer" id="hostTimerDisplay">0.00초</div>
+          </div>
+          <div class="bonus-blind-hint">🙈 숫자는 가려졌어요! 누르는 순간 여기에 표시돼요</div>
+          <div class="bonus-done" id="bonusDone">완료 ${doneCount} / ${players.length}명</div>
+          <div class="bonus-bars">
+            <div class="bonus-track">
+              ${pressedSorted.map((p, i) => {
+                const pct = pctOf(results[p.id]);
+                const edge = pct < 5 ? " edge-l" : pct > 95 ? " edge-r" : "";
+                const lvl = i % 4;
+                const cls = lvl === 0 ? "up hi" : lvl === 1 ? "down lo" : lvl === 2 ? "up lo" : "down hi";
+                return `<div class="bonus-dot ${cls}${edge}" style="left:${pct.toFixed(2)}%"><span class="bonus-name">${p.name}</span></div>`;
+              }).join("")}
+            </div>
+          </div>
         </div>
       `}
-      <div class="bonus-bars">
-        <div class="bonus-track">
-          ${pressedSorted.map((p, i) => {
-            const pct = Math.min(100, Math.max(0, (results[p.id] / scaleMax) * 100));
-            const edge = pct < 5 ? " edge-l" : pct > 95 ? " edge-r" : "";
-            return `<div class="bonus-dot ${i % 2 ? "down" : "up"}${edge}" style="left:${pct.toFixed(2)}%"><span class="bonus-name">${p.name}</span></div>`;
-          }).join("")}
-        </div>
-      </div>
       <div class="controls">
-        <button class="btn btn-dark" onclick="${state.idx > 0 ? `jumpStage('bonus', ${state.idx - 1})` : `jumpStage('s2', ${S2.length - 1})`}">← 이전</button>
+        <button class="btn btn-dark" onclick="${state.idx > 0 ? `jumpStage('bonus', ${state.idx - 1})` : `jumpStage('bonus_intro', 0)`}">← 이전</button>
         ${state.revealed
           ? `<button class="btn-next" onclick="${state.idx < BONUS_ROUNDS.length - 1 ? `jumpStage('bonus', ${state.idx + 1})` : `jumpStage('bonus_rank', 0)`}">${state.idx < BONUS_ROUNDS.length - 1 ? "다음 라운드" : "다음"}</button>`
           : `<button class="btn-next" onclick="revealBonus()">결과 공개</button>`}
@@ -961,10 +1300,13 @@ function render() {
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length} (각 15점)</span>
-        <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
+        <span style="color:var(--muted);font-weight:700;">예/아니오 질문으로 추리!</span>
       </div>
       <h2 class="q-title">${q.topic}</h2>
-      <div class="mystery-box">${q.story}</div>
+      <div class="stage3-layout">
+        <img class="mystery-art" src="${S3_ART[state.idx] || S3_ART[0]}" alt="">
+        <div class="mystery-box">${q.story}</div>
+      </div>
       ${state.s2TruthOpen ? `
         <div class="reveal-box">
           <div style="font-weight:900;font-size:17px;margin-bottom:6px;">🐢 숨겨진 진실 (진행자 확인용)</div>
@@ -972,7 +1314,7 @@ function render() {
         </div>
       ` : ""}
       <div class="controls">
-        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "bonus" : "s3"}', ${state.idx === 0 ? BONUS_ROUNDS.length - 1 : state.idx - 1})">← 이전</button>
+        <button class="btn btn-dark" onclick="jumpStage('${state.idx === 0 ? "s3_intro" : "s3"}', ${state.idx === 0 ? 0 : state.idx - 1})">← 이전</button>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-dark" onclick="toggleTruth()">
             ${state.s2TruthOpen ? "🙈 진실 숨기기" : "🔐 진실 보기"}
@@ -985,19 +1327,19 @@ function render() {
     `;
   } else if (state.stage === "s1_rank" || state.stage === "s2_rank" || state.stage === "bonus_rank") {
     const rankInfo = {
-      s1_rank: { label: "1단계 완료 · 중간 순위", prev: "s1", prevIdx: S1.length - 1, next: "s2" },
-      s2_rank: { label: "2단계 완료 · 중간 순위", prev: "s2", prevIdx: S2.length - 1, next: "bonus" },
-      bonus_rank: { label: "보너스 완료 · 중간 순위", prev: "bonus", prevIdx: BONUS_ROUNDS.length - 1, next: "s3" }
+      s1_rank: { label: "1단계 완료 · 중간 순위", prev: "s1", prevIdx: S1.length - 1, next: "s2_intro" },
+      s2_rank: { label: "2단계 완료 · 중간 순위", prev: "s2", prevIdx: S2.length - 1, next: "bonus_intro" },
+      bonus_rank: { label: "보너스 완료 · 중간 순위", prev: "bonus", prevIdx: BONUS_ROUNDS.length - 1, next: "s3_intro" }
     }[state.stage];
     main.innerHTML = `
       <div><span class="badge">🏁 ${rankInfo.label}</span></div>
       <h2 class="q-title">중간 순위</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
         ${players.length ? players.map((p, i) => `
-          <div class="rank-row" style="padding:14px 18px;font-size:18px;${i === 0 ? "border:2px solid var(--gold);background:var(--gold-soft);" : ""}">
+          <div class="rank-row" style="padding:14px 18px;font-size:18px;${i === 0 ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
             <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
             <div style="display:flex;align-items:center;gap:8px;">
-              <b style="color:var(--gold);font-size:20px;">${p.score}점</b>
+              <b style="color:var(--accent);font-size:20px;">${p.score}점</b>
               <div class="score-btns">
                 <button class="mini-btn" onclick="addScore('${p.id}', 15)">+15</button>
                 <button class="mini-btn" onclick="addScore('${p.id}', 10)">+10</button>
@@ -1019,9 +1361,9 @@ function render() {
       <h2 class="q-title">최종 순위</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
         ${players.length ? players.map((p, i) => `
-          <div class="rank-row" style="padding:16px 20px;font-size:18px;${i === 0 ? "border:2px solid var(--gold);background:var(--gold-soft);" : ""}">
+          <div class="rank-row" style="padding:16px 20px;font-size:18px;${i === 0 ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
             <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
-            <b style="color:var(--gold);font-size:20px;">${p.score}점</b>
+            <b style="color:var(--accent);font-size:20px;">${p.score}점</b>
           </div>
         `).join("") : `<div style="color:var(--muted);font-size:15px;">아직 입장한 참가자가 없어요.</div>`}
       </div>

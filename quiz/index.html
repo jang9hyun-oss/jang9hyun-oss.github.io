@@ -15,15 +15,19 @@
     font-style: normal;
   }
   :root {
-    --bg: #0D0F14;
-    --surface: #171A21;
-    --surface-2: #21252F;
-    --gold: #F5C451;
-    --gold-soft: rgba(245, 196, 81, 0.14);
-    --text: #F5F6F8;
-    --muted: #9AA3B2;
-    --green: #22C55E;
-    --red: #EF4444;
+    --bg: #FFF9F3;
+    --surface: #FFFFFF;
+    --surface-2: #F4EDE3;
+    --accent: #E84A3C;
+    --accent-deep: #C7362A;
+    --accent-soft: rgba(232, 74, 60, 0.10);
+    --text: #1E232C;
+    --muted: #667085;
+    --green: #22A06B;
+    --red: #E84A3C;
+    --line: rgba(31, 36, 45, 0.08);
+    --line-strong: rgba(31, 36, 45, 0.14);
+    --shadow: 0 10px 26px rgba(31, 36, 45, 0.08);
   }
   * { box-sizing: border-box; }
   body {
@@ -49,7 +53,7 @@
     justify-content: space-between;
     padding: 4px 2px;
   }
-  .brand { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; font-weight: 800; color: var(--gold); }
+  .brand { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; font-weight: 800; color: var(--accent); }
   .me-pill {
     font-size: 12.5px;
     font-weight: 800;
@@ -60,7 +64,8 @@
   }
   .card {
     background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
     border-radius: 20px;
     padding: 20px 16px;
   }
@@ -70,8 +75,8 @@
     font-weight: 800;
     padding: 4px 10px;
     border-radius: 999px;
-    background: var(--gold-soft);
-    color: var(--gold);
+    background: var(--accent-soft);
+    color: var(--accent-deep);
     margin-bottom: 10px;
   }
   h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
@@ -82,14 +87,14 @@
     margin-top: 14px;
     padding: 14px;
     border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid var(--line-strong);
     background: var(--surface-2);
     color: var(--text);
     font-size: 16px;
     font-family: inherit;
     outline: none;
   }
-  .input-box:focus { border-color: var(--gold); }
+  .input-box:focus { border-color: var(--accent); }
   .input-box::placeholder { color: var(--muted); opacity: 0.85; font-size: 15px; }
   .btn {
     width: 100%;
@@ -102,16 +107,27 @@
     cursor: pointer;
   }
   .btn:active { transform: scale(0.98); }
-  .btn-gold { background: var(--gold); color: #111214; }
+  .btn-gold { background: var(--accent); color: #FFFFFF; }
   .sw-display {
     font-size: 56px;
     font-weight: 900;
     text-align: center;
-    color: var(--gold);
+    color: var(--accent);
     margin: 14px 0 4px;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-variant-numeric: tabular-nums;
   }
   .sw-display.blind { color: var(--muted); }
+  .sw-hint {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
   .sw-btn-wrap { display: flex; justify-content: center; padding: 10px 0 14px; }
   .sw-btn {
     width: 190px;
@@ -130,7 +146,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .sw-btn:active { transform: scale(0.96); box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4); }
-  .sw-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .sw-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   .pick-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -141,7 +157,7 @@
     min-height: 58px;
     padding: 10px;
     border-radius: 14px;
-    border: 1.5px solid rgba(255,255,255,0.14);
+    border: 1.5px solid var(--line-strong);
     background: var(--surface-2);
     color: var(--text);
     font-family: inherit;
@@ -149,16 +165,16 @@
     font-weight: 800;
     cursor: pointer;
   }
-  .pick-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+  .pick-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
   .result-box {
     padding: 22px 16px;
     border-radius: 18px;
     text-align: center;
     margin-bottom: 14px;
   }
-  .result-box.ok { background: rgba(34, 197, 94, 0.16); border: 1.5px solid rgba(34, 197, 94, 0.5); }
-  .result-box.no { background: rgba(239, 68, 68, 0.16); border: 1.5px solid rgba(239, 68, 68, 0.5); }
-  .result-box.wait { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); }
+  .result-box.ok { background: rgba(34, 160, 107, 0.10); border: 1.5px solid rgba(34, 160, 107, 0.40); }
+  .result-box.no { background: rgba(232, 74, 60, 0.08); border: 1.5px solid rgba(232, 74, 60, 0.35); }
+  .result-box.wait { background: var(--surface-2); border: 1px solid var(--line); }
   .result-emoji { font-size: 38px; margin-bottom: 6px; }
   .result-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
   .result-sub { font-size: 13.5px; color: var(--muted); }
@@ -173,24 +189,89 @@
     background: var(--surface-2);
     font-size: 14px;
   }
-  .rank-row.me { border: 1.5px solid var(--gold); background: var(--gold-soft); }
+  .rank-row.me { border: 1.5px solid var(--accent); background: var(--accent-soft); }
   .chip {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 12px; border-radius: 999px;
-    background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4);
-    color: #86EFAC; font-size: 14px; font-weight: 800;
+    background: rgba(34, 160, 107, 0.10); border: 1px solid rgba(34, 160, 107, 0.35);
+    color: #17805A; font-size: 14px; font-weight: 800;
   }
-  .chip.me { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .chip.me { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .hero-title {
     font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 24px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25; margin: 8px 0 10px;
-    background: linear-gradient(180deg, #FFF6D8 0%, #F5C451 60%, #C8952A 100%);
+    background: linear-gradient(180deg, #FF7A66 0%, #E84A3C 60%, #C7362A 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .join-title-font {
     font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 20px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25;
   }
+  .join-logo {
+    width: 168px;
+    max-width: 70%;
+    height: auto;
+    display: block;
+    margin: 0 auto 14px;
+    filter: drop-shadow(0 6px 12px rgba(31, 36, 45, 0.12));
+  }
+  .hero-logo {
+    width: 200px;
+    max-width: 80%;
+    height: auto;
+    display: block;
+    margin: 0 auto 2px;
+    filter: drop-shadow(0 6px 12px rgba(31, 36, 45, 0.12));
+  }
+  .hero-date {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #9B6A60;
+    margin-top: 2px;
+  }
+  .prep-art {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 24px;
+    border: 1px solid rgba(232, 74, 60, 0.14);
+    display: block;
+    margin: 0 auto 12px;
+  }
+  .prep-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .prep-list li { position: relative; padding-left: 22px; }
+  .prep-list li::before {
+    content: "✦";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 900;
+  }
+  .prep-list b { color: var(--accent-deep); }
+  .prep-rounds { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .prep-round {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(232, 74, 60, 0.28);
+    color: #6B3A33;
+  }
+  .prep-round b { color: var(--accent-deep); margin-right: 3px; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -202,9 +283,10 @@
   </header>
 
   <section id="joinCard" class="card">
+    <img class="join-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
     <span class="badge" id="joinBadge">⚽ FS PRIME · 2부 퀴즈</span>
     <h1 id="joinTitle">내 이름으로 입장하기</h1>
-    <p class="desc" id="joinDesc"><b style="color:var(--gold);">반드시 이름을 적어 주세요 (예: 수현)</b></p>
+    <p class="desc" id="joinDesc"><b style="color:var(--accent);">반드시 이름을 적어 주세요 (예: 수현)</b></p>
     <input id="nameInput" class="input-box" type="text" placeholder="반드시 이름을 적어 주세요 (예: 수현)" maxlength="12">
     <button id="btnJoin" class="btn btn-gold" style="margin-top:12px;">입장하기</button>
   </section>
@@ -221,6 +303,60 @@ const BONUS_ROUNDS = [
   { target: 45, points: 10 },
   { target: 27, points: 15 }
 ];
+const BONUS_SCORE_TABLES = {
+  5: [5, 4, 3, 2, 1],
+  10: [10, 8, 6, 4, 2],
+  15: [15, 12, 9, 6, 3]
+};
+const BONUS_WINDOW = 1.0;
+const INTRO_META = {
+  s1_intro: {
+    art: "assets/intro_s1.png", badge: "STAGE 1", title: "우리 팀 텔레파시",
+    wait: "잠시 후 1단계가 시작돼요!",
+    bullets: ["질문을 보고, 가장 어울리는 멤버 <b>1명</b>을 골라요!", "가장 많은 표를 받은 멤버를 고른 사람 모두 <b>+10점</b>!"]
+  },
+  s2_intro: {
+    art: "assets/intro_s2.png", badge: "STAGE 2", title: "가짜 회원을 찾아라",
+    wait: "잠시 후 2단계가 시작돼요!",
+    bullets: ["진짜 단톡방 대화 속에 <b>AI가 쓴 가짜 카톡 1개</b>가 숨어 있어요!", "정답을 맞히면 <b>+15점</b>!"]
+  },
+  bonus_intro: {
+    art: "assets/intro_bonus.png", badge: "BONUS", title: "시간을 맞춰라!",
+    wait: "잠시 후 보너스 게임이 시작돼요!",
+    bullets: ["시작 후 <b>3초까지만</b> 숫자가 보이고, 그 뒤엔 가려져요 🙈", "목표 시간이 됐다고 생각하는 순간 <b>버튼을 누르세요!</b>", "오차 <b>±1초 이내</b>인 사람만! 가까운 순서대로 점수 🏅"],
+    rounds: [
+      { label: "1라운드", score: "5·4·3·2·1점" },
+      { label: "2라운드", score: "10·8·6·4·2점" },
+      { label: "3라운드", score: "15·12·9·6·3점" }
+    ]
+  },
+  s3_intro: {
+    art: "assets/intro_s3.png", badge: "STAGE 3", title: "바다거북스프",
+    wait: "잠시 후 3단계가 시작돼요!",
+    bullets: ["우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!", "진행자에게 <b>예/아니오</b>로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 <b>+15점</b>!"]
+  }
+};
+
+function calcBonusAwards(results, target, basePoints) {
+  const table = BONUS_SCORE_TABLES[basePoints] || [basePoints];
+  const list = Object.entries(results || {}).map(([pid, elapsed]) => {
+    const el = Number(elapsed);
+    const diff = Math.abs(el - target);
+    return { pid, elapsed: el, diff, qualified: diff <= BONUS_WINDOW + 1e-9, rank: null, points: 0 };
+  });
+  const qualified = list.filter(a => a.qualified).sort((a, b) => a.diff - b.diff);
+  qualified.forEach(a => {
+    let rank = 1;
+    for (const o of qualified) {
+      if (o.diff < a.diff - 0.001) rank++;
+      else break;
+    }
+    a.rank = rank;
+    a.points = table[Math.min(rank - 1, table.length - 1)];
+  });
+  list.sort((a, b) => a.diff - b.diff || a.pid.localeCompare(b.pid));
+  return list;
+}
 
 const HOST_PEER_ID = "fsprime-2027-quiz-host";
 let playerId = localStorage.getItem("fs_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
@@ -340,8 +476,13 @@ function syncBonusTimer() {
       const sec = (performance.now() - localBonusStartPerf) / 1000;
       const el = document.getElementById("swDisplay");
       if (el) {
-        el.textContent = sec < 3.0 ? `${sec.toFixed(2)}초` : "🙈 ??.??초";
-        el.classList.toggle("blind", sec >= 3.0);
+        if (sec < 3.0) {
+          el.textContent = `${sec.toFixed(2)}초`;
+          el.classList.remove("blind");
+        } else {
+          el.textContent = "";
+          el.classList.add("blind");
+        }
       }
       swRaf = requestAnimationFrame(loop);
     };
@@ -402,7 +543,7 @@ function updateJoinCard() {
     badge.textContent = "⚽ 2부 퀴즈";
     title.textContent = "내 이름으로 입장하기";
   }
-  desc.innerHTML = '<b style="color:var(--gold);">반드시 이름을 적어 주세요 (예: 수현)</b>';
+  desc.innerHTML = '<b style="color:var(--accent);">반드시 이름을 적어 주세요 (예: 수현)</b>';
   title.classList.toggle("join-title-font", state.stage === "title");
 }
 
@@ -449,10 +590,11 @@ function render() {
 
   if (state.stage === "title") {
     card.innerHTML = `
-      <div style="text-align:center;padding:24px 6px 10px;">
-        <div style="font-size:52px;line-height:1;">⚽</div>
-        <div style="font-size:12px;font-weight:800;letter-spacing:0.25em;color:var(--gold);margin-top:14px;">FS PRIME · NEW YEAR PARTY</div>
+      <div style="text-align:center;padding:18px 6px 10px;">
+        <img class="hero-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.25em;color:var(--accent);margin-top:14px;">FS PRIME · NEW YEAR PARTY</div>
         <h1 class="hero-title">2027 프라임 신년회</h1>
+        <div class="hero-date">2027.01.23 - 24</div>
       </div>
     `;
   } else if (state.stage === "qr") {
@@ -463,6 +605,20 @@ function render() {
         <div class="result-title">${playerName}님, 입장 완료!</div>
       </div>
       ${renderRoster(players)}
+    `;
+  } else if (INTRO_META[state.stage]) {
+    const intro = INTRO_META[state.stage];
+    card.innerHTML = `
+      <span class="badge">${intro.badge} · 준비</span>
+      <div class="result-box wait" style="padding:18px 14px 16px;">
+        <img class="prep-art" src="${intro.art}" alt="">
+        <div class="result-title" style="font-size:23px;">${intro.title}</div>
+        <div class="result-sub" style="color:var(--accent-deep);font-weight:800;margin-top:4px;">${intro.wait}</div>
+      </div>
+      <ul class="prep-list">
+        ${intro.bullets.map(b => `<li>${b}</li>`).join("")}
+      </ul>
+      ${intro.rounds ? `<div class="prep-rounds">${intro.rounds.map(r => `<span class="prep-round"><b>${r.label}</b> ${r.score}</span>`).join("")}</div>` : ""}
     `;
   } else if (state.stage === "s1" || state.stage === "s2") {
     const isS1 = state.stage === "s1";
@@ -521,22 +677,27 @@ function render() {
     const minDiff = ranked.length ? ranked[0].diff : null;
 
     if (state.revealed) {
-      const myRank = ranked.findIndex(r => r.id === playerId) + 1;
-      const isWin = myRes !== undefined && minDiff !== null && Math.abs(Math.abs(myRes - target) - minDiff) < 0.001;
+      const awards = calcBonusAwards(results, target, br.points);
+      const mine = awards.find(a => a.pid === playerId);
+      const isWin = Boolean(mine && mine.qualified);
       card.innerHTML = `
         <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · ${target}초 (${br.points}점)</span>
         <div class="result-box ${isWin ? "ok" : "wait"}">
-          <div class="result-emoji">${isWin ? "🥇" : "⏱️"}</div>
-          <div class="result-title">${isWin ? `1등! (+${br.points}점)` : (myRes !== undefined ? `내 기록 ${myRes.toFixed(2)}초 (${myRank}위)` : "미참여")}</div>
-          <div class="result-sub">목표 ${target}초 · 오차 ${myRes !== undefined ? Math.abs(myRes - target).toFixed(2) : "-"}초</div>
+          <div class="result-emoji">${isWin ? (mine.rank === 1 ? "🥇" : "🎯") : "⏱️"}</div>
+          <div class="result-title">${isWin ? `${mine.rank}등! (+${mine.points}점)` : (mine ? "0점 · ±1초 범위 밖" : "미참여")}</div>
+          <div class="result-sub">목표 ${target}초 · ${mine ? `내 기록 ${mine.elapsed.toFixed(2)}초 (오차 ${mine.diff.toFixed(2)}초)` : "기록 없음"} · ±1초 이내만 점수!</div>
         </div>
         <div class="rank-list" style="margin-bottom:12px;">
-          ${ranked.map((r, i) => `
-            <div class="rank-row ${r.id === playerId ? "me" : ""}">
-              <span><b>${i + 1}위</b> ${r.name}</span>
-              <span><b>${r.elapsed.toFixed(2)}초</b> (±${r.diff.toFixed(2)})</span>
-            </div>
-          `).join("")}
+          ${awards.map(a => {
+            const p = players.find(x => x.id === a.pid) || { name: (state.players[a.pid] || {}).name || "회원" };
+            const medal = a.qualified ? (a.rank === 1 ? "🥇" : a.rank === 2 ? "🥈" : a.rank === 3 ? "🥉" : `${a.rank}위`) : "—";
+            return `
+              <div class="rank-row ${a.pid === playerId ? "me" : ""}" style="${a.qualified ? "" : "opacity:0.6;"}">
+                <span><b>${medal}</b> ${p.name}</span>
+                <span><b>${a.elapsed.toFixed(2)}초</b> <span style="color:${a.qualified ? "var(--accent-deep)" : "var(--muted)"};font-weight:800;">${a.qualified ? `+${a.points}점` : "0점"}</span></span>
+              </div>
+            `;
+          }).join("")}
         </div>
         ${renderRankHTML(players)}
       `;
@@ -562,8 +723,9 @@ function render() {
       card.innerHTML = `
         <span class="badge">🎁 보너스 ${state.idx + 1}/${BONUS_ROUNDS.length} · 진행 중!</span>
         <h2>⏱️ 시간을 맞춰라!</h2>
-        <p class="desc" style="font-size:16px;font-weight:800;">목표 <span style="color:var(--gold);">${target}초</span></p>
+        <p class="desc" style="font-size:16px;font-weight:800;">목표 <span style="color:var(--accent);">${target}초</span></p>
         <div id="swDisplay" class="sw-display">0.00초</div>
+        <p class="sw-hint">3초까지만 숫자가 보여요! 이제 목표 시간이 됐다고 생각되면 눌러 주세요 👇</p>
         <div class="sw-btn-wrap">
           <button class="sw-btn" aria-label="지금 ${target}초다! 누르기" onclick="stopStopwatch()">지금!</button>
         </div>
