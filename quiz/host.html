@@ -18,9 +18,11 @@
     --bg: #FFF9F3;
     --surface: #FFFFFF;
     --surface-2: #F4EDE3;
-    --accent: #E84A3C;
-    --accent-deep: #C7362A;
-    --accent-soft: rgba(232, 74, 60, 0.10);
+    --logo-red: #F04E43;   /* PRIME 2027 로고 글자 채움에서 추출 */
+    --logo-black: #000000; /* PRIME 2027 로고 외곽선에서 추출 */
+    --accent: #F04E43;
+    --accent-deep: #C4342A;
+    --accent-soft: rgba(240, 78, 67, 0.10);
     --amber: #D98A00;
     --amber-soft: rgba(217, 138, 0, 0.12);
     --text: #1E232C;
@@ -31,7 +33,7 @@
     --kakao-bg: #BACEE0;
     --kakao-mine: #FEE500;
     --green: #22A06B;
-    --red: #E84A3C;
+    --red: #F04E43;
   }
   * { box-sizing: border-box; }
   body {
@@ -90,7 +92,7 @@
   .btn-gold { background: var(--accent); color: #FFFFFF; }
   .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
   .btn-green { background: var(--green); color: #FFFFFF; }
-  .btn-red { background: rgba(232, 74, 60, 0.08); color: #C0392B; border: 1px solid rgba(232, 74, 60, 0.28); }
+  .btn-red { background: rgba(240, 78, 67, 0.08); color: #C4342A; border: 1px solid rgba(240, 78, 67, 0.28); }
   .btn:disabled { opacity: 0.4; cursor: default; }
 
   .main-card {
@@ -176,7 +178,7 @@
     line-height: 1.72;
     font-weight: 500;
   }
-  .mystery-box b { color: #C7362A; font-weight: 800; }
+  .mystery-box b { color: #C4342A; font-weight: 800; }
   .stage3-layout {
     flex: 1;
     display: grid;
@@ -189,7 +191,7 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 26px;
-    border: 1px solid rgba(232, 74, 60, 0.14);
+    border: 1px solid rgba(240, 78, 67, 0.14);
     box-shadow: 0 10px 26px rgba(31, 36, 45, 0.10);
     display: block;
   }
@@ -366,7 +368,7 @@
     padding: 2px 12px;
     border-radius: 999px;
     background: var(--accent-soft);
-    border: 1px solid rgba(232, 74, 60, 0.35);
+    border: 1px solid rgba(240, 78, 67, 0.35);
     color: var(--accent-deep);
     font-size: 16px;
     font-weight: 900;
@@ -391,7 +393,7 @@
     margin-left: -1px;
     background: var(--accent);
     border-radius: 999px;
-    box-shadow: 0 0 8px rgba(232, 74, 60, 0.45);
+    box-shadow: 0 0 8px rgba(240, 78, 67, 0.45);
   }
   .bonus-bars.result .bonus-track { height: 16px; margin: 78px 0 74px; }
   .bonus-bars.result .bonus-dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
@@ -443,7 +445,7 @@
     margin: -9px 0 0 -9px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 4px rgba(232, 74, 60, 0.16), 0 0 12px rgba(232, 74, 60, 0.40);
+    box-shadow: 0 0 0 4px rgba(240, 78, 67, 0.16), 0 0 12px rgba(240, 78, 67, 0.40);
   }
   .bonus-dot .bonus-name {
     position: absolute;
@@ -462,7 +464,7 @@
     position: relative;
     flex: 1;
     justify-content: center;
-    border-color: rgba(232, 74, 60, 0.22);
+    border-color: rgba(240, 78, 67, 0.22);
     padding: 40px 36px;
   }
   .cover-wrap {
@@ -481,10 +483,22 @@
     font-weight: 400;
     letter-spacing: 0.01em;
     line-height: 1.2;
-    background: linear-gradient(180deg, #FF7A66 0%, #E84A3C 55%, #C7362A 100%);
+    background: linear-gradient(180deg, #F47A71 0%, #F04E43 55%, #C4342A 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  /* 타이틀 화면 메인 문구 — 로고와 같은 붉은 채움 + 검정 손그림 외곽선 */
+  .cover-title.title-main {
+    font-size: clamp(38px, 4.4vw, 58px);
+    letter-spacing: 0.03em;
+    background: none;
+    color: var(--logo-red);
+    -webkit-text-fill-color: var(--logo-red);
+    -webkit-text-stroke: 0.12em var(--logo-black);
+    paint-order: stroke fill;
+    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.12));
+    margin-top: 4px;
   }
   .btn-next {
     background: transparent;
@@ -500,7 +514,7 @@
     cursor: pointer;
     transition: color 120ms ease, opacity 120ms ease, transform 120ms ease;
   }
-  .btn-next:hover { color: #B93227; text-decoration: underline; text-underline-offset: 4px; }
+  .btn-next:hover { color: #B32A21; text-decoration: underline; text-underline-offset: 4px; }
   .btn-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .btn-next:active { transform: scale(0.98); opacity: 0.85; }
   .btn-next-lg { font-size: 20px; padding: 16px 28px; }
@@ -512,7 +526,7 @@
     height: clamp(170px, 24vh, 220px);
     object-fit: cover;
     border-radius: 30px;
-    border: 1px solid rgba(232, 74, 60, 0.14);
+    border: 1px solid rgba(240, 78, 67, 0.14);
     box-shadow: 0 12px 30px rgba(31, 36, 45, 0.10);
     display: block;
   }
@@ -551,7 +565,7 @@
     padding: 8px 14px;
     border-radius: 999px;
     background: var(--accent-soft);
-    border: 1px solid rgba(232, 74, 60, 0.28);
+    border: 1px solid rgba(240, 78, 67, 0.28);
     color: #6B3A33;
     font-size: 15px;
     font-weight: 700;
@@ -562,12 +576,13 @@
   .intro-prev { left: 36px; }
   .intro-next { right: 36px; }
   .title-sub {
-    margin: 14px 0 0;
-    font-size: clamp(16px, 1.2vw, 20px);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #9B6A60;
+    margin: 18px 0 0;
+    font-size: clamp(19px, 1.5vw, 26px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--logo-black);
   }
+  .title-sub .date-sep { color: var(--logo-red); padding: 0 0.12em; }
   .title-logo {
     width: clamp(210px, 22vw, 320px);
     height: auto;
@@ -585,7 +600,7 @@
     padding: 11px 18px;
     border-radius: 14px;
     background: var(--accent-soft);
-    border: 1px solid rgba(232, 74, 60, 0.35);
+    border: 1px solid rgba(240, 78, 67, 0.35);
     color: var(--accent-deep);
     font-size: 17px;
     font-weight: 800;
@@ -1079,8 +1094,8 @@ function render() {
     main.innerHTML = `
       <div class="cover-wrap">
         <img class="title-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
-        <h1 class="cover-title">2027 프라임 신년회</h1>
-        <p class="title-sub">2027.01.23 - 24</p>
+        <h1 class="cover-title title-main">2027 프라임 신년회</h1>
+        <p class="title-sub">2027.01.23 <span class="date-sep">-</span> 24</p>
       </div>
       <button class="btn-next cover-next" onclick="jumpStage('qr', 0)">다음</button>
     `;

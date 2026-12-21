@@ -18,13 +18,15 @@
     --bg: #FFF9F3;
     --surface: #FFFFFF;
     --surface-2: #F4EDE3;
-    --accent: #E84A3C;
-    --accent-deep: #C7362A;
-    --accent-soft: rgba(232, 74, 60, 0.10);
+    --logo-red: #F04E43;   /* PRIME 2027 로고 글자 채움에서 추출 */
+    --logo-black: #000000; /* PRIME 2027 로고 외곽선에서 추출 */
+    --accent: #F04E43;
+    --accent-deep: #C4342A;
+    --accent-soft: rgba(240, 78, 67, 0.10);
     --text: #1E232C;
     --muted: #667085;
     --green: #22A06B;
-    --red: #E84A3C;
+    --red: #F04E43;
     --line: rgba(31, 36, 45, 0.08);
     --line-strong: rgba(31, 36, 45, 0.14);
     --shadow: 0 10px 26px rgba(31, 36, 45, 0.08);
@@ -173,7 +175,7 @@
     margin-bottom: 14px;
   }
   .result-box.ok { background: rgba(34, 160, 107, 0.10); border: 1.5px solid rgba(34, 160, 107, 0.40); }
-  .result-box.no { background: rgba(232, 74, 60, 0.08); border: 1.5px solid rgba(232, 74, 60, 0.35); }
+  .result-box.no { background: rgba(240, 78, 67, 0.08); border: 1.5px solid rgba(240, 78, 67, 0.35); }
   .result-box.wait { background: var(--surface-2); border: 1px solid var(--line); }
   .result-emoji { font-size: 38px; margin-bottom: 6px; }
   .result-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
@@ -199,13 +201,20 @@
   .chip.me { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .hero-title {
     font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 24px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25; margin: 8px 0 10px;
-    background: linear-gradient(180deg, #FF7A66 0%, #E84A3C 60%, #C7362A 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-size: 28px; font-weight: 400; letter-spacing: 0.03em; line-height: 1.25; margin: 8px 0 10px;
+    color: var(--logo-red);
+    -webkit-text-fill-color: var(--logo-red);
+    -webkit-text-stroke: 0.14em var(--logo-black);
+    paint-order: stroke fill;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.12));
   }
   .join-title-font {
     font-family: 'PartialSansKR-Regular', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 20px; font-weight: 400; letter-spacing: 0.01em; line-height: 1.25;
+    font-size: 24px; font-weight: 400; letter-spacing: 0.03em; line-height: 1.25;
+    color: var(--logo-red);
+    -webkit-text-fill-color: var(--logo-red);
+    -webkit-text-stroke: 0.12em var(--logo-black);
+    paint-order: stroke fill;
   }
   .join-logo {
     width: 168px;
@@ -224,18 +233,19 @@
     filter: drop-shadow(0 6px 12px rgba(31, 36, 45, 0.12));
   }
   .hero-date {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #9B6A60;
-    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--logo-black);
+    margin-top: 4px;
   }
+  .hero-date .date-sep { color: var(--logo-red); padding: 0 0.12em; }
   .prep-art {
     width: 160px;
     height: 160px;
     object-fit: cover;
     border-radius: 24px;
-    border: 1px solid rgba(232, 74, 60, 0.14);
+    border: 1px solid rgba(240, 78, 67, 0.14);
     display: block;
     margin: 0 auto 12px;
   }
@@ -268,7 +278,7 @@
     padding: 6px 10px;
     border-radius: 999px;
     background: var(--accent-soft);
-    border: 1px solid rgba(232, 74, 60, 0.28);
+    border: 1px solid rgba(240, 78, 67, 0.28);
     color: #6B3A33;
   }
   .prep-round b { color: var(--accent-deep); margin-right: 3px; }
@@ -594,7 +604,7 @@ function render() {
         <img class="hero-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
         <div style="font-size:12px;font-weight:800;letter-spacing:0.25em;color:var(--accent);margin-top:14px;">FS PRIME · NEW YEAR PARTY</div>
         <h1 class="hero-title">2027 프라임 신년회</h1>
-        <div class="hero-date">2027.01.23 - 24</div>
+        <div class="hero-date">2027.01.23 <span class="date-sep">-</span> 24</div>
       </div>
     `;
   } else if (state.stage === "qr") {
