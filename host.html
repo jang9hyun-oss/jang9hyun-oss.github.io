@@ -314,6 +314,11 @@
     display: flex; align-items: center; justify-content: center;
   }
   .timer-qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px; }
+  .timer-qr-hint {
+    margin-top: -2px; text-align: center; white-space: nowrap;
+    font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px;
+    color: var(--green-deep);
+  }
   .timer-clock {
     font-size: clamp(170px, 17vw, 296px);
     line-height: 0.9; font-weight: 900; letter-spacing: -0.03em;
@@ -579,13 +584,14 @@
         <div class="timer-center">
           <div class="timer-clock" id="timer-clock">40:00</div>
           <div class="timer-result" id="timer-result"></div>
-          <div class="timer-sub" id="timer-sub">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
+          <div class="timer-sub" id="timer-sub">잠깐! 시간이 곧 흘러갈지도 몰라요… 오른쪽 QR을 먼저 찍어 볼까요? 👀</div>
         </div>
         <aside class="timer-qr" aria-label="1쿼터 시작 QR">
           <div class="timer-qr-label"><span class="timer-qr-label-icon">⚽</span>1쿼터 시작 QR</div>
           <div class="timer-qr-frame">
             <img src="stage1-qr.png" alt="1쿼터 시작 QR 코드">
           </div>
+          <div class="timer-qr-hint">엇, 일단 여길 먼저 찍어 봐! 👀</div>
         </aside>
       </div>
       <div class="timer-foot">
@@ -784,7 +790,7 @@ function applyTimerView() {
     result.textContent = "";
     result.className = "timer-result";
     status.textContent = "시작 대기";
-    sub.textContent = "참가자가 QR을 찍고 입장하면 자동으로 시작됩니다";
+    sub.textContent = "잠깐! 시간이 곧 흘러갈지도 몰라요… 오른쪽 QR을 먼저 찍어 볼까요? 👀";
     fill.style.width = "100%";
     footNote.textContent = "모든 참가자 기기와 실시간 동기화";
     return;
@@ -818,15 +824,15 @@ function applyTimerView() {
   fill.style.width = pct + "%";
   if (view.mode === "danger") {
     status.textContent = "위험 · 1분 이하";
-    sub.textContent = "1분 이하! 마지막 자물쇠를 서둘러 열어 주세요";
+    sub.textContent = "🚨 엇! 1분 이하! 마지막 자물쇠를 서둘러 열어 줘!";
     footNote.textContent = "빨간색 · 1분 이하";
   } else if (view.mode === "warn") {
     status.textContent = "마감 임박 · 5분 이하";
-    sub.textContent = "5분 이하! 남은 쿼터를 확인해 주세요";
+    sub.textContent = "⏰ 엇! 5분밖에 안 남았어! 남은 쿼터를 서둘러 확인해 봐!";
     footNote.textContent = "주황색 · 5분 이하";
   } else {
     status.textContent = "진행 중";
-    sub.textContent = "모든 참가자 폰이 같은 시작 시각으로 움직이고 있어요";
+    sub.textContent = "⏰ 엇! 시간이 줄어들고 있어! 어서 오른쪽 QR을 찍고 단서를 찾아!";
     footNote.textContent = "모든 참가자 기기와 실시간 동기화";
   }
 }
