@@ -64,17 +64,14 @@
     height: 100%;
     margin: 0 auto;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: 16px;
   }
-  /* 신년회 오프닝·타이틀 커버 화면: 상단 헤더 없이 하얀 카드만 꽉 차게 */
-  body.is-cover .topbar { display: none; }
-  body.is-cover .console { grid-template-rows: minmax(0, 1fr); }
 
-  /* ── Header ── */
+  /* ── Header (모든 화면에서 숨김) ── */
   .topbar {
     height: 68px;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: space-between;
     color: #FFFFFF;
@@ -704,7 +701,6 @@ function applyView() {
     if (section) section.classList.toggle("active", v === currentView);
   });
   document.body.dataset.view = currentView;
-  document.body.classList.toggle("is-cover", currentView === "newyear" || currentView === "title");
 }
 
 function setView(v) {
