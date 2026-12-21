@@ -708,6 +708,101 @@
   }
   .qr-empty { color: var(--muted); font-size: 14px; font-weight: 600; }
 
+  /* ── 최종 순위 시상식 역순 공개 화면 ── */
+  body.final-stage .layout { max-width: 1720px; grid-template-columns: 1fr; }
+  body.final-stage .side-card { display: none; }
+  .final-wrap { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .final-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .final-head-left { display: flex; align-items: center; gap: 12px; }
+  .final-step-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .final-step-chip {
+    padding: 6px 13px; border-radius: 999px; background: var(--surface-2);
+    border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 800; white-space: nowrap;
+  }
+  .final-step-chip.done { background: var(--accent-soft); border-color: rgba(240, 78, 67, 0.30); color: var(--accent-deep); }
+  .final-step-chip.now { background: var(--accent); border-color: var(--accent); color: #FFFFFF; box-shadow: 0 6px 14px rgba(240, 78, 67, 0.28); }
+  .final-board { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .podium-zone { position: relative; }
+  .podium-cover {
+    position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 14px 30px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95); border: 2px solid rgba(240, 78, 67, 0.35);
+    box-shadow: 0 14px 34px rgba(31, 36, 45, 0.16);
+    font-size: clamp(22px, 1.8vw, 32px); font-weight: 900; color: var(--accent-deep); white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .podium { display: grid; grid-template-columns: 1fr 1.14fr 1fr; align-items: end; gap: 20px; }
+  .podium-slot {
+    position: relative; border-radius: 24px; padding: 18px 18px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+    border: 2px solid var(--line); background: var(--surface-2); overflow: hidden; text-align: center;
+  }
+  .podium-slot.r1 { min-height: 300px; }
+  .podium-slot.r2 { min-height: 246px; }
+  .podium-slot.r3 { min-height: 226px; }
+  .podium-slot.masked {
+    border-style: dashed; border-color: var(--line-strong);
+    background: repeating-linear-gradient(135deg, #F7F1E8 0 18px, #F1E9DD 18px 36px);
+    color: var(--muted);
+  }
+  .podium-slot .slot-medal { font-size: 44px; line-height: 1; }
+  .podium-slot.masked .slot-medal { font-size: 54px; opacity: 0.38; filter: grayscale(0.35); }
+  .podium-slot.masked.r1 .slot-medal { font-size: 66px; }
+  .podium-slot.masked .slot-mask-text { font-size: 19px; font-weight: 900; color: var(--muted); letter-spacing: 0.02em; }
+  .podium-slot.masked .slot-q { font-size: 32px; font-weight: 900; color: #B9C0CB; letter-spacing: 0.14em; }
+  .podium-slot.revealed { animation: slotPop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+  .podium-slot.revealed.r1 { background: linear-gradient(180deg, #FFF6DC 0%, #FFE7AE 100%); border-color: #E8A100; box-shadow: 0 16px 34px rgba(232, 161, 0, 0.24); }
+  .podium-slot.revealed.r2 { background: linear-gradient(180deg, #FFFFFF 0%, #E9EDF3 100%); border-color: #9AA6B6; box-shadow: 0 12px 26px rgba(31, 36, 45, 0.10); }
+  .podium-slot.revealed.r3 { background: linear-gradient(180deg, #FFFFFF 0%, #F5E1D0 100%); border-color: #C98A5C; box-shadow: 0 12px 26px rgba(31, 36, 45, 0.10); }
+  .podium-slot.revealed .slot-medal { font-size: 40px; }
+  .podium-slot.revealed.r1 .slot-medal { font-size: 56px; }
+  .podium-slot.revealed .slot-rank { font-size: 18px; font-weight: 900; color: var(--accent-deep); letter-spacing: 0.04em; }
+  .podium-slot.revealed.r2 .slot-rank { color: #5A6573; }
+  .podium-slot.revealed.r3 .slot-rank { color: #935B33; }
+  .podium-slot.revealed .slot-names { font-size: 34px; font-weight: 900; line-height: 1.2; color: var(--text); }
+  .podium-slot.revealed.r1 .slot-names { font-size: 52px; }
+  .podium-slot.revealed .slot-score { font-size: 26px; font-weight: 900; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+  .podium-slot.revealed.r1 .slot-score { font-size: 34px; }
+  .podium-slot.revealed.champion { border-width: 3px; }
+  .podium-slot.empty { border-style: dashed; }
+  .podium-slot .slot-empty-note { font-size: 17px; font-weight: 800; color: var(--muted); line-height: 1.45; }
+  .final-rest {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px;
+    padding: 16px 22px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .final-rest.compact { padding: 10px 18px; gap: 5px; }
+  .final-rest-head { display: flex; align-items: baseline; gap: 10px; font-size: 18px; font-weight: 900; color: var(--text); }
+  .final-rest.compact .final-rest-head { font-size: 14px; }
+  .final-rest-head small { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .final-rest-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .final-rest.compact .final-rest-list { gap: 6px; }
+  .final-rank-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--line);
+    font-size: 24px; font-weight: 800;
+  }
+  .final-rest.compact .final-rank-row { padding: 7px 12px; font-size: 16px; border-radius: 10px; }
+  .final-rank-row .fr-rank { min-width: 86px; font-weight: 900; color: var(--muted); font-size: 0.78em; letter-spacing: 0.01em; }
+  .final-rest.compact .final-rank-row .fr-rank { min-width: 62px; }
+  .final-rank-row .fr-name { font-weight: 900; }
+  .final-rank-row .fr-score { margin-left: auto; font-weight: 900; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+  .final-rest-empty { padding: 8px 2px; font-size: 20px; font-weight: 800; color: var(--muted); }
+  .final-rest.compact .final-rest-empty { font-size: 15px; }
+  @keyframes slotPop {
+    0% { transform: translateY(18px) scale(0.92); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  /* 축하 콘페티 */
+  #confettiLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
+  .confetti-piece {
+    position: absolute; top: -14vh; width: 12px; height: 18px; border-radius: 3px;
+    will-change: transform, opacity; animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--dx), 128vh, 0) rotate(var(--rot)); opacity: 0.85; }
+  }
+
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
   }
@@ -844,7 +939,7 @@ let state = loadState();
 let bonusTarget = 10.00;
 
 function defaultState() {
-  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, players: {}, votes: {} };
+  return { stage: "title", idx: 0, revealed: false, scoredRound: "", bonusTarget: 45.0, bonusStartAt: 0, bonusResults: {}, s3Winners: {}, players: {}, votes: {}, finalRevealStep: 0 };
 }
 
 function loadState() {
@@ -859,6 +954,7 @@ function loadState() {
       if (!saved.votes) saved.votes = {};
       if (!saved.bonusResults) saved.bonusResults = {};
       if (!saved.s3Winners) saved.s3Winners = {};
+      saved.finalRevealStep = [0, 1, 2, 3].includes(Number(saved.finalRevealStep)) ? Number(saved.finalRevealStep) : 0;
       delete saved.s2TruthOpen;
       return saved;
     }
@@ -1076,7 +1172,70 @@ function jumpStage(stage, idx = 0) {
   state.idx = idx;
   state.revealed = false;
   state.bonusStartAt = 0;
+  state.finalRevealStep = 0;
   saveAndBroadcast();
+}
+
+// 최종 순위(공동 순위는 standard competition ranking: 1, 2, 2, 4 …)
+function computeFinalRanking(players) {
+  const sorted = (players || getPlayersArr()).slice();
+  let prevScore = null;
+  let prevRank = 0;
+  return sorted.map((p, i) => {
+    const rank = (prevScore !== null && p.score === prevScore) ? prevRank : i + 1;
+    prevScore = p.score;
+    prevRank = rank;
+    return Object.assign({}, p, { rank });
+  });
+}
+
+function escapeHTML(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// 최종 순위 시상식 역순 공개: 0=4위 이하, 1=🥉3등, 2=🥈2등, 3=🥇1등
+function setFinalRevealStep(step) {
+  if (state.stage !== "final") return;
+  state.finalRevealStep = Math.max(0, Math.min(3, Number(step) || 0));
+  saveAndBroadcast();
+}
+
+function finalStepPrev() {
+  const step = Number(state.finalRevealStep || 0);
+  if (step <= 0) { jumpStage("s3_answer", S3.length - 1); return; }
+  setFinalRevealStep(step - 1);
+}
+
+function finalStepNext() {
+  const step = Number(state.finalRevealStep || 0);
+  if (step < 3) setFinalRevealStep(step + 1);
+}
+
+let lastConfettiKey = "";
+function fireConfetti(count = 120) {
+  let layer = document.getElementById("confettiLayer");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "confettiLayer";
+    document.body.appendChild(layer);
+  }
+  const colors = ["#F04E43", "#F2B01E", "#22A06B", "#3B82F6", "#EC4899", "#8B5CF6", "#FFD166"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("i");
+    el.className = "confetti-piece";
+    const size = 8 + Math.random() * 10;
+    el.style.left = (Math.random() * 100).toFixed(2) + "vw";
+    el.style.width = size.toFixed(1) + "px";
+    el.style.height = (size * (0.5 + Math.random())).toFixed(1) + "px";
+    el.style.background = colors[i % colors.length];
+    el.style.setProperty("--dx", ((Math.random() - 0.5) * 34).toFixed(1) + "vw");
+    el.style.setProperty("--rot", Math.round((Math.random() * 2 - 1) * 900) + "deg");
+    el.style.animationDuration = (2.6 + Math.random() * 1.8).toFixed(2) + "s";
+    el.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
+    if (Math.random() < 0.35) el.style.borderRadius = "50%";
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 5400);
+  }
 }
 
 // 3단계 프라임거북스프: 정답(진실) 페이지에서 맞힌 멤버를 눌러 +15점 반영/취소
@@ -1116,12 +1275,15 @@ function render() {
   document.body.classList.toggle("solving", state.stage === "s1" || state.stage === "s2" || state.stage === "bonus" || state.stage === "s3" || state.stage === "s3_answer");
   document.body.classList.toggle("s3-wide", state.stage === "s3" || state.stage === "s3_answer");
   document.body.classList.toggle("bonus-blind", hostBonusBlind());
+  document.body.classList.toggle("final-stage", state.stage === "final");
 
+  const finalStepNow = Math.max(0, Math.min(3, Number(state.finalRevealStep || 0)));
   document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
   document.getElementById("voteCountPill").textContent =
     (state.stage === "s1" || state.stage === "s2")
       ? `🗳️ 투표 완료 ${votedCount} / ${players.length}명`
       : state.stage === "s3_answer" ? "✅ 정답 화면"
+      : state.stage === "final" ? `🏆 최종 순위 공개 ${finalStepNow + 1}/4`
       : introNow ? "📖 스테이지 소개" : `🎯 현장 진행 중`;
 
   const rankEl = document.getElementById("rankList");
@@ -1457,20 +1619,100 @@ function render() {
       </div>
     `;
   } else {
-    main.innerHTML = `
-      <div><span class="badge">🏆 2부 퀴즈 최종 결과</span></div>
-      <h2 class="q-title">최종 순위</h2>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        ${players.length ? players.map((p, i) => `
-          <div class="rank-row" style="padding:16px 20px;font-size:18px;${i === 0 ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
-            <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
-            <b style="color:var(--accent);font-size:20px;">${p.score}점</b>
+    // 최종 순위: 4위 이하 → 🥉 3등 → 🥈 2등 → 🥇 1등 역순 공개 (실시간 전체 순위표 숨김)
+    const step = finalStepNow;
+    const ranked = computeFinalRanking(players);
+    const groupOf = r => ranked.filter(x => x.rank === r);
+    const isRevealed = r => step >= (4 - r);
+    const rest = ranked.filter(x => x.rank >= 4);
+    if (step === 3) {
+      if (lastConfettiKey !== "host-final-3") {
+        lastConfettiKey = "host-final-3";
+        setTimeout(() => fireConfetti(130), 40);
+      }
+    } else {
+      lastConfettiKey = "";
+    }
+    const slotHTML = r => {
+      const medal = r === 1 ? "🥇" : r === 2 ? "🥈" : "🥉";
+      const g = groupOf(r);
+      if (!isRevealed(r)) {
+        return `
+          <div class="podium-slot r${r} masked">
+            <div class="slot-medal">${medal}</div>
+            <div class="slot-q">???</div>
+            <div class="slot-mask-text">${r}등 공개 대기 중</div>
           </div>
-        `).join("") : `<div style="color:var(--muted);font-size:15px;">아직 입장한 참가자가 없어요.</div>`}
-      </div>
-      <div class="controls">
-        <button class="btn btn-dark" onclick="jumpStage('title', 0)">← 타이틀 화면으로</button>
-        <button class="btn-next" onclick="jumpStage('qr', 0)">참가자 QR 화면으로</button>
+        `;
+      }
+      if (!g.length) {
+        let note = `${r}등 없음`;
+        for (let k = r - 1; k >= 1; k--) {
+          const kg = groupOf(k);
+          if (kg.length > 1) { note = `${k}등 공동 ${kg.length}명이라 ${r}등 없음`; break; }
+        }
+        return `
+          <div class="podium-slot r${r} empty">
+            <div class="slot-medal" style="opacity:.5">${medal}</div>
+            <div class="slot-empty-note">${note}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="podium-slot r${r} revealed ${r === 1 ? "champion" : ""}">
+          <div class="slot-medal">${medal}</div>
+          <div class="slot-rank">${g.length > 1 ? `공동 ${r}등` : `${r}등`}</div>
+          <div class="slot-names">${g.map(p => escapeHTML(p.name)).join(" · ")}</div>
+          <div class="slot-score">${g[0].score}점</div>
+        </div>
+      `;
+    };
+    const restRows = rest.map(p => {
+      const tied = groupOf(p.rank).length > 1;
+      return `
+        <div class="final-rank-row">
+          <span class="fr-rank">${tied ? `공동 ${p.rank}위` : `${p.rank}위`}</span>
+          <span class="fr-name">${escapeHTML(p.name)}</span>
+          <span class="fr-score">${p.score}점</span>
+        </div>
+      `;
+    }).join("");
+    main.innerHTML = `
+      <div class="final-wrap">
+        <div class="final-head">
+          <div class="final-head-left">
+            <span class="badge">🏆 2부 퀴즈 최종 결과</span>
+            <h2 class="q-title" style="font-size:26px;">최종 순위</h2>
+          </div>
+          <div class="final-step-chips">
+            <span class="final-step-chip ${step === 0 ? "now" : "done"}">4위 이하</span>
+            <span class="final-step-chip ${step === 1 ? "now" : step > 1 ? "done" : ""}">🥉 3등</span>
+            <span class="final-step-chip ${step === 2 ? "now" : step > 2 ? "done" : ""}">🥈 2등</span>
+            <span class="final-step-chip ${step === 3 ? "now" : ""}">🥇 1등</span>
+          </div>
+        </div>
+        <div class="final-board">
+          <div class="podium-zone">
+            ${step === 0 ? `<div class="podium-cover">🥇 🥈 🥉 두구두구... 순위 공개 대기 중!</div>` : ""}
+            <div class="podium">
+              ${slotHTML(2)}
+              ${slotHTML(1)}
+              ${slotHTML(3)}
+            </div>
+          </div>
+          <div class="final-rest ${step === 0 ? "" : "compact"}">
+            <div class="final-rest-head">4위 이하 ${rest.length ? `<small>${rest.length}명</small>` : ""}</div>
+            ${rest.length
+              ? `<div class="final-rest-list">${restRows}</div>`
+              : `<div class="final-rest-empty">4위 이하 참가자 없음${players.length > 0 && players.length <= 3 ? " · 참가자가 3명 이하라 바로 3등 공개로 이어집니다!" : (players.length === 0 ? "" : "")}</div>`}
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-dark" onclick="finalStepPrev()">← 이전</button>
+          ${step < 3
+            ? `<button class="btn btn-gold" style="font-size:18px;padding:12px 26px;" onclick="finalStepNext()">${step === 0 ? "3등 공개" : step === 1 ? "2등 공개" : "1등 공개"}</button>`
+            : `<button class="btn btn-dark" onclick="jumpStage('title', 0)">처음으로</button>`}
+        </div>
       </div>
     `;
   }
