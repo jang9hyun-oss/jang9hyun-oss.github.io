@@ -956,7 +956,7 @@ function render(){
       <img src="stage2_rooms.png" alt="OHOO HOUSE 평면도" style="width:100%;border-radius:14px;border:1.5px solid #CFE3D7;margin-bottom:10px;display:block;">
       <div class="talk-list">
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 성연</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">14번=민정</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 성연</span></div>
           <div class="talk-line">"<span class="em-red">[유니폼 14번]</span>은 홀수 번호에 있었어."</div>
           <div class="talk-line">"나는 민경이보다 큰 번호에 있었어."</div>
         </div>
@@ -971,16 +971,17 @@ function render(){
           <div class="talk-line">"민정은 나보다 작은 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 다은</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">8인=① · 13번=성연</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 다은</span></div>
           <div class="talk-line">"연주는 <span class="em-red">[여덟 명이 다 같이 앉을 수 있는 자리]</span>에 있었어."</div>
           <div class="talk-line">"<span class="em-red">[유니폼 13번]</span>은 바로 내 앞 번호에 있었어."</div>
         </div>
         <div class="talk-card">
-          <div class="talk-head"><span class="talk-name">⚽ 민정</span>${(state.hintOpen&&state.hintOpen[2])?'<span class="s1-hint">요리=②</span>':''}</div>
+          <div class="talk-head"><span class="talk-name">⚽ 민정</span></div>
           <div class="talk-line">"민경은 <span class="em-red">[맛있는 요리가 시작되는 곳]</span>이나 그 앞 번호에 있었어."</div>
           <div class="talk-line">"나는 양 끝 번호에 있지 않았어."</div>
         </div>
       </div>
+      ${(state.hintOpen&&state.hintOpen[2])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>힌트:</b> 다은이는 ②번에 있지 않았어요! 그리고 민경이는 ④번에 있지 않았어요!</div>':''}
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button></div>
       ${tbl}
       <div class="ans-row">
