@@ -851,6 +851,17 @@
   }
   .s4-goal-tag { font-size: 13px; font-weight: 900; color: var(--accent-deep); letter-spacing: 0.01em; }
   .s4-goal-text { font-size: 25px; font-weight: 900; line-height: 1.42; color: var(--text); }
+  /* 3번 목표 작성 화면: 2027년 송년회 약속 안내 배지 */
+  .s4-goal-note {
+    align-self: center; display: inline-flex; align-items: center; justify-content: center;
+    max-width: 100%; padding: 11px 28px; border-radius: 999px;
+    background: linear-gradient(180deg, #FFF6F4 0%, #FFFFFF 100%);
+    border: 1.5px solid rgba(240, 78, 67, 0.32);
+    box-shadow: 0 6px 16px rgba(240, 78, 67, 0.10);
+    color: var(--accent-deep);
+    font-size: 21px; font-weight: 900; line-height: 1.35; letter-spacing: -0.01em;
+    text-align: center;
+  }
   @keyframes s4GoalPop { 0% { opacity: 0; transform: scale(0.94) translateY(6px); } 100% { opacity: 1; transform: none; } }
   /* 3번 공감 투표 헤더: 질문 + 실시간 '공감 투표 완료 N / M명' 카운터 */
   .s4-vote-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
@@ -1858,6 +1869,7 @@ function render() {
           <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
         </div>
         <h2 class="q-title" style="font-size:34px;padding:8px 0;">${q.q}</h2>
+        ${isGoal ? `<div class="s4-goal-note">✨ 오늘 적은 이 목표, 2027년 송년회 때 다시 꺼내서 같이 볼 거예요!</div>` : ""}
         <div class="vote-counter ${players.length > 0 && submittedCount >= players.length ? "done" : ""}">
           <div class="vote-counter-num">${submittedCount}<span class="total"> / ${players.length}명</span></div>
           <div class="vote-counter-label">${players.length > 0 && submittedCount >= players.length ? "작성 완료!" : "작성 완료"}</div>
