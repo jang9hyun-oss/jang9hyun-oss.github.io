@@ -311,12 +311,18 @@
       <rect x="8" y="8" width="384" height="74" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
       <line x1="200" y1="8" x2="200" y2="82" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
       <circle cx="200" cy="45" r="20" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
-      <circle cx="200" cy="45" r="2.5" fill="#fff"/>
       <!-- penalty boxes -->
       <path d="M8,25 A20,20 0 0,1 8,65" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
       <path d="M392,25 A20,20 0 0,0 392,65" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
-      <!-- soccer ball & players -->
-      <circle cx="200" cy="45" r="6" fill="#fff" stroke="#102419" stroke-width="1.5"/>
+      <!-- center emblem & players -->
+      <defs>
+        <radialGradient id="emblemDiscGrad" cx="50%" cy="36%" r="70%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#ECE4CF"/>
+        </radialGradient>
+      </defs>
+      <circle cx="200" cy="45" r="16.5" fill="url(#emblemDiscGrad)" stroke="#E6B800" stroke-width="1.2"/>
+      <image href="fsprime_emblem_gold.png" x="190.4" y="30.5" width="19.2" height="29" preserveAspectRatio="xMidYMid meet"/>
       <text x="112" y="50.5" font-size="13" font-weight="800" fill="#FFE97D" text-anchor="middle">FS PRIME</text>
       <text x="297" y="50.5" font-size="13" font-weight="800" fill="#E3FFEF" text-anchor="middle" letter-spacing="-0.5">숨겨진 보물을 찾아라!</text>
     </svg>
