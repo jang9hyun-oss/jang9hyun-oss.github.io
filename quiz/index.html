@@ -316,7 +316,7 @@
 <script>
 const S1 = window.FS_S3_DATA; // 1단계: 텔레파시
 const S2 = window.FS_S1_DATA; // 2단계: 가짜 회원
-const S3 = window.FS_S2_DATA; // 3단계: 바다거북
+const S3 = window.FS_S2_DATA; // 3단계: 프라임거북스프
 const BONUS_ROUNDS = [
   { target: 10, points: 5 },
   { target: 45, points: 10 },
@@ -350,7 +350,7 @@ const INTRO_META = {
     ]
   },
   s3_intro: {
-    badge: "STAGE 3", title: "바다거북스프",
+    badge: "STAGE 3", title: "프라임거북스프",
     wait: "잠시 후 3단계가 시작돼요!",
     bullets: ["우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!", "진행자에게 <b>예/아니오</b>로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 <b>+15점</b>!"]
   }
@@ -751,7 +751,7 @@ function render() {
   } else if (state.stage === "s3") {
     const q = S3[state.idx];
     card.innerHTML = `
-      <span class="badge">3단계 · 바다거북스프 ${state.idx + 1}/${S3.length}</span>
+      <span class="badge">3단계 · 프라임거북스프 ${state.idx + 1}/${S3.length}</span>
       <div class="result-box wait">
         <div class="result-emoji">🕵️‍♀️</div>
         <div class="result-title">다 같이 추리 중!</div>
@@ -765,7 +765,7 @@ function render() {
     const iWon = winners.includes(playerId);
     const winnerNames = winners.map(id => (state.players[id] || {}).name || "회원");
     card.innerHTML = `
-      <span class="badge">3단계 · 바다거북스프 ${state.idx + 1}/${S3.length} · 정답</span>
+      <span class="badge">3단계 · 프라임거북스프 ${state.idx + 1}/${S3.length} · 정답</span>
       <div class="result-box ${iWon ? "ok" : "wait"}">
         <div class="result-emoji">${iWon ? "🎉" : "🕵️‍♀️"}</div>
         <div class="result-title">${iWon ? "정답! (+15점)" : (winners.length ? "아쉽게 정답을 못 맞혔어요" : "정답 공개!")}</div>

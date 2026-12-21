@@ -207,7 +207,7 @@
     line-height: 1.62;
     font-weight: 500;
   }
-  /* 3단계 바다거북스프(문제·정답): 큰 글씨가 한 화면에 들어오도록 좌우 폭을 넓게 사용 */
+  /* 3단계 프라임거북스프(문제·정답): 큰 글씨가 한 화면에 들어오도록 좌우 폭을 넓게 사용 */
   body.s3-wide .layout { max-width: 1800px; padding-left: 28px; padding-right: 28px; }
   body.s3-wide .main-card { padding: 22px 26px; gap: 14px; }
   .answer-box b { color: #C4342A; font-weight: 800; }
@@ -744,7 +744,7 @@
 <script>
 const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시 (6문제 x 10점 = 60점)
 const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기 (4문제 x 15점 = 60점)
-const S3 = window.FS_S2_DATA; // 3단계: 바다거북스프 (4문제 x 15점 = 60점)
+const S3 = window.FS_S2_DATA; // 3단계: 프라임거북스프 (4문제 x 15점 = 60점)
 const BONUS_ROUNDS = [
   { target: 10, points: 5, label: "1라운드 · 10초" },
   { target: 45, points: 10, label: "2라운드 · 45초" },
@@ -798,14 +798,14 @@ const INTRO_META = {
     playerBullets: ["시작 후 3초까지만 숫자가 보이고, 그 뒤엔 가려져요!", "목표 시간이 됐다고 생각하는 순간 버튼을 누르세요!", "오차 ±1초 이내인 사람만! 가까운 순서대로 점수!"]
   },
   s3_intro: {
-    title: "STAGE 3 · 바다거북스프",
+    title: "STAGE 3 · 프라임거북스프",
     bullets: [
       "우리 팀 실제 이야기로 만든 <b>추리 게임</b>이에요!",
       "진행자에게 <b>예/아니오</b>로 질문하며 숨은 진실을 맞혀 보세요!",
       "정답을 맞히면 <b>+15점</b>!"
     ],
     prev: ["bonus_rank", 0], next: ["s3", 0],
-    playerTitle: "바다거북스프",
+    playerTitle: "프라임거북스프",
     playerWait: "잠시 후 3단계가 시작돼요!",
     playerBullets: ["우리 팀 실제 이야기로 만든 추리 게임이에요!", "진행자에게 예/아니오로 질문하며 진실을 맞혀 보세요!", "정답을 맞히면 +15점!"]
   }
@@ -1079,7 +1079,7 @@ function jumpStage(stage, idx = 0) {
   saveAndBroadcast();
 }
 
-// 3단계 바다거북스프: 정답(진실) 페이지에서 맞힌 멤버를 눌러 +15점 반영/취소
+// 3단계 프라임거북스프: 정답(진실) 페이지에서 맞힌 멤버를 눌러 +15점 반영/취소
 function s3RoundKey(idx = state.idx) {
   return `s3_${idx}`;
 }
@@ -1383,7 +1383,7 @@ function render() {
     const q = S3[state.idx];
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length} (각 15점)</span>
+        <span class="badge">스테이지 3 · 프라임거북스프 ${state.idx + 1} / ${S3.length} (각 15점)</span>
         <span style="color:var(--muted);font-weight:700;">예/아니오 질문으로 추리!</span>
       </div>
       <h2 class="q-title">${q.topic}</h2>
@@ -1401,7 +1401,7 @@ function render() {
     const awardPlayers = players.slice().sort((a, b) => a.name.localeCompare(b.name, "ko"));
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length} · 정답</span>
+        <span class="badge">스테이지 3 · 프라임거북스프 ${state.idx + 1} / ${S3.length} · 정답</span>
         <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
       </div>
       <h2 class="q-title">🐢 숨겨진 진실</h2>
