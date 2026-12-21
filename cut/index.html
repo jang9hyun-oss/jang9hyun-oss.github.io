@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0E0F12">
+<title>2027 프라임 신년회 네컷 · FS PRIME</title>
+<style>
+  @font-face { font-family: 'Jua'; src: url('Jua-subset.woff2') format('woff2'); font-display: swap; }
+  :root {
+    --bg: #0E0F12; --bg2: #14161A; --panel: #171A1F; --panel2: #1E2229; --line: rgba(255,255,255,0.09);
+    --text: #F4F1EA; --muted: #9A958C; --coral: #F04E43; --coral2: #FF6B60; --gold: #F5C451;
+    --font: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Jua', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(90% 60% at 50% -10%, rgba(240,78,67,0.16) 0%, rgba(240,78,67,0) 60%),
+      radial-gradient(70% 50% at 100% 100%, rgba(245,196,81,0.08) 0%, rgba(245,196,81,0) 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  button { font-family: var(--font); cursor: pointer; }
+
+  /* ---------- topbar ---------- */
+  .topbar { height: 58px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo { height: 34px; width: auto; display: block; flex: none; }
+  .brand-title { font-family: var(--font-display); font-size: 20px; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: .02em; white-space: nowrap; }
+  .date-pill { font-size: 12px; font-weight: 700; color: var(--gold); border: 1px solid rgba(245,196,81,0.35); background: rgba(245,196,81,0.08); padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .topbar { height: 52px; padding: 0 12px; }
+    .date-pill { display: none; }
+    .brand-logo { height: 28px; }
+    .brand-title { font-size: 17px; }
+    .brand-sub { font-size: 10px; }
+  }
+
+  /* ---------- layout ---------- */
+  #app { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 10px 12px; }
+  @media (max-width: 979px) {
+    #app { height: auto; min-height: 100dvh; }
+    .layout { flex: none; }
+    .panel { overflow: visible; }
+  }
+  @media (min-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 392px; gap: 14px; padding: 0 16px 16px; }
+  }
+  .stage-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+  .stage {
+    position: relative; flex: none; height: min(66dvh, 780px); display: flex; align-items: center; justify-content: center;
+    padding: 12px; border-radius: 26px; border: 1px solid var(--line); overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #1D2129 0%, #101216 58%, #0B0C0F 100%);
+  }
+  @media (min-width: 980px) { .stage { flex: 1; height: auto; min-height: 0; } }
+  .stage-fit { position: relative; flex: none; }
+  .preview, .result-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 16px; display: block; }
+  .preview { box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .result-img {
+    object-fit: fill; z-index: 2; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;
+  }
+
+  /* ---------- countdown / flash / shootbar ---------- */
+  .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
+  .countdown span {
+    font-family: var(--font-display); font-size: clamp(130px, 30vmin, 340px); line-height: 1; color: #fff;
+    -webkit-text-stroke: 10px #F04E43; paint-order: stroke fill;
+    text-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    animation: cd-pop .98s cubic-bezier(.2,.85,.25,1) both;
+  }
+  @keyframes cd-pop {
+    0% { transform: scale(1.5); opacity: 0; }
+    18% { transform: scale(1.02); opacity: 1; }
+    80% { transform: scale(.92); opacity: 1; }
+    100% { transform: scale(.86); opacity: .12; }
+  }
+  .flash { position: absolute; inset: 0; border-radius: 16px; background: #fff; opacity: 0; pointer-events: none; z-index: 6; }
+  .flash.go { animation: flash .5s ease-out both; }
+  @keyframes flash { 0% { opacity: .96; } 100% { opacity: 0; } }
+  .shootbar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 7; }
+  .rec-pill {
+    display: inline-flex; align-items: center; gap: 7px; background: rgba(10,10,12,0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    color: #fff; font-size: 13px; font-weight: 700; padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); white-space: nowrap;
+  }
+  .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #F04E43; animation: rec-pulse 1.1s infinite; }
+  .rec-pill.live .rec-dot { background: #7CE0A3; animation: none; }
+  @keyframes rec-pulse { 0% { box-shadow: 0 0 0 0 rgba(240,78,67,0.7); } 70% { box-shadow: 0 0 0 9px rgba(240,78,67,0); } 100% { box-shadow: 0 0 0 0 rgba(240,78,67,0); } }
+  .btn-cancel {
+    min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(10,10,12,0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-weight: 700; font-size: 13px; white-space: nowrap;
+  }
+
+  /* ---------- result bar ---------- */
+  .result-bar { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .tabs { display: flex; background: #0E1013; border: 1px solid var(--line); border-radius: 13px; padding: 3px; gap: 3px; }
+  .tab { flex: 1; min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tab.on { background: #252A34; color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+  .tab.off { opacity: .36; }
+  .rb-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rb-row .btn { flex: 1 1 0; min-width: 116px; }
+  .video-row { display: flex; align-items: center; gap: 10px; background: #101216; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  .video-row video { height: 82px; width: auto; max-width: 140px; border-radius: 10px; background: #000; }
+  .video-row .vr-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+    font-weight: 700; font-size: 14.5px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none; transition: transform .08s, background .15s, border-color .15s, opacity .15s; line-height: 1.2;
+  }
+  .btn:active { transform: scale(.975); }
+  .btn.primary { background: linear-gradient(135deg, #FF655A, #E8423A); border-color: transparent; color: #fff; font-weight: 800; box-shadow: 0 8px 22px rgba(240,78,67,0.28); }
+  .btn.big { min-height: 58px; font-size: 17px; border-radius: 16px; }
+  .btn.tiny { min-height: 38px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+  .btn[disabled] { opacity: .4; pointer-events: none; }
+  .btn.hide { display: none; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    flex: 1 1 0; min-height: 46px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line); background: #121419;
+    color: #D8D2C6; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+  }
+  .chip.on { border-color: rgba(245,196,81,0.5); color: var(--gold); background: rgba(245,196,81,0.08); }
+
+  /* ---------- panel ---------- */
+  .panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding: 0 2px 10px; -webkit-overflow-scrolling: touch; }
+  @media (min-width: 980px) { .panel { padding-bottom: 16px; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .card h2 { margin: 0; font-size: 14px; font-weight: 800; color: #EDE8DE; display: flex; align-items: center; gap: 8px; }
+  .card h2::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex: none; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .theme-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 360px) { .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .theme-card {
+    position: relative; min-height: 44px; border-radius: 14px; border: 2px solid transparent; background: #121419;
+    padding: 6px 6px 8px; display: flex; flex-direction: column; gap: 6px; color: var(--text); transition: border-color .15s, transform .08s;
+  }
+  .theme-card canvas { width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+  .theme-card .t-name { font-size: 12px; font-weight: 800; text-align: center; line-height: 1.2; }
+  .theme-card .t-sub { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: -3px; }
+  .theme-card.on { border-color: var(--coral); background: #1A1D24; box-shadow: 0 0 0 3px rgba(240,78,67,0.22); }
+  .theme-card:active { transform: scale(.97); }
+  .theme-card .tick { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--coral); color: #fff; font-size: 12px; font-weight: 900; display: none; align-items: center; justify-content: center; }
+  .theme-card.on .tick { display: flex; }
+
+  .layout-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .layout-card {
+    min-height: 68px; border-radius: 14px; border: 2px solid transparent; background: #121419; color: var(--text);
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; transition: border-color .15s, transform .08s;
+  }
+  .layout-card:active { transform: scale(.97); }
+  .layout-card svg { flex: none; fill: #B9B3A6; }
+  .layout-card b { display: block; font-size: 13.5px; }
+  .layout-card small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .layout-card.on { border-color: var(--gold); background: #1A1D24; box-shadow: 0 0 0 3px rgba(245,196,81,0.16); }
+  .layout-card.on svg { fill: var(--gold); }
+
+  .qr-row { display: flex; gap: 12px; align-items: center; }
+  .qr-img { flex: none; width: 134px; height: 134px; background: #fff; border-radius: 14px; padding: 7px; display: flex; align-items: center; justify-content: center; }
+  .qr-img svg { width: 100%; height: 100%; display: block; }
+  .qr-info { min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .qr-status { font-size: 13px; font-weight: 700; color: #EDE8DE; line-height: 1.4; }
+  .qr-status.ok { color: #7CE0A3; }
+  .qr-status.warn { color: #FFB36B; }
+  .qr-url { font-size: 10.5px; color: var(--muted); word-break: break-all; line-height: 1.35; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px);
+    background: #262B34; color: #fff; font-size: 13.5px; font-weight: 600; padding: 12px 18px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 12px 30px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s; z-index: 99; max-width: 88vw; text-align: center; line-height: 1.4;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  #camVideo { position: fixed; left: -9999px; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+
+  /* ---------- receiver view ---------- */
+  .recv { min-height: 100dvh; display: flex; flex-direction: column; }
+  .recv-main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 4px 16px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+  .recv-status { display: flex; align-items: center; gap: 10px; justify-content: center; font-weight: 700; font-size: 15px; color: #EDE8DE; padding: 8px 0; text-align: center; }
+  .spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid rgba(255,255,255,0.15); border-top-color: var(--coral); animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .recv-progress { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+  .recv-progress .bar { flex: 1; height: 8px; border-radius: 999px; background: #1C2027; overflow: hidden; }
+  .recv-progress .bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #F04E43, #F5C451); border-radius: 999px; transition: width .15s; }
+  #recvImg { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,0.6); display: block; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+  .recv-actions { display: flex; flex-direction: column; gap: 8px; }
+  .recv-actions .btn { width: 100%; }
+  .recv-video { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+  .recv-video-title { font-size: 13px; font-weight: 800; color: #EDE8DE; }
+  .recv-video video { width: 100%; max-height: 52dvh; border-radius: 12px; background: #000; }
+  .recv-error { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; background: #1D1717; border: 1px solid rgba(240,78,67,0.4); border-radius: 16px; padding: 16px; font-size: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- 촬영 기기(아이패드) 화면 -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="prime_2027_logo.png" alt="PRIME">
+      <div>
+        <div class="brand-title">2027 프라임 신년회 네컷</div>
+        <div class="brand-sub">FS PRIME · OHOO HOUSE 신년회 포토부스</div>
+      </div>
+    </div>
+    <div class="date-pill">2027.01.23 - 24</div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div class="stage" id="stage">
+        <div class="stage-fit" id="stageFit">
+          <canvas id="previewCanvas" class="preview"></canvas>
+          <img id="resultImg" class="result-img" alt="완성된 네컷" hidden>
+          <div class="countdown" id="countdownBox" hidden></div>
+          <div class="flash" id="flash"></div>
+          <div class="shootbar" id="shootbar" hidden>
+            <div class="rec-pill" id="recPill"><span class="rec-dot"></span><span id="recPillText">● REC</span></div>
+            <button class="btn-cancel" id="btnCancelShoot" type="button">✕ 그만 찍기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-bar" id="resultBar" hidden>
+        <div class="tabs" id="viewTabs">
+          <button class="tab on" type="button" data-view="photo" id="tabPhoto">🖼️ 사진 네컷</button>
+          <button class="tab" type="button" data-view="timelapse" id="tabTimelapse">🎬 타임랩스 영상</button>
+        </div>
+        <div class="rb-row">
+          <button class="btn primary" type="button" id="btnSavePhoto">💾 사진 저장</button>
+          <button class="btn" type="button" id="btnSharePhoto">📤 공유하기</button>
+          <button class="btn" type="button" id="btnSaveVideo">🎬 타임랩스 저장</button>
+          <button class="btn" type="button" id="btnRetake">🔄 다시 찍기</button>
+        </div>
+        <div class="video-row" id="videoRow" hidden>
+          <video id="tlPlayer" playsinline controls loop muted></video>
+          <div class="vr-text">
+            <b style="font-size:13px">🎬 타임랩스 영상 준비 완료</b>
+            <div class="note">⬇️ 타임랩스 저장 버튼으로 파일을 저장하거나 공유할 수 있어요.</div>
+            <button class="btn tiny" type="button" id="btnReRecord" style="align-self:flex-start">🎬 다시 녹화</button>
+          </div>
+        </div>
+        <div class="note" id="resultNote">💡 완성된 사진을 길게 눌러 <b>'사진 앱에 저장'</b>을 눌러도 돼요.</div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <section class="card" id="qrCard" hidden>
+        <h2>📲 QR로 내 폰에 저장</h2>
+        <div class="qr-row">
+          <div class="qr-img" id="qrTarget"></div>
+          <div class="qr-info">
+            <div class="qr-status" id="qrStatus">QR 준비 중…</div>
+            <div class="qr-url" id="qrUrl"></div>
+            <button class="btn tiny" type="button" id="btnQrRestart">🔄 QR 새로고침</button>
+          </div>
+        </div>
+        <div class="note">친구들 폰 카메라로 QR을 찍어 열면, 완성된 네컷(있으면 타임랩스 영상까지)이 바로 전송돼요. 여러 명이 함께 찍어도 각자 저장할 수 있어요!</div>
+      </section>
+
+      <section class="card">
+        <h2>촬영</h2>
+        <button class="btn primary big" type="button" id="btnShoot">📸 자동 4연사 시작</button>
+        <button class="btn" type="button" id="btnAlbum">🖼️ 앨범에서 4장 고르기</button>
+        <input type="file" id="albumInput" accept="image/*" multiple hidden>
+        <div class="chip-row">
+          <button class="chip" type="button" id="btnFlip">🔄 전면 카메라</button>
+          <button class="chip on" type="button" id="btnMirror">🪞 좌우반전 ON</button>
+          <button class="chip on" type="button" id="btnSound">🔔 소리 ON</button>
+        </div>
+        <div class="note" id="camNote">카메라가 없어도 앨범에서 사진 4장을 골라 네컷을 만들 수 있어요.</div>
+      </section>
+      <section class="card">
+        <h2>프레임 테마</h2>
+        <div class="theme-grid" id="themeGrid"></div>
+      </section>
+
+      <section class="card">
+        <h2>레이아웃</h2>
+        <div class="layout-row" id="layoutRow">
+          <button class="layout-card on" type="button" data-layout="grid">
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5"/><rect x="15" y="1" width="12" height="12" rx="2.5"/><rect x="1" y="15" width="12" height="12" rx="2.5"/><rect x="15" y="15" width="12" height="12" rx="2.5"/></svg>
+            <span><b>2×2 격자</b><small>저장하기 가장 예쁨</small></span>
+          </button>
+          <button class="layout-card" type="button" data-layout="strip">
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="6" y="1" width="16" height="5" rx="1.5"/><rect x="6" y="8" width="16" height="5" rx="1.5"/><rect x="6" y="15" width="16" height="5" rx="1.5"/><rect x="6" y="22" width="16" height="5" rx="1.5"/></svg>
+            <span><b>1×4 스트립</b><small>클래식 인생네컷</small></span>
+          </button>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+</div>
+
+<!-- 수신 폰 화면 (?get=<peerId>) -->
+<div id="recvView" class="recv" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="prime_2027_logo.png" alt="PRIME">
+      <div>
+        <div class="brand-title">2027 프라임 신년회 네컷</div>
+        <div class="brand-sub">📲 내 폰으로 사진 받기</div>
+      </div>
+    </div>
+    <div class="date-pill">2027.01.23 - 24</div>
+  </header>
+  <main class="recv-main">
+    <div class="recv-status" id="recvStatus"><span class="spinner" id="recvSpinner"></span><span id="recvStatusText">연결하는 중…</span></div>
+    <div class="recv-progress" id="recvProgress" hidden>
+      <div class="bar"><i id="recvBar"></i></div>
+      <span id="recvPct">0%</span>
+    </div>
+    <img id="recvImg" alt="받은 네컷" hidden>
+    <div class="recv-actions" id="recvPhotoActions" hidden>
+      <a class="btn primary big" id="recvSavePhoto" download="FS_PRIME_2027_네컷.png">💾 내 폰에 저장</a>
+      <button class="btn" type="button" id="recvSharePhoto">📤 공유하기</button>
+      <div class="note" style="text-align:center">💡 사진을 길게 눌러 <b>'사진 앱에 저장'</b>을 눌러도 돼요.</div>
+    </div>
+    <div class="recv-video" id="recvVideoWrap" hidden>
+      <div class="recv-video-title">🎬 타임랩스 영상</div>
+      <video id="recvVideo" playsinline controls loop muted></video>
+      <a class="btn" id="recvSaveVideo" download>💾 영상 저장</a>
+    </div>
+    <div class="recv-error" id="recvError" hidden>
+      <div id="recvErrorText"></div>
+      <button class="btn primary" type="button" id="recvRetry">🔄 다시 연결하기</button>
+    </div>
+    <div class="note" style="text-align:center" id="recvTip">아이패드 화면의 QR을 다시 찍으면 새로 연결돼요.</div>
+  </main>
+</div>
+
+<video id="camVideo" autoplay playsinline muted webkit-playsinline aria-hidden="true"></video>
+<div class="toast" id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script src="cut-core.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var PHOTO_NAME = 'FS_PRIME_2027_네컷.png';
+  var CHUNK = 12000;
+  var TL_STEP = 50;   // 타임랩스 재생 1프레임 간격(ms) — 140ms 샘플링의 약 2.8배속
+  var TL_HOLD = 4;    // 마지막 완성컷을 잠시 보여 주는 프레임 수
+  var RECORD_MS = 4500;
+
+  var qs = new URLSearchParams(location.search);
+  var getTarget = qs.get('get');
+
+  /* ============================================================
+     수신 모드 (?get=<peerId>)
+     ============================================================ */
+  if (getTarget) { initReceiver(getTarget); return; }
+
+  /* ============================================================
+     촬영(부스) 모드
+     ============================================================ */
+  var state = {
+    theme: 'cream',
+    layout: 'grid',
+    photos: [null, null, null, null],
+    tlFrames: [null, null, null, null],
+    mirror: true,
+    facing: 'user',
+    sound: true,
+    stream: null,
+    cameraOn: false,
+    shooting: false,
+    shotIndex: -1,
+    resultReady: false,
+    view: 'photo',
+    photoDataUrl: null,
+    photoBlob: null,
+    photoUrl: null,
+    videoBlob: null,
+    videoMime: '',
+    videoUrl: null,
+    videoExporting: false,
+    logos: null,
+    fontsReady: false,
+    inited: false
+  };
+
+  var els = {
+    stage: $('stage'), stageFit: $('stageFit'), preview: $('previewCanvas'), resultImg: $('resultImg'),
+    countdownBox: $('countdownBox'), flash: $('flash'), shootbar: $('shootbar'), recPill: $('recPill'), recPillText: $('recPillText'),
+    btnCancelShoot: $('btnCancelShoot'),
+    resultBar: $('resultBar'), viewTabs: $('viewTabs'), tabPhoto: $('tabPhoto'), tabTimelapse: $('tabTimelapse'),
+    btnSavePhoto: $('btnSavePhoto'), btnSharePhoto: $('btnSharePhoto'), btnSaveVideo: $('btnSaveVideo'), btnRetake: $('btnRetake'),
+    videoRow: $('videoRow'), tlPlayer: $('tlPlayer'), btnReRecord: $('btnReRecord'),
+    qrCard: $('qrCard'), qrTarget: $('qrTarget'), qrStatus: $('qrStatus'), qrUrl: $('qrUrl'), btnQrRestart: $('btnQrRestart'),
+    themeGrid: $('themeGrid'), layoutRow: $('layoutRow'),
+    btnShoot: $('btnShoot'), btnAlbum: $('btnAlbum'), albumInput: $('albumInput'),
+    btnFlip: $('btnFlip'), btnMirror: $('btnMirror'), btnSound: $('btnSound'), camNote: $('camNote'),
+    video: $('camVideo'), toast: $('toast')
+  };
+
+  var shootToken = 0;
+  var resultGen = 0;
+  var previewLayout = null;
+  var rafId = null, rafMode = null;
+  var lastLivePaint = 0, lastTlDraw = 0, tlStart = 0;
+  var toastTimer = null;
+
+  /* ---------- utilities ---------- */
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var i = new Image();
+      i.onload = function () { res(i); };
+      i.onerror = function () { rej(new Error('image load failed: ' + src)); };
+      i.src = src;
+    });
+  }
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function toast(msg) {
+    if (!msg) { els.toast.classList.remove('show'); return; }
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 3200);
+  }
+  function allPhotos() { return state.photos.every(function (p) { return !!p; }); }
+  function hasTimelapse() {
+    return state.tlFrames.some(function (f) { return f && f.length > 0; }) && state.photos.every(function (p) { return p && p.kind === 'cam'; });
+  }
+  function videoReady() { return !!(els.video && els.video.videoWidth > 0 && els.video.readyState >= 2); }
+  function videoExt() { return (state.videoMime.indexOf('mp4') >= 0) ? 'mp4' : 'webm'; }
+  function videoName() { return 'FS_PRIME_2027_네컷_타임랩스.' + videoExt(); }
+
+  /* ---------- sound (작게 삐 소리) ---------- */
+  var actx = null;
+  function beep(freq, dur, vol) {
+    if (!state.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.value = vol || 0.05;
+      o.connect(g); g.connect(actx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.stop(actx.currentTime + dur + 0.03);
+    } catch (e) { /* 조용히 무시 */ }
+  }
+
+  /* ---------- stage fit / preview ---------- */
+  function choosePreviewW(cssW) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.round(cssW * dpr);
+    return Math.max(460, Math.min(W, 1000));
+  }
+  function fitStage() {
+    if (!state.inited) return;
+    var stage = els.stage;
+    var cs = getComputedStyle(stage);
+    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    var availW = Math.max(60, stage.clientWidth - padX);
+    var availH = Math.max(60, stage.clientHeight - padY);
+    var L = CutCore.LAYOUTS[state.layout];
+    var ar = L.W / L.H;
+    var w = availW, h = w / ar;
+    if (h > availH) { h = availH; w = h * ar; }
+    els.stageFit.style.width = Math.round(w) + 'px';
+    els.stageFit.style.height = Math.round(h) + 'px';
+    var W = choosePreviewW(w);
+    var H = Math.round(W * L.H / L.W);
+    if (els.preview.width !== W || els.preview.height !== H) {
+      els.preview.width = W; els.preview.height = H;
+    }
+    previewLayout = state.layout;
+    if (!(state.resultReady && state.view === 'photo')) drawPreview();
+  }
+
+  function cellsFromPhotos() {
+    return state.photos.map(function (p) { return p ? { src: p.src, sw: p.sw, sh: p.sh } : null; });
+  }
+
+  function buildLiveCells() {
+    var cells = [null, null, null, null];
+    var live = state.cameraOn && videoReady();
+    for (var i = 0; i < 4; i++) {
+      var p = state.photos[i];
+      if (p) cells[i] = { src: p.src, sw: p.sw, sh: p.sh };
+      else if (live) cells[i] = { src: els.video, sw: els.video.videoWidth, sh: els.video.videoHeight };
+    }
+    return cells;
+  }
+
+  function drawPreview() {
+    var ctx = els.preview.getContext('2d');
+    var W = els.preview.width, H = els.preview.height;
+    if (!W || !H) return;
+    CutCore.paint({
+      ctx: ctx, W: W, theme: state.theme, layout: state.layout,
+      cells: buildLiveCells(), logos: state.logos, mirror: state.mirror, shadows: false,
+      placeholderText: state.cameraOn ? '' : '사진을 채워 주세요'
+    });
+  }
+
+  /* ---------- rAF loops ---------- */
+  function ensureLoop(mode) {
+    if (mode === 'live') {
+      if (rafMode === 'live') return;
+      rafMode = 'live';
+      if (rafId) cancelAnimationFrame(rafId);
+      lastLivePaint = 0;
+      rafId = requestAnimationFrame(liveTick);
+    } else if (mode === 'tl') {
+      if (rafMode === 'tl') return;
+      rafMode = 'tl';
+      if (rafId) cancelAnimationFrame(rafId);
+      lastTlDraw = 0; tlStart = performance.now();
+      rafId = requestAnimationFrame(tlTick);
+    } else {
+      rafMode = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+  function liveTick(now) {
+    if (rafMode !== 'live') return;
+    if (!state.cameraOn || state.resultReady) {
+      if (state.resultReady && state.view === 'timelapse' && hasTimelapse()) { ensureLoop('tl'); return; }
+      ensureLoop(null); return;
+    }
+    rafId = requestAnimationFrame(liveTick);
+    if (now - lastLivePaint < 32) return;
+    lastLivePaint = now;
+    drawPreview();
+  }
+
+  /* ---------- timelapse ---------- */
+  function buildTlCells(elapsedMs) {
+    var cells = [null, null, null, null];
+    var step = Math.floor(elapsedMs / TL_STEP);
+    for (var i = 0; i < 4; i++) {
+      var frames = state.tlFrames[i];
+      var p = state.photos[i];
+      if (!frames || !frames.length) {
+        cells[i] = p ? { src: p.src, sw: p.sw, sh: p.sh } : null;
+        continue;
+      }
+      var total = frames.length + TL_HOLD;
+      var idx = step % total;
+      if (idx < frames.length) {
+        var c = frames[idx];
+        cells[i] = { src: c, sw: c.width, sh: c.height };
+      } else if (p) {
+        cells[i] = { src: p.src, sw: p.sw, sh: p.sh };
+      }
+    }
+    return cells;
+  }
+  function drawTlFrame(elapsedMs, ctx, W) {
+    CutCore.paint({
+      ctx: ctx, W: W, theme: state.theme, layout: state.layout,
+      cells: buildTlCells(elapsedMs), logos: state.logos, mirror: state.mirror, shadows: false,
+      placeholderText: ''
+    });
+  }
+  function tlTick(now) {
+    if (rafMode !== 'tl') return;
+    rafId = requestAnimationFrame(tlTick);
+    if (!state.resultReady || state.view !== 'timelapse') return;
+    if (now - lastTlDraw < TL_STEP - 5) return;
+    lastTlDraw = now;
+    var ctx = els.preview.getContext('2d');
+    drawTlFrame(now - tlStart, ctx, els.preview.width);
+  }
+
+  /* ---------- camera ---------- */
+  function waitVideo(timeoutMs) {
+    return new Promise(function (resolve) {
+      var t0 = performance.now();
+      (function poll() {
+        if (videoReady() || performance.now() - t0 > timeoutMs) { resolve(videoReady()); return; }
+        setTimeout(poll, 60);
+      })();
+    });
+  }
+  function applyMirrorUI() {
+    els.video.style.transform = state.mirror ? 'scaleX(-1)' : 'none';
+    els.btnMirror.textContent = state.mirror ? '🪞 좌우반전 ON' : '🪞 좌우반전 OFF';
+    els.btnMirror.classList.toggle('on', state.mirror);
+  }
+  function stopCamera() {
+    if (state.stream) {
+      try { state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    }
+    state.stream = null;
+    state.cameraOn = false;
+    try { els.video.srcObject = null; } catch (e) {}
+    updateShootbar();
+    if (rafMode === 'live') ensureLoop(null);
+  }
+  async function startCamera(facing) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('camera unsupported');
+    }
+    stopCamera();
+    var mode = facing === 'user' ? 'user' : 'environment';
+    var stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: mode }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+      });
+    } catch (e1) {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
+    state.stream = stream;
+    state.cameraOn = true;
+    els.video.srcObject = stream;
+    applyMirrorUI();
+    try { await els.video.play(); } catch (e) {}
+    await waitVideo(2500);
+    updateShootbar();
+    ensureLoop('live');
+    updateResultUI();
+  }
+  async function flipCamera() {
+    if (state.shooting) return;
+    state.facing = state.facing === 'user' ? 'environment' : 'user';
+    state.mirror = (state.facing === 'user');
+    applyMirrorUI();
+    updateResultUI();
+    if (state.resultReady) { refreshResult(); return; }
+    if (state.cameraOn) {
+      try { await startCamera(state.facing); } catch (e) { toast('카메라를 전환하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+    } else {
+      drawPreview();
+    }
+  }
+
+  /* ---------- shooting ---------- */
+  function showShootbar(show) { els.shootbar.hidden = !show; }
+  function updateShootbar() {
+    var show = state.shooting || state.cameraOn;
+    showShootbar(show);
+    if (!show) return;
+    if (state.shooting) {
+      els.recPill.classList.remove('live');
+      els.recPillText.textContent = 'REC ' + Math.max(1, state.shotIndex + 1) + '/4 컷';
+      els.btnCancelShoot.textContent = '✕ 그만 찍기';
+    } else {
+      els.recPill.classList.add('live');
+      els.recPillText.textContent = '📷 라이브 미리보기';
+      els.btnCancelShoot.textContent = '카메라 끄기';
+    }
+  }
+  function setRecPill(text) {
+    els.recPill.classList.remove('live');
+    els.recPillText.textContent = text;
+  }
+  function showCountdown(show) {
+    els.countdownBox.hidden = !show;
+    if (!show) els.countdownBox.innerHTML = '';
+  }
+  function setCountdownNum(n) {
+    els.countdownBox.innerHTML = '<span>' + n + '</span>';
+  }
+  function flash() {
+    els.flash.classList.remove('go');
+    void els.flash.offsetWidth;
+    els.flash.classList.add('go');
+  }
+  function sampleFrame(frames) {
+    var v = els.video;
+    if (!v || !v.videoWidth || !v.videoHeight) return;
+    var tw = 360;
+    var th = Math.max(1, Math.round(tw * v.videoHeight / v.videoWidth));
+    var c = document.createElement('canvas');
+    c.width = tw; c.height = th;
+    c.getContext('2d').drawImage(v, 0, 0, tw, th);
+    frames.push(c);
+    if (frames.length > 80) frames.shift();
+  }
+  function captureShot(i) {
+    var v = els.video;
+    if (!v.videoWidth) return;
+    var maxW = 1440;
+    var sc = Math.min(1, maxW / v.videoWidth);
+    var c = document.createElement('canvas');
+    c.width = Math.round(v.videoWidth * sc);
+    c.height = Math.round(v.videoHeight * sc);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    state.photos[i] = { src: c, sw: c.width, sh: c.height, kind: 'cam' };
+    flash();
+    beep(1500, 0.1, 0.09);
+    setTimeout(function () { beep(700, 0.06, 0.06); }, 45);
+    drawPreview();
+  }
+  function countdownAndCapture(i) {
+    return new Promise(function (resolve) {
+      var token = shootToken;
+      var frames = state.tlFrames[i];
+      var lastNum = 0, lastSample = -1e9;
+      var startT = performance.now();
+      showCountdown(true);
+      function step() {
+        if (!state.shooting || token !== shootToken) { showCountdown(false); resolve('cancelled'); return; }
+        var elapsed = performance.now() - startT;
+        var remain = Math.ceil((3000 - elapsed) / 1000);
+        var num = Math.max(1, Math.min(3, remain));
+        if (num !== lastNum) { lastNum = num; setCountdownNum(num); beep(880, 0.07, 0.05); }
+        if (elapsed - lastSample >= 140) { lastSample = elapsed; sampleFrame(frames); }
+        if (elapsed >= 3000) {
+          sampleFrame(frames);
+          captureShot(i);
+          showCountdown(false);
+          resolve('shot');
+          return;
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  async function startShoot() {
+    if (state.shooting) return;
+    toast('');
+    state.shooting = true;
+    shootToken++;
+    state.resultReady = false;
+    state.photoDataUrl = null; state.photoBlob = null;
+    clearVideoBlob();
+    state.tlFrames = [null, null, null, null];
+    state.view = 'photo';
+    state.photos = [null, null, null, null];
+    els.resultImg.hidden = true;
+    els.resultImg.removeAttribute('src');
+    els.preview.hidden = false;
+    updateResultUI();
+    setRecPill('⏺ 카메라 준비 중…');
+    updateShootbar();
+    showShootbar(true);
+    els.recPill.classList.remove('live');
+    try {
+      if (!state.cameraOn) await startCamera(state.facing);
+    } catch (err) {
+      state.shooting = false; state.shotIndex = -1;
+      showShootbar(false);
+      updateResultUI();
+      toast("카메라를 켤 수 없어요. 카메라 권한을 확인하거나 '🖼️ 앨범에서 4장 고르기'를 이용해 주세요.");
+      return;
+    }
+    if (!state.shooting) return;
+    if (!videoReady()) await waitVideo(1500);
+    ensureLoop('live');
+    drawPreview();
+    for (var i = 0; i < 4; i++) {
+      if (!state.shooting) break;
+      state.shotIndex = i;
+      setRecPill('REC ' + (i + 1) + '/4 컷');
+      state.tlFrames[i] = [];
+      var r = await countdownAndCapture(i);
+      if (r !== 'shot' || !state.shooting) break;
+      if (i < 3) {
+        setRecPill('REC ' + (i + 1) + '/4 컷 · 찰칵!');
+        await pause(700);
+      }
+    }
+    if (state.shooting) {
+      finishShoot();
+    } else {
+      updateShootbar();
+      updateResultUI();
+    }
+  }
+  function cancelShoot() {
+    shootToken++;
+    state.shooting = false;
+    state.shotIndex = -1;
+    showCountdown(false);
+    updateShootbar();
+    updateResultUI();
+    if (state.cameraOn) ensureLoop('live');
+    drawPreview();
+  }
+  function finishShoot() {
+    state.shooting = false;
+    state.shotIndex = -1;
+    stopCamera();
+    state.resultReady = true;
+    state.view = 'photo';
+    clearVideoBlob();
+    els.resultImg.hidden = false;
+    els.preview.hidden = true;
+    updateShootbar();
+    ensureLoop(null);
+    refreshResult();
+    updateResultUI();
+    ensurePeer();
+  }
+
+  /* ---------- album ---------- */
+  function fileToCell(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxSide = 1600;
+          var sc = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+          c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve({ src: c, sw: c.width, sh: c.height, kind: 'album' });
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image decode failed')); };
+      img.src = url;
+    });
+  }
+  async function onAlbumChange(e) {
+    var files = Array.prototype.slice.call(e.target.files || []).filter(function (f) {
+      return !f.type || f.type.indexOf('image/') === 0;
+    });
+    e.target.value = '';
+    if (!files.length) return;
+    var picked = files.slice(0, 4);
+    try {
+      var cells = [];
+      for (var i = 0; i < picked.length; i++) cells.push(await fileToCell(picked[i]));
+      applyAlbumCells(cells);
+      if (picked.length < 4) toast(picked.length + '장을 불러왔어요. 앨범 버튼으로 나머지 칸도 채울 수 있어요.');
+    } catch (err) {
+      toast('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+    }
+  }
+  function applyAlbumCells(cells) {
+    shootToken++;
+    state.shooting = false; state.shotIndex = -1;
+    stopCamera();
+    showCountdown(false);
+    updateShootbar();
+    state.tlFrames = [null, null, null, null];
+    clearVideoBlob();
+    if (state.mirror) { state.mirror = false; applyMirrorUI(); } // 앨범 사진은 반전하지 않는 것이 자연스러워요
+    if (cells.length >= 4) {
+      state.photos = cells.slice(0, 4);
+    } else {
+      var empty = [0, 1, 2, 3].filter(function (i) { return !state.photos[i]; });
+      var rest = [0, 1, 2, 3].filter(function (i) { return !!state.photos[i]; });
+      var order = empty.concat(rest);
+      cells.forEach(function (c, j) { if (j < order.length) state.photos[order[j]] = c; });
+    }
+    if (allPhotos()) {
+      state.resultReady = true;
+      state.view = 'photo';
+      els.resultImg.hidden = false;
+      els.preview.hidden = true;
+      ensureLoop(null);
+      refreshResult();
+      updateResultUI();
+      ensurePeer();
+    } else {
+      state.resultReady = false;
+      els.resultImg.hidden = true;
+      els.preview.hidden = false;
+      updateResultUI();
+      fitStage();
+      drawPreview();
+    }
+  }
+
+  /* ---------- result compose ---------- */
+  function clearVideoBlob() {
+    state.videoBlob = null; state.videoMime = '';
+    if (state.videoUrl) { URL.revokeObjectURL(state.videoUrl); state.videoUrl = null; }
+    if (els.tlPlayer) { try { els.tlPlayer.removeAttribute('src'); els.tlPlayer.load(); } catch (e) {} }
+  }
+  async function refreshResult() {
+    if (!allPhotos() || !state.logos) return;
+    var gen = ++resultGen;
+    var L = CutCore.LAYOUTS[state.layout];
+    var c = document.createElement('canvas');
+    c.width = L.W; c.height = L.H;
+    var ctx = c.getContext('2d');
+    CutCore.paint({
+      ctx: ctx, W: L.W, theme: state.theme, layout: state.layout,
+      cells: cellsFromPhotos(), logos: state.logos, mirror: state.mirror, shadows: true,
+      placeholderText: ''
+    });
+    var dataUrl = c.toDataURL('image/png');
+    if (gen !== resultGen) return;
+    state.photoDataUrl = dataUrl;
+    els.resultImg.src = dataUrl;
+    var blob = await new Promise(function (res) { c.toBlob(res, 'image/png'); });
+    if (gen !== resultGen) return;
+    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+    state.photoBlob = blob;
+    state.photoUrl = URL.createObjectURL(blob);
+    state.photoGen = gen;
+    updateResultUI();
+    scheduleBroadcast();
+  }
+
+  /* ---------- view / UI ---------- */
+  function setView(v) {
+    if (v === 'timelapse' && !hasTimelapse()) { toast('타임랩스는 실시간 촬영에서만 만들어져요. 💾 사진 저장을 이용해 주세요.'); return; }
+    state.view = v;
+    applyView();
+    updateResultUI();
+  }
+  function applyView() {
+    if (!state.resultReady) {
+      els.resultImg.hidden = true; els.preview.hidden = false; return;
+    }
+    if (state.view === 'photo') {
+      els.resultImg.hidden = false; els.preview.hidden = true;
+      ensureLoop(null);
+    } else {
+      els.resultImg.hidden = true; els.preview.hidden = false;
+      tlStart = performance.now(); lastTlDraw = 0;
+      drawTlFrame(0, els.preview.getContext('2d'), els.preview.width);
+      ensureLoop('tl');
+    }
+  }
+  function updateResultUI() {
+    var ready = state.resultReady;
+    els.resultBar.hidden = !ready;
+    els.qrCard.hidden = !ready;
+
+    // tabs
+    els.tabPhoto.classList.toggle('on', state.view === 'photo');
+    els.tabTimelapse.classList.toggle('on', state.view === 'timelapse');
+    var tlOk = hasTimelapse();
+    els.tabTimelapse.classList.toggle('off', !tlOk);
+
+    // buttons
+    els.btnSavePhoto.disabled = !state.photoBlob;
+    els.btnSharePhoto.classList.toggle('hide', typeof navigator.share !== 'function');
+    if (state.videoExporting) {
+      els.btnSaveVideo.disabled = true;
+    } else if (state.videoBlob) {
+      els.btnSaveVideo.disabled = false;
+      els.btnSaveVideo.textContent = '⬇️ 타임랩스 저장';
+    } else {
+      els.btnSaveVideo.disabled = !tlOk;
+      els.btnSaveVideo.textContent = '🎬 타임랩스 저장';
+    }
+    els.videoRow.hidden = !state.videoUrl;
+    if (state.videoUrl && els.tlPlayer.getAttribute('src') !== state.videoUrl) {
+      els.tlPlayer.src = state.videoUrl;
+    }
+    els.btnReRecord.classList.toggle('hide', !state.videoBlob);
+
+    // shoot button + chips
+    if (state.shooting) {
+      els.btnShoot.textContent = '⏺ 찍는 중…';
+      els.btnShoot.disabled = true;
+    } else if (ready) {
+      els.btnShoot.textContent = '🔄 다시 4연사 찍기';
+      els.btnShoot.disabled = false;
+    } else {
+      els.btnShoot.textContent = '📸 자동 4연사 시작';
+      els.btnShoot.disabled = false;
+    }
+    els.btnFlip.textContent = state.facing === 'user' ? '🔄 전면 카메라' : '🔄 후면 카메라';
+    els.btnMirror.textContent = state.mirror ? '🪞 좌우반전 ON' : '🪞 좌우반전 OFF';
+    els.btnMirror.classList.toggle('on', state.mirror);
+    els.btnSound.textContent = state.sound ? '🔔 소리 ON' : '🔕 소리 OFF';
+    els.btnSound.classList.toggle('on', state.sound);
+
+    updateShootbar();
+  }
+
+  /* ---------- theme / layout UI ---------- */
+  function renderThemeThumbs() {
+    els.themeGrid.innerHTML = '';
+    CutCore.THEME_LIST.forEach(function (t) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-card' + (t.id === state.theme ? ' on' : '');
+      btn.setAttribute('data-theme', t.id);
+      var c = document.createElement('canvas');
+      var W = 180;
+      var sz = CutCore.sizeFor('grid', W);
+      c.width = sz.W; c.height = sz.H;
+      CutCore.paint({
+        ctx: c.getContext('2d'), W: W, theme: t.id, layout: 'grid',
+        cells: [null, null, null, null], logos: state.logos, mirror: false, shadows: true, placeholderText: ''
+      });
+      var nm = document.createElement('span'); nm.className = 't-name'; nm.textContent = t.name;
+      var sub = document.createElement('span'); sub.className = 't-sub'; sub.textContent = t.logo;
+      var tick = document.createElement('span'); tick.className = 'tick'; tick.textContent = '✓';
+      btn.appendChild(c); btn.appendChild(nm); btn.appendChild(sub); btn.appendChild(tick);
+      btn.addEventListener('click', function () { setTheme(t.id); });
+      els.themeGrid.appendChild(btn);
+    });
+  }
+  function setTheme(id) {
+    if (state.theme === id) return;
+    state.theme = id;
+    Array.prototype.forEach.call(els.themeGrid.children, function (el) {
+      el.classList.toggle('on', el.getAttribute('data-theme') === id);
+    });
+    if (state.resultReady) {
+      refreshResult();
+      if (state.view === 'timelapse') { lastTlDraw = 0; }
+    } else {
+      drawPreview();
+    }
+  }
+  function setLayout(id) {
+    if (state.layout === id) return;
+    state.layout = id;
+    Array.prototype.forEach.call(els.layoutRow.children, function (el) {
+      el.classList.toggle('on', el.getAttribute('data-layout') === id);
+    });
+    fitStage();
+    if (state.resultReady) refreshResult();
+  }
+
+  /* ---------- save / share ---------- */
+  function attemptDownloadBlob(blob, name) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      a.style.position = 'fixed'; a.style.left = '-9999px';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { a.remove(); } catch (e) {} }, 30000);
+    } catch (e) { console.warn(e); }
+  }
+  async function shareBlob(blob, name) {
+    try {
+      var f = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], title: '2027 프라임 신년회 네컷' });
+        return true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return true;
+      console.warn(e);
+    }
+    return false;
+  }
+  function savePhoto() {
+    if (!state.photoBlob) return;
+    attemptDownloadBlob(state.photoBlob, PHOTO_NAME);
+    toast('💾 사진 저장을 눌렀어요. 저장되지 않으면 사진을 길게 눌러 \'사진 앱에 저장\'을 눌러 주세요.');
+  }
+  async function sharePhoto() {
+    if (!state.photoBlob) return;
+    var ok = await shareBlob(state.photoBlob, PHOTO_NAME);
+    if (!ok) toast('공유 시트를 열 수 없어요. 💾 사진 저장을 이용해 주세요.');
+  }
+
+  /* ---------- timelapse export ---------- */
+  function pickMime() {
+    if (typeof window.MediaRecorder === 'undefined') return '';
+    var cands = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    for (var i = 0; i < cands.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (e) {}
+    }
+    return '';
+  }
+  async function exportTimelapse() {
+    if (state.videoExporting) return;
+    if (!hasTimelapse()) { toast('타임랩스는 실시간 촬영에서만 만들어져요. 💾 사진 저장을 이용해 주세요.'); return; }
+    if (typeof HTMLCanvasElement.prototype.captureStream !== 'function' || typeof window.MediaRecorder === 'undefined') {
+      toast('이 브라우저는 영상 저장을 지원하지 않아요. 💾 사진 저장을 이용해 주세요.');
+      return;
+    }
+    var mime = pickMime();
+    if (!mime) { toast('지원되는 영상 형식이 없어요. 💾 사진 저장을 이용해 주세요.'); return; }
+    state.videoExporting = true;
+    updateResultUI();
+    var c = null, stream = null;
+    try {
+      var L = CutCore.LAYOUTS[state.layout];
+      var expW = state.layout === 'grid' ? 1088 : 544;
+      var expH = Math.round(expW * L.H / L.W / 16) * 16;
+      c = document.createElement('canvas');
+      c.width = expW; c.height = expH;
+      c.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none';
+      document.body.appendChild(c);
+      var ctx = c.getContext('2d');
+      var t0 = performance.now();
+      var drawAt = function (elapsed) { drawTlFrame(elapsed, ctx, expW); };
+      drawAt(0);
+      stream = c.captureStream(24);
+      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2200000 });
+      var chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      var stopped = new Promise(function (resolve) { rec.onstop = resolve; rec.onerror = resolve; });
+      rec.start();
+      var loop = function () {
+        var el = performance.now() - t0;
+        drawAt(el);
+        els.btnSaveVideo.textContent = '⏺ 타임랩스 만드는 중… ' + Math.min(RECORD_MS, el / 1000).toFixed(1) + 's';
+        if (el < RECORD_MS) requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+      await pause(RECORD_MS);
+      try { rec.stop(); } catch (e) {}
+      await stopped;
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      try { c.remove(); } catch (e) {}
+      if (!chunks.length) throw new Error('empty recording');
+      var baseType = mime.split(';')[0];
+      var blob = new Blob(chunks, { type: baseType });
+      clearVideoBlob();
+      state.videoBlob = blob;
+      state.videoMime = baseType;
+      state.videoUrl = URL.createObjectURL(blob);
+      state.videoExporting = false;
+      updateResultUI();
+      scheduleBroadcast();
+      attemptDownloadBlob(blob, videoName());
+      toast('🎬 타임랩스 영상이 준비됐어요! 저장되지 않으면 ⬇️ 타임랩스 저장 버튼을 눌러 주세요.');
+    } catch (err) {
+      console.warn('timelapse export failed', err);
+      state.videoExporting = false;
+      if (c && c.parentNode) c.remove();
+      if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+      updateResultUI();
+      toast('타임랩스 저장에 실패했어요. 💾 사진 저장을 이용해 주세요.');
+    }
+  }
+  function saveVideoFile() {
+    if (!state.videoBlob) { exportTimelapse(); return; }
+    attemptDownloadBlob(state.videoBlob, videoName());
+    toast('🎬 타임랩스 저장을 눌렀어요. 저장되지 않으면 공유하기를 이용해 주세요.');
+  }
+  async function shareVideo() {
+    if (!state.videoBlob) return;
+    var ok = await shareBlob(state.videoBlob, videoName());
+    if (!ok) toast('공유 시트를 열 수 없어요. ⬇️ 타임랩스 저장을 이용해 주세요.');
+  }
+
+  /* ============================================================
+     PeerJS · QR로 내 폰에 저장
+     ============================================================ */
+  var peer = null, peerId = null, peerStarting = false;
+  var conns = [];
+
+  function qrUrlFor(id) { return location.origin + location.pathname + '?get=' + encodeURIComponent(id); }
+  function setQrStatus(text, cls) {
+    els.qrStatus.textContent = text;
+    els.qrStatus.className = 'qr-status' + (cls ? ' ' + cls : '');
+  }
+  function openConns() { return conns.filter(function (c) { return c.open; }); }
+  function renderQR(id) {
+    var url = qrUrlFor(id);
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      els.qrTarget.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 12, scalable: true });
+    } catch (e) { console.warn('qr render failed', e); els.qrTarget.innerHTML = ''; }
+    els.qrUrl.textContent = url;
+  }
+  function updateQrUI() {
+    if (!state.resultReady) return;
+    var oc = openConns();
+    if (!oc.length) {
+      if (peerId) setQrStatus('📷 폰 카메라로 QR을 찍어 열면 사진이 바로 전송돼요!');
+      else if (peerStarting) setQrStatus('QR 만드는 중…');
+      return;
+    }
+    var done = oc.filter(function (c) { return c._done; }).length;
+    if (done === oc.length) setQrStatus('📱 ' + oc.length + '명 연결됨 · 전송 완료! 폰 화면에서 저장할 수 있어요.', 'ok');
+    else setQrStatus('📱 ' + oc.length + '명 연결됨 · 사진 보내는 중…');
+  }
+  function ensurePeer() {
+    if (!state.resultReady) return;
+    if (peer && peerId && !peer.destroyed) { updateQrUI(); return; }
+    if (peerStarting) return;
+    if (typeof Peer === 'undefined') {
+      setQrStatus('⚠️ QR 전송 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', 'warn');
+      return;
+    }
+    peerStarting = true;
+    setQrStatus('QR 만드는 중…');
+    els.qrTarget.innerHTML = '';
+    try {
+      var p = new Peer(null, { debug: 1 });
+      peer = p;
+      p.on('open', function (id) {
+        if (peer !== p) return;
+        peerStarting = false;
+        peerId = id;
+        renderQR(id);
+        updateQrUI();
+      });
+      p.on('connection', function (conn) {
+        conns.push(conn);
+        var cleanup = function () { conns = conns.filter(function (c) { return c !== conn; }); updateQrUI(); };
+        conn.on('open', function () { updateQrUI(); queueSend(conn); });
+        conn.on('close', cleanup);
+        conn.on('error', cleanup);
+        conn.on('data', function () {});
+      });
+      p.on('disconnected', function () { try { p.reconnect(); } catch (e) {} });
+      p.on('error', function (err) {
+        if (peer !== p) return;
+        if (err.type === 'unavailable-id') {
+          try { p.destroy(); } catch (e) {}
+          if (peer === p) { peer = null; peerId = null; }
+          peerStarting = false;
+          setTimeout(ensurePeer, 400);
+        } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
+          peerStarting = false;
+          setQrStatus('⚠️ QR 연결 서버에 잠시 문제가 있어요. [QR 새로고침]을 눌러 주세요.', 'warn');
+        } else {
+          console.warn('peer error', err.type, err);
+        }
+      });
+    } catch (e) {
+      peerStarting = false;
+      setQrStatus('⚠️ QR을 만들지 못했어요. [QR 새로고침]을 눌러 주세요.', 'warn');
+    }
+  }
+  function restartPeer() {
+    conns.forEach(function (c) { try { c.close(); } catch (e) {} });
+    conns = [];
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    peer = null; peerId = null; peerStarting = false;
+    els.qrUrl.textContent = '';
+    els.qrTarget.innerHTML = '';
+    ensurePeer();
+  }
+  function queueSend(conn) {
+    conn._q = (conn._q || Promise.resolve()).then(function () { return sendCurrentTo(conn); }).catch(function (e) { console.warn('send failed', e); });
+  }
+  async function sendBlob(conn, kind, blob) {
+    var buf = new Uint8Array(await blob.arrayBuffer());
+    conn.send({ t: 'start', kind: kind, size: buf.length, mime: blob.type || '' });
+    for (var off = 0; off < buf.length; off += CHUNK) {
+      if (!conn.open) return;
+      var slice = buf.subarray(off, Math.min(off + CHUNK, buf.length));
+      conn.send(slice.buffer.slice(slice.byteOffset, slice.byteOffset + slice.byteLength));
+      await pause(3);
+    }
+    conn.send({ t: 'end', kind: kind });
+  }
+  async function sendCurrentTo(conn) {
+    if (!conn.open) return;
+    conn._done = false; updateQrUI();
+    if (!state.photoBlob) return;
+    var hasVideo = !!state.videoBlob;
+    conn.send({ t: 'meta', hasPhoto: true, hasVideo: hasVideo, photoName: PHOTO_NAME, videoName: videoName(), videoMime: state.videoMime || '' });
+    await sendBlob(conn, 'photo', state.photoBlob);
+    if (hasVideo && state.videoBlob) await sendBlob(conn, 'video', state.videoBlob);
+    conn.send({ t: 'done' });
+    conn._done = true; updateQrUI();
+  }
+  var broadcastTimer = null;
+  function scheduleBroadcast() {
+    if (broadcastTimer) clearTimeout(broadcastTimer);
+    broadcastTimer = setTimeout(function () { openConns().forEach(queueSend); }, 350);
+  }
+
+  /* ============================================================
+     init (booth)
+     ============================================================ */
+  async function initBooth() {
+    try {
+      await Promise.all([document.fonts.load('40px Jua'), document.fonts.ready]);
+    } catch (e) {}
+    state.fontsReady = true;
+    try {
+      var logos = {
+        prime: await loadImg('prime_2027_logo.png'),
+        emblem: await loadImg('fsprime_emblem_gold.png')
+      };
+      state.logos = logos;
+    } catch (e) {
+      console.warn('logo load failed', e);
+      state.logos = { prime: new Image(), emblem: new Image() };
+    }
+    state.inited = true;
+    renderThemeThumbs();
+    applyMirrorUI();
+    updateResultUI();
+    fitStage();
+    drawPreview();
+
+    // listeners
+    els.btnShoot.addEventListener('click', function () { startShoot(); });
+    els.btnAlbum.addEventListener('click', function () { els.albumInput.click(); });
+    els.albumInput.addEventListener('change', onAlbumChange);
+    els.btnFlip.addEventListener('click', flipCamera);
+    els.btnMirror.addEventListener('click', function () {
+      state.mirror = !state.mirror;
+      applyMirrorUI();
+      updateResultUI();
+      if (state.resultReady) refreshResult(); else drawPreview();
+    });
+    els.btnSound.addEventListener('click', function () {
+      state.sound = !state.sound; updateResultUI();
+      if (state.sound) beep(980, 0.06, 0.05);
+    });
+    els.btnCancelShoot.addEventListener('click', function () {
+      if (state.shooting) cancelShoot();
+      else { stopCamera(); drawPreview(); updateResultUI(); }
+    });
+    els.viewTabs.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.tab') : null;
+      if (!b) return;
+      setView(b.getAttribute('data-view'));
+    });
+    els.btnSavePhoto.addEventListener('click', savePhoto);
+    els.btnSharePhoto.addEventListener('click', sharePhoto);
+    els.btnSaveVideo.addEventListener('click', saveVideoFile);
+    els.btnReRecord.addEventListener('click', function () { clearVideoBlob(); updateResultUI(); exportTimelapse(); });
+    els.btnRetake.addEventListener('click', function () { startShoot(); });
+    els.btnQrRestart.addEventListener('click', restartPeer);
+    els.layoutRow.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.layout-card') : null;
+      if (!b) return;
+      setLayout(b.getAttribute('data-layout'));
+    });
+
+    // responsive
+    var fitRaf = null;
+    function onResize() {
+      if (fitRaf) cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(function () { fitRaf = null; fitStage(); });
+    }
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', function () { setTimeout(fitStage, 200); setTimeout(fitStage, 600); });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(onResize).observe(els.stage);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (rafMode === 'live') ensureLoop(null);
+      } else {
+        if (state.cameraOn && !state.resultReady) ensureLoop('live');
+        else if (state.resultReady && state.view === 'timelapse' && hasTimelapse()) ensureLoop('tl');
+      }
+    });
+  }
+
+  /* ============================================================
+     receiver (?get=<peerId>)
+     ============================================================ */
+  function initReceiver(targetId) {
+    var app = $('app');
+    var recvView = $('recvView');
+    if (app) app.hidden = true;
+    recvView.hidden = false;
+
+    var rEls = {
+      status: $('recvStatus'), spinner: $('recvSpinner'), statusText: $('recvStatusText'),
+      progress: $('recvProgress'), bar: $('recvBar'), pct: $('recvPct'),
+      img: $('recvImg'), photoActions: $('recvPhotoActions'), savePhoto: $('recvSavePhoto'), sharePhoto: $('recvSharePhoto'),
+      videoWrap: $('recvVideoWrap'), video: $('recvVideo'), saveVideo: $('recvSaveVideo'),
+      error: $('recvError'), errorText: $('recvErrorText'), retry: $('recvRetry'), tip: $('recvTip')
+    };
+    var rPeer = null, rConn = null;
+    var rMeta = null, rCur = null;
+    var photoBlob = null, videoBlob = null, photoUrl = null, videoUrl = null;
+    var connTimer = null;
+
+    function setStatus(text, spinning) {
+      rEls.statusText.textContent = text;
+      rEls.spinner.hidden = !spinning;
+      rEls.status.hidden = false;
+    }
+    function showError(msg) {
+      rEls.error.hidden = false;
+      rEls.errorText.textContent = msg;
+      setStatus('연결에 문제가 생겼어요', false);
+      rEls.status.hidden = true;
+    }
+    function fmtBytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
+    function progress(got, size, label) {
+      rEls.progress.hidden = false;
+      var pct = size ? Math.min(100, Math.round(got / size * 100)) : 0;
+      rEls.bar.style.width = pct + '%';
+      rEls.pct.textContent = pct + '%';
+      setStatus((label || '사진을 받고 있어요…') + ' (' + fmtBytes(got) + ' / ' + fmtBytes(size) + ')', true);
+    }
+
+    function cleanup() {
+      if (connTimer) { clearTimeout(connTimer); connTimer = null; }
+      if (rConn) { try { rConn.close(); } catch (e) {} }
+      if (rPeer) { try { rPeer.destroy(); } catch (e) {} }
+      rConn = null; rPeer = null;
+      rMeta = null; rCur = null;
+    }
+
+    function connect() {
+      cleanup();
+      rEls.error.hidden = true;
+      rEls.progress.hidden = true;
+      rEls.tip.hidden = false;
+      photoBlob = null; videoBlob = null;
+      rEls.img.hidden = true; rEls.photoActions.hidden = true; rEls.videoWrap.hidden = true;
+      if (typeof Peer === 'undefined') { showError('인터넷에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'); return; }
+      setStatus('아이패드와 연결하는 중…', true);
+      try {
+        rPeer = new Peer();
+      } catch (e) { showError('연결을 시작하지 못했어요. 다시 시도해 주세요.'); return; }
+      rPeer.on('open', function () {
+        try { rConn = rPeer.connect(targetId, { reliable: true }); } catch (e) { showError('연결하지 못했어요. QR을 다시 찍어 주세요.'); return; }
+        rConn.on('open', function () {
+          setStatus('연결됐어요! 사진을 받고 있어요…', true);
+          connTimer = setTimeout(function () {
+            if (!photoBlob && !rCur) showError('사진이 오지 않아요. 아이패드 화면의 QR을 다시 찍어 주세요.');
+          }, 15000);
+        });
+        rConn.on('data', onData);
+        rConn.on('close', function () {
+          if (!photoBlob && !rEls.error.hidden === false) { /* noop */ }
+          if (!photoBlob) showError('연결이 끊어졌어요. QR을 다시 찍어 주세요.');
+        });
+        rConn.on('error', function () { if (!photoBlob) showError('연결 중 문제가 생겼어요. QR을 다시 찍어 주세요.'); });
+      });
+      rPeer.on('error', function (err) {
+        if (err.type === 'peer-unavailable') showError('아이패드 화면을 찾을 수 없어요. 아이패드에서 QR이 켜져 있는지 확인하고, QR을 다시 찍어 주세요.');
+        else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') showError('연결 서버에 문제가 있어요. 인터넷 상태를 확인하고 [다시 연결하기]를 눌러 주세요.');
+        else console.warn('recv peer error', err.type, err);
+      });
+      connTimer = setTimeout(function () {
+        if (!photoBlob) showError('응답이 없어요. 아이패드 화면의 QR을 다시 찍어 주세요.');
+      }, 18000);
+    }
+
+    function onData(data) {
+      var isBinary = (data instanceof ArrayBuffer) || ArrayBuffer.isView(data) ||
+        (typeof Blob !== 'undefined' && data instanceof Blob);
+      if (!isBinary && data && typeof data === 'object') {
+        if (data.t === 'meta') { rMeta = data; }
+        else if (data.t === 'start') {
+          rCur = { kind: data.kind, size: data.size, mime: data.mime, chunks: [], got: 0 };
+          progress(0, data.size, data.kind === 'video' ? '타임랩스 영상을 받고 있어요…' : '사진을 받고 있어요…');
+        } else if (data.t === 'end') {
+          finalizeCur();
+        } else if (data.t === 'done') {
+          setStatus('📸 전송 완료!', false);
+        }
+        return;
+      }
+      if (data instanceof ArrayBuffer) push(new Uint8Array(data));
+      else if (ArrayBuffer.isView(data)) push(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+      else if (data && typeof data.arrayBuffer === 'function') { data.arrayBuffer().then(function (b) { push(new Uint8Array(b)); }); }
+    }
+    function push(u8) {
+      if (!rCur) return;
+      rCur.chunks.push(u8);
+      rCur.got += u8.length;
+      progress(rCur.got, rCur.size, rCur.kind === 'video' ? '타임랩스 영상을 받고 있어요…' : '사진을 받고 있어요…');
+    }
+    function finalizeCur() {
+      if (!rCur) return;
+      var cur = rCur; rCur = null;
+      var type = cur.mime || (cur.kind === 'video' ? (rMeta && rMeta.videoMime) || 'video/mp4' : 'image/png');
+      var blob = new Blob(cur.chunks, { type: type });
+      rEls.progress.hidden = true;
+      if (cur.kind === 'video') {
+        videoBlob = blob;
+        if (videoUrl) URL.revokeObjectURL(videoUrl);
+        videoUrl = URL.createObjectURL(blob);
+        rEls.video.src = videoUrl;
+        rEls.videoWrap.hidden = false;
+        rEls.saveVideo.href = videoUrl;
+        rEls.saveVideo.download = (rMeta && rMeta.videoName) || 'FS_PRIME_2027_네컷_타임랩스.mp4';
+        rEls.tip.hidden = true;
+      } else {
+        photoBlob = blob;
+        if (photoUrl) URL.revokeObjectURL(photoUrl);
+        photoUrl = URL.createObjectURL(blob);
+        rEls.img.src = photoUrl;
+        rEls.img.hidden = false;
+        rEls.photoActions.hidden = false;
+        rEls.savePhoto.href = photoUrl;
+        rEls.savePhoto.download = (rMeta && rMeta.photoName) || 'FS_PRIME_2027_네컷.png';
+        rEls.tip.hidden = true;
+        if (rMeta && !rMeta.hasVideo) setStatus('📸 네컷이 도착했어요!', false);
+        else if (rMeta && rMeta.hasVideo) setStatus('📸 네컷 도착! 타임랩스 영상도 받는 중…', true);
+      }
+    }
+    rEls.sharePhoto.addEventListener('click', async function () {
+      if (!photoBlob) return;
+      try {
+        var f = new File([photoBlob], (rMeta && rMeta.photoName) || 'FS_PRIME_2027_네컷.png', { type: photoBlob.type || 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: '2027 프라임 신년회 네컷' });
+        else rEls.statusText.textContent = '이 브라우저는 공유를 지원하지 않아요. 💾 내 폰에 저장을 눌러 주세요.';
+      } catch (e) { if (!e || e.name !== 'AbortError') console.warn(e); }
+    });
+    rEls.saveVideo.addEventListener('click', async function (e) {
+      if (!videoBlob) return;
+      // Safari에서 download가 막히면 공유 시트로도 시도
+      e.preventDefault();
+      var name = (rMeta && rMeta.videoName) || 'FS_PRIME_2027_네컷_타임랩스.mp4';
+      try {
+        var f = new File([videoBlob], name, { type: videoBlob.type || 'video/mp4' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '2027 프라임 신년회 네컷 타임랩스' }); return; }
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+      var a = document.createElement('a'); a.href = videoUrl; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 30000);
+    });
+    rEls.retry.addEventListener('click', connect);
+
+    connect();
+  }
+
+  /* ---------- start ---------- */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBooth);
+  } else {
+    initBooth();
+  }
+})();
+</script>
+</body>
+</html>
