@@ -285,11 +285,35 @@
   .device-pill-dot { width: 9px; height: 9px; border-radius: 50%; background: #7CFFB2; box-shadow: 0 0 0 4px rgba(124, 255, 178, 0.18); }
   .device-pill b { font-size: 19px; font-weight: 900; color: #7CFFB2; font-variant-numeric: tabular-nums; margin: 0 1px; }
 
-  .timer-center {
+  .timer-body {
     flex: 1 1 auto; min-height: 0; position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 22px;
+  }
+  .timer-center {
+    flex: 1 1 auto; min-width: 0; min-height: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 6px 0;
   }
+  .timer-qr {
+    flex: 0 0 auto; align-self: center;
+    width: 284px; padding: 16px 20px 20px; border-radius: 22px;
+    background: var(--surface-soft); border: 1.5px solid var(--line-soft);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .timer-qr-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px 8px 13px; border-radius: 999px; white-space: nowrap;
+    background: var(--mint-bg); color: var(--mint-ink);
+    font-size: 16px; font-weight: 800; letter-spacing: -0.2px;
+  }
+  .timer-qr-label-icon { font-size: 17px; line-height: 1; }
+  .timer-qr-frame {
+    width: 244px; height: 244px; padding: 12px; flex: 0 0 auto;
+    background: #FFFFFF; border: 1.5px solid var(--line-soft); border-radius: 18px;
+    box-shadow: 0 8px 18px rgba(4, 28, 16, 0.08);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .timer-qr-frame img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px; }
   .timer-clock {
     font-size: clamp(170px, 17vw, 296px);
     line-height: 0.9; font-weight: 900; letter-spacing: -0.03em;
@@ -551,10 +575,18 @@
           <div class="timer-status" id="timer-status">시작 대기</div>
         </div>
       </div>
-      <div class="timer-center">
-        <div class="timer-clock" id="timer-clock">40:00</div>
-        <div class="timer-result" id="timer-result"></div>
-        <div class="timer-sub" id="timer-sub">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
+      <div class="timer-body">
+        <div class="timer-center">
+          <div class="timer-clock" id="timer-clock">40:00</div>
+          <div class="timer-result" id="timer-result"></div>
+          <div class="timer-sub" id="timer-sub">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
+        </div>
+        <aside class="timer-qr" aria-label="1쿼터 시작 QR">
+          <div class="timer-qr-label"><span class="timer-qr-label-icon">⚽</span>1쿼터 시작 QR</div>
+          <div class="timer-qr-frame">
+            <img src="stage1-qr.png" alt="1쿼터 시작 QR 코드">
+          </div>
+        </aside>
       </div>
       <div class="timer-foot">
         <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
