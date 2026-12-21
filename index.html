@@ -93,6 +93,51 @@
   }
   .qr-btn input { display: none; }
   .qr-fallback { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #CFE3D7; font-size: 12px; color: var(--muted); }
+  .qr-fallback b { display: inline-block; margin-bottom: 3px; font-size: 13px; }
+  /* ── 실시간 라이브 카메라 QR 스캐너 ── */
+  #qr-live-overlay {
+    position: fixed; inset: 0; z-index: 1005; background: #07130c; color: #FFFFFF;
+    display: flex; flex-direction: column; align-items: stretch;
+    animation: toFadeIn 0.2s ease-out;
+  }
+  .qr-live-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background: rgba(9, 34, 21, 0.96); border-bottom: 1.5px solid rgba(124,255,178,0.35);
+  }
+  .qr-live-title { font-size: 15px; font-weight: 800; color: #E6FFF1; }
+  .qr-live-close {
+    background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 12px; padding: 9px 14px; min-height: 44px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .qr-live-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #000; }
+  .qr-live-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .qr-live-frame {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(68vw, 300px); aspect-ratio: 1 / 1;
+    border: 3px solid #7CFFB2; border-radius: 20px;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.42), 0 0 22px rgba(124,255,178,0.45);
+    pointer-events: none;
+  }
+  .qr-live-bottom {
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    background: rgba(9, 34, 21, 0.96); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  }
+  .qr-live-status { font-size: 14px; font-weight: 800; color: #7CFFB2; line-height: 1.4; }
+  .qr-live-status.warn { color: #FFE066; }
+  .qr-live-hint { font-size: 12px; font-weight: 600; color: #A8D5BA; }
+  .qr-live-alt {
+    background: rgba(255,255,255,0.10); color: #FFFFFF; border: 1.5px solid rgba(255,255,255,0.42);
+    border-radius: 12px; padding: 10px 18px; min-height: 44px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .qr-live-fallback {
+    flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); text-align: center;
+  }
+  .qr-live-fallback-title { font-size: 18px; font-weight: 900; color: #FFFFFF; }
+  .qr-live-fallback-desc { font-size: 13px; font-weight: 600; color: #CBE8D7; line-height: 1.5; }
+  .qr-live-fallback .qr-btn { margin: 8px 0 2px; }
+  .qr-live-fallback .qr-live-alt { margin-top: 2px; }
   .hint-bar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 10px; }
   .hint-btn { background: #FFF8D6; border: 1.5px solid #E6B800; color: #6B4D00; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
   .hint-btn:disabled { background: #E9EFEA; border-color: #C9DFD2; color: #7C9285; cursor: not-allowed; }
@@ -370,24 +415,32 @@ let state = JSON.parse(localStorage.getItem("fsprime_esc_2027_v4") || "null") ||
 function save(){ localStorage.setItem("fsprime_esc_2027_v4", JSON.stringify(state)); }
 function norm(s){ return (s||"").replace(/[\s!！?？.,]/g,"").toLowerCase(); }
 
-/* ── 기본 카메라용 URL QR (?unlock=FSPRIME-STAGE-N) ──
-   QR 문자열이 "FSPRIME-STAGE-N"이든 "https://.../?unlock=FSPRIME-STAGE-N"이든
-   FSPRIME-STAGE-(\d+) 만 보고 같은 쿼터를 연다. */
+/* ── 기본 카메라용 URL QR (?u=N 초단축 / ?unlock=FSPRIME-STAGE-N) ──
+   QR 문자열이 "FSPRIME-STAGE-N", "https://.../?unlock=FSPRIME-STAGE-N",
+   "?u=N", "https://.../?u=N" 어느 것이든 같은 쿼터를 연다. */
 function parseStageFromText(s){
-  const m = String(s || "").trim().toUpperCase().match(/FSPRIME-STAGE-(\d+)/);
-  if(!m) return null;
-  const n = Number(m[1]);
-  return (n >= 1 && n <= 5) ? n : null;
+  const t = String(s || "").trim().toUpperCase();
+  const m = t.match(/FSPRIME-STAGE-(\d+)/);
+  if(m){
+    const n = Number(m[1]);
+    return (n >= 1 && n <= 5) ? n : null;
+  }
+  const q = t.match(/(?:^|[?&])U=([1-5])(?:$|[&#])/);
+  return q ? Number(q[1]) : null;
 }
 function clearUnlockParam(){
   try {
     const u = new URL(location.href);
-    if(!u.searchParams.has("unlock")) return;
-    u.searchParams.delete("unlock");
+    let changed = false;
+    if(u.searchParams.has("unlock")){ u.searchParams.delete("unlock"); changed = true; }
+    if(u.searchParams.has("u")){ u.searchParams.delete("u"); changed = true; }
+    if(!changed) return;
     history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
   } catch(e) {}
 }
-const initialUnlockParam = new URLSearchParams(location.search).get("unlock");
+const initialParams = new URLSearchParams(location.search);
+const initialU = initialParams.get("u");
+const initialUnlockParam = initialU ? ("?u=" + initialU) : (initialParams.get("unlock") || "");
 let pendingUnlockStage = parseStageFromText(initialUnlockParam);
 let freshUrlUnlockStage = null;
 function focusStageByQR(st){
@@ -820,10 +873,11 @@ function render(){
         </div>
         <h2 style="color:#FFFFFF;font-size:21px;margin:8px 0 6px;">FS PRIME 라커룸 입장!</h2>
         <p class="desc" style="color:#CBE8D7;">7명의 팀워크로 다섯 자물쇠를 뚫는 풋살 방탈출.<br>주장 <b style="color:#FFE066">수현</b>이 보여 주는 <b style="color:#FFFFFF">킥오프 QR</b>을 찍으면<br>휘슬과 함께 경기가 시작됩니다!</p>
-        <label class="qr-btn" style="background:#E6B800;color:#0D2E1D;box-shadow:0 6px 18px rgba(0,0,0,0.35);">📷 QR 찍고 킥오프!<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, 1)"></label>
+        <label class="qr-btn" style="background:#E6B800;color:#0D2E1D;box-shadow:0 6px 18px rgba(0,0,0,0.35);" onclick="return startQRScan(event, this, 1)">📷 QR 찍고 킥오프!<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, 1)"></label>
         <div id="qr-msg" class="msg" style="color:#FFE066"></div>
         <div class="qr-fallback" style="border-top-color:rgba(255,255,255,0.2);color:#A8D5BA;">
-          인식이 안 될 때는 QR 아래 입장 코드 입력
+          <b style="color:#FFE066;">입장코드는 수현에게 문의해 주세요!</b><br>
+          인식이 안 될 때는 아래에 입장코드를 직접 입력하세요
           <div class="ans-row" style="margin-top:6px">
             <input class="ans-in" id="qr-code-in" placeholder="입장 코드 입력" style="background:rgba(255,255,255,0.95);color:#102419;">
             <button class="go-btn" style="background:#26A65B;" onclick="unlockByCode(1)">입장</button>
@@ -847,10 +901,11 @@ function render(){
         <div style="font-size:12px;font-weight:800;margin-bottom:4px;">${spot.icon} ${spot.title}</div>
         <div style="font-size:13px;font-weight:700;line-height:1.45;">"${spot.text}"</div>
       </div>` : ""}
-      <label class="qr-btn">📷 ${st}쿼터 QR 찍기<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, ${st})"></label>
+      <label class="qr-btn" onclick="return startQRScan(event, this, ${st})">📷 ${st}쿼터 QR 찍기<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, ${st})"></label>
       <div id="qr-msg" class="msg"></div>
       <div class="qr-fallback">
-        인식이 안 될 때는 QR 아래 입장 코드 입력
+        <b style="color:#8A5A00;">입장코드는 수현에게 문의해 주세요!</b><br>
+        인식이 안 될 때는 아래에 입장코드를 직접 입력하세요
         <div class="ans-row" style="margin-top:6px">
           <input class="ans-in" id="qr-code-in" placeholder="입장 코드 입력">
           <button class="go-btn" onclick="unlockByCode(${st})">확인</button>
@@ -1096,7 +1151,232 @@ function unlockByCode(st){
     m.innerText = "입장 코드가 맞지 않아요!";
   }
 }
+/* ── 실시간 라이브 카메라 QR 스캐너 (getUserMedia + BarcodeDetector/jsQR) ──
+   QR 버튼을 누르면 인라인 <video> 뷰파인더를 띄우고, 셔터 없이 QR이 보이자마자
+   자동 인식 → 카메라 정지 → unlockStage(st). 카메라를 못 쓰면(권한 거절·미니앱 웹뷰 등)
+   기존 <input type="file" capture="environment"> 사진 업로드로 자동 전환한다. */
+let qrScan = null;
+let qrLiveBlocked = false;
+
+function stopLiveQRScanner(){
+  const s = qrScan;
+  if(!s) return;
+  qrScan = null;
+  try { if(s.raf) cancelAnimationFrame(s.raf); } catch(e) {}
+  try { if(s.stream) s.stream.getTracks().forEach(t => { try { t.stop(); } catch(e) {} }); } catch(e) {}
+  try { if(s.video){ s.video.pause(); s.video.srcObject = null; } } catch(e) {}
+  try { if(s.overlay && s.overlay.parentNode) s.overlay.parentNode.removeChild(s.overlay); } catch(e) {}
+  try { document.body.style.overflow = s.prevOverflow || ""; } catch(e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  // 다른 앱으로 갈 때 카메라 스트림만 정지 (사진 업로드용 입력이 든 fallback 화면은 유지)
+  if(document.hidden && qrScan && qrScan.stream) stopLiveQRScanner();
+});
+window.addEventListener("pagehide", stopLiveQRScanner);
+
+function startQRScan(ev, labelEl, st){
+  const input = labelEl ? labelEl.querySelector('input[type="file"]') : document.querySelector("#stage-root input[type=file]");
+  const md = navigator.mediaDevices;
+  if(qrLiveBlocked || !md || typeof md.getUserMedia !== "function"){
+    // 카메라를 못 쓰면(미니앱 웹뷰 등) 원래대로 <label>의 기본 동작으로
+    // 숨겨진 <input type="file" capture="environment"> 사진 촬영/선택창이 바로 열린다.
+    qrLiveBlocked = true;
+    return true;
+  }
+  if(ev) ev.preventDefault();
+  openLiveQRScanner(st, input);
+  return false;
+}
+
+async function openLiveQRScanner(st, fileInput){
+  stopLiveQRScanner();
+  const overlay = document.createElement("div");
+  overlay.id = "qr-live-overlay";
+  overlay.innerHTML = `
+    <div class="qr-live-top">
+      <div class="qr-live-title">📷 ${st}쿼터 QR을 비춰 주세요</div>
+      <button type="button" class="qr-live-close" id="qr-live-close">✕ 닫기</button>
+    </div>
+    <div class="qr-live-stage">
+      <video id="qr-live-video" playsinline muted autoplay></video>
+      <div class="qr-live-frame"></div>
+    </div>
+    <div class="qr-live-bottom">
+      <div class="qr-live-status" id="qr-live-status">카메라 여는 중...</div>
+      <div class="qr-live-hint">QR이 가이드 안에 비치면 셔터 없이 자동으로 인식돼요!</div>
+      <button type="button" class="qr-live-alt" id="qr-live-alt">🖼️ 사진으로 올리기</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  const video = overlay.querySelector("#qr-live-video");
+  const statusEl = overlay.querySelector("#qr-live-status");
+  const sess = {
+    st, overlay, video, statusEl, fileInput,
+    stream: null, raf: 0, canvas: null, crop: null, detector: undefined,
+    busy: false, last: 0, pauseUntil: 0, wrongKey: "", wrongAt: 0,
+    prevOverflow: document.body.style.overflow
+  };
+  qrScan = sess;
+  document.body.style.overflow = "hidden";
+  overlay.querySelector("#qr-live-close").addEventListener("click", stopLiveQRScanner);
+  overlay.querySelector("#qr-live-alt").addEventListener("click", () => {
+    // 보조 링크: 지금 연 카메라를 닫고 기존 사진 선택/촬영 입력을 연다
+    const inp = (fileInput && document.body.contains(fileInput)) ? fileInput : document.querySelector("#stage-root input[type=file]");
+    const m = document.getElementById("qr-msg");
+    if(m){ m.className = "msg"; m.innerText = "사진을 고르면 QR을 읽어서 열어 드릴게요!"; }
+    stopLiveQRScanner();
+    if(inp) inp.click();
+  });
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+  } catch(err) {
+    qrLiveBlocked = true;
+    if(qrScan === sess) showLiveQRFallback(sess, err);
+    return;
+  }
+  if(qrScan !== sess){
+    try { stream.getTracks().forEach(t => { try { t.stop(); } catch(e) {} }); } catch(e) {}
+    return;
+  }
+  sess.stream = stream;
+  try {
+    video.srcObject = stream;
+    await video.play();
+  } catch(e) {}
+  if(qrScan !== sess) return;
+  statusEl.innerText = "QR을 찾고 있어요... 가이드 안에 비춰 주세요";
+  sess.raf = requestAnimationFrame(qrLiveTick);
+}
+
+function showLiveQRFallback(sess, err){
+  const st = sess.st;
+  const denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+  try { if(sess.video){ sess.video.pause(); sess.video.srcObject = null; } } catch(e) {}
+  sess.overlay.innerHTML = `
+    <div class="qr-live-fallback">
+      <div style="font-size:42px;line-height:1;">📷</div>
+      <div class="qr-live-fallback-title">${denied ? "카메라 권한이 없어요" : "이 곳에서는 실시간 카메라를 열 수 없어요"}</div>
+      <div class="qr-live-fallback-desc">대신 <b>사진으로 찍어 올리면</b> QR을 읽어서 바로 열어 드릴게요!</div>
+      <label class="qr-btn">📷 사진으로 찍어 올리기<input type="file" accept="image/*" capture="environment" onchange="scanQR(this, ${st})"></label>
+      <button type="button" class="qr-live-alt" id="qr-live-fb-close">닫기</button>
+    </div>`;
+  const c = sess.overlay.querySelector("#qr-live-fb-close");
+  if(c) c.addEventListener("click", stopLiveQRScanner);
+  // 자동으로 사진 선택 창을 한 번 열어 본다 (브라우저가 막으면 버튼을 누르면 된다)
+  setTimeout(() => {
+    if(qrScan !== sess) return;
+    try {
+      const lb = sess.overlay.querySelector("label.qr-btn");
+      if(lb) lb.click();
+    } catch(e) {}
+  }, 80);
+}
+
+function createBarcodeDetector(){
+  try {
+    if(typeof window.BarcodeDetector !== "function") return null;
+    return new window.BarcodeDetector({ formats: ["qr_code"] });
+  } catch(e) { return null; }
+}
+
+function drawFrameTo(cv, v, sx, sy, sw, sh, maxDim){
+  let w = sw, h = sh;
+  if(maxDim && Math.max(w, h) > maxDim){
+    const r = maxDim / Math.max(w, h);
+    w = Math.round(w * r); h = Math.round(h * r);
+  }
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+  return cv;
+}
+
+async function decodeLiveQRFrame(s){
+  const v = s.video;
+  const vw = v.videoWidth, vh = v.videoHeight;
+  if(!s.canvas){ s.canvas = document.createElement("canvas"); s.crop = document.createElement("canvas"); }
+  const full = drawFrameTo(s.canvas, v, 0, 0, vw, vh, 640);
+  // 1) BarcodeDetector 우선
+  if(s.detector === undefined) s.detector = createBarcodeDetector();
+  if(s.detector){
+    try {
+      const codes = await s.detector.detect(full);
+      if(codes && codes.length){
+        for(const c of codes){ if(c && c.rawValue) return c.rawValue; }
+      }
+    } catch(e) { s.detector = null; }
+  }
+  // 2) jsQR — 전체 프레임
+  if(window.jsQR){
+    try {
+      const id = full.getContext("2d").getImageData(0, 0, full.width, full.height);
+      const r = jsQR(id.data, full.width, full.height, { inversionAttempts: "dontInvert" });
+      if(r && r.data) return r.data;
+    } catch(e) {}
+  }
+  // 3) jsQR — 중앙 크롭(가이드 박스 안쪽을 더 크게)
+  const cw = Math.round(vw * 0.62), ch = Math.round(vh * 0.62);
+  const crop = drawFrameTo(s.crop, v, Math.round((vw - cw) / 2), Math.round((vh - ch) / 2), cw, ch, 640);
+  if(window.jsQR){
+    try {
+      const id2 = crop.getContext("2d").getImageData(0, 0, crop.width, crop.height);
+      const r2 = jsQR(id2.data, crop.width, crop.height, { inversionAttempts: "dontInvert" });
+      if(r2 && r2.data) return r2.data;
+    } catch(e) {}
+  }
+  return null;
+}
+
+function qrLiveTick(ts){
+  const s = qrScan;
+  if(!s) return;
+  s.raf = requestAnimationFrame(qrLiveTick);
+  if(s.busy) return;
+  const now = (typeof ts === "number") ? ts : performance.now();
+  if(now < s.pauseUntil) return;
+  if(now - s.last < 100) return;
+  const v = s.video;
+  if(!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
+  s.last = now;
+  s.busy = true;
+  decodeLiveQRFrame(s).then(text => {
+    s.busy = false;
+    if(qrScan !== s) return;
+    if(text) handleLiveQRText(s, text);
+  }).catch(() => { s.busy = false; });
+}
+
+function handleLiveQRText(s, text){
+  const got = parseStageFromText(text);
+  if(got === s.st){
+    const st = s.st;
+    stopLiveQRScanner();
+    unlockStage(st);
+    return;
+  }
+  const now = performance.now();
+  const key = String(text).slice(0, 120);
+  if(s.wrongKey === key && now - s.wrongAt < 2500) return;
+  s.wrongKey = key; s.wrongAt = now;
+  s.pauseUntil = now + 2200;
+  s.statusEl.classList.add("warn");
+  s.statusEl.innerText = got
+    ? ("앗, 이건 " + got + "쿼터용 QR이에요! 지금은 " + s.st + "쿼터 QR을 비춰 주세요.")
+    : ("앗, 이건 " + s.st + "쿼터용 QR이 아니에요! 다른 QR을 찾아 주세요.");
+  setTimeout(() => {
+    if(qrScan !== s) return;
+    s.statusEl.classList.remove("warn");
+    s.statusEl.innerText = "QR을 찾고 있어요... 가이드 안에 비춰 주세요";
+  }, 2200);
+}
+
 function scanQR(input, st){
+  stopLiveQRScanner();
   const file = input.files && input.files[0];
   if(!file) return;
   const m = document.getElementById("qr-msg");
