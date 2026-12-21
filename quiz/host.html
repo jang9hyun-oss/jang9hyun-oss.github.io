@@ -276,6 +276,7 @@
   body.cover .stage-tabs,
   body.cover .side-card { display: none; }
   body.cover .main-card {
+    position: relative;
     flex: 1;
     justify-content: center;
     border-color: rgba(245, 196, 81, 0.35);
@@ -287,15 +288,8 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 18px;
     padding: 34px 10px;
     min-height: 56vh;
-  }
-  .cover-kicker {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.35em;
-    color: var(--gold);
   }
   .cover-title {
     margin: 0;
@@ -309,8 +303,26 @@
     background-clip: text;
     color: transparent;
   }
-  .cover-rule { width: 64px; height: 4px; border-radius: 999px; background: var(--gold); }
-  .cover-sub { margin: 0; font-size: clamp(16px, 2vw, 22px); font-weight: 800; color: var(--text); }
+  .cover-next {
+    position: absolute;
+    right: 36px;
+    bottom: 28px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    opacity: 0.85;
+    cursor: pointer;
+    transition: opacity 120ms ease, color 120ms ease;
+  }
+  .cover-next:hover { opacity: 1; color: #FFE7A3; text-decoration: underline; text-underline-offset: 4px; }
+  .cover-next:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
+  .cover-next:active { transform: scale(0.98); }
   .btn-xl {
     padding: 18px 42px;
     font-size: 22px;
@@ -701,12 +713,9 @@ function render() {
   if (state.stage === "title") {
     main.innerHTML = `
       <div class="cover-wrap">
-        <div class="cover-kicker">FS PRIME · NEW YEAR PARTY</div>
         <h1 class="cover-title">2027 프라임 신년회</h1>
-        <div class="cover-rule"></div>
-        <p class="cover-sub">⚽ 2부 퀴즈</p>
-        <button class="btn btn-gold btn-xl" onclick="jumpStage('qr', 0)">다음 →</button>
       </div>
+      <button class="cover-next" onclick="jumpStage('qr', 0)">다음</button>
     `;
   } else if (state.stage === "qr") {
     main.innerHTML = `
