@@ -39,7 +39,7 @@
     position: relative; overflow: hidden;
     background: rgba(11, 38, 24, 0.78);
     border: 2px solid rgba(255,255,255,0.32);
-    border-radius: 20px; padding: 16px 16px 14px; color: #FFFFFF; margin-bottom: 12px;
+    border-radius: 20px; padding: 10px 12px 12px; color: #FFFFFF; margin-bottom: 12px;
     box-shadow: 0 12px 28px rgba(0,0,0,0.35);
   }
   .pitch-svg {
@@ -47,15 +47,8 @@
     background: linear-gradient(90deg, #165B37 0%, #1F7347 50%, #165B37 100%);
     border: 1.5px solid rgba(255,255,255,0.55);
   }
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32);
-    color: #E3FFEF; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-  }
-  .hero h1 { font-size: 20px; margin: 8px 0 4px; font-weight: 800; letter-spacing: -0.3px; }
-  .hero p { font-size: 12.5px; margin: 0; color: #CBE8D7; line-height: 1.45; }
   .progress-bar {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 0;
   }
   .step-pill {
     text-align: center; padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 700;
@@ -324,12 +317,9 @@
       <path d="M392,25 A20,20 0 0,0 392,65" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
       <!-- soccer ball & players -->
       <circle cx="200" cy="45" r="6" fill="#fff" stroke="#102419" stroke-width="1.5"/>
-      <text x="112" y="50" font-size="11" font-weight="800" fill="#FFE97D" text-anchor="middle">FS PRIME</text>
-      <text x="288" y="50" font-size="11" font-weight="800" fill="#E3FFEF" text-anchor="middle">OHOO ARENA</text>
+      <text x="112" y="50.5" font-size="13" font-weight="800" fill="#FFE97D" text-anchor="middle">FS PRIME</text>
+      <text x="297" y="50.5" font-size="13" font-weight="800" fill="#E3FFEF" text-anchor="middle" letter-spacing="-0.5">숨겨진 보물을 찾아라!</text>
     </svg>
-    <div class="hero-badge">⚽ FS PRIME 신년회 · 풋살 방탈출</div>
-    <h1>OHOO ARENA 5단계 작전</h1>
-    <p><b>숨겨진 보물을 찾아라!</b><br>민경 · 성연 · 민정 · 연주 · 영원 · 다은 · 홍인 (7인 협력)</p>
     <div class="progress-bar" id="prog"></div>
   </div>
   <div id="stage-root"></div>
