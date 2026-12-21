@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>😈 악당 영준을 물리쳐라! · 2부 퀴즈 | FS PRIME</title>
+<title>FS PRIME 2부 · 참가자 화면</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="quiz-data.js"></script>
 <style>
   :root {
     --bg: #0D0F14;
@@ -13,27 +16,23 @@
     --gold-soft: rgba(245, 196, 81, 0.14);
     --text: #F5F6F8;
     --muted: #9AA3B2;
-    --kakao-bg: #BACEE0;
-    --kakao-mine: #FEE500;
-    --kakao-other: #FFFFFF;
     --green: #22C55E;
     --red: #EF4444;
-    --blue: #60A5FA;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     word-break: keep-all;
     -webkit-tap-highlight-color: transparent;
   }
   .wrap {
-    max-width: 520px;
+    max-width: 480px;
     margin: 0 auto;
     min-height: 100dvh;
-    padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+    padding: 16px 14px calc(32px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -44,22 +43,14 @@
     justify-content: space-between;
     padding: 4px 2px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .brand { font-size: 14px; font-weight: 800; color: var(--gold); }
+  .me-pill {
+    font-size: 12.5px;
     font-weight: 800;
-    font-size: 14px;
-    color: var(--gold);
-    letter-spacing: 0.02em;
-  }
-  .step-pill {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 10px;
+    padding: 6px 12px;
     border-radius: 999px;
     background: var(--surface-2);
-    color: var(--muted);
+    color: var(--text);
   }
   .card {
     background: var(--surface);
@@ -67,258 +58,89 @@
     border-radius: 20px;
     padding: 20px 16px;
   }
-  .hero-badge {
+  .badge {
     display: inline-block;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     padding: 4px 10px;
     border-radius: 999px;
     background: var(--gold-soft);
     color: var(--gold);
     margin-bottom: 10px;
   }
-  h1 {
-    margin: 0 0 8px;
-    font-size: 23px;
-    font-weight: 800;
-    line-height: 1.25;
-  }
-  h2 {
-    margin: 0 0 8px;
-    font-size: 18px;
-    font-weight: 800;
-    line-height: 1.35;
-  }
-  .desc {
-    margin: 0;
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.55;
-  }
+  h1 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+  h2 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+  .desc { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
   .input-box {
     width: 100%;
     margin-top: 14px;
-    padding: 13px 14px;
+    padding: 14px;
     border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.14);
     background: var(--surface-2);
     color: var(--text);
-    font-size: 15px;
+    font-size: 16px;
     font-family: inherit;
     outline: none;
   }
   .input-box:focus { border-color: var(--gold); }
   .btn {
     width: 100%;
-    min-height: 48px;
+    min-height: 50px;
     border: none;
     border-radius: 14px;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
     cursor: pointer;
-    transition: transform 120ms ease, opacity 150ms ease;
   }
   .btn:active { transform: scale(0.98); }
   .btn-gold { background: var(--gold); color: #111214; }
-  .btn-dark { background: var(--surface-2); color: var(--text); }
-  .btn:disabled { opacity: 0.4; cursor: default; }
-
-  .stage-nav {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .stage-btn {
-    min-height: 40px;
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    background: var(--surface-2);
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .stage-btn.active {
-    background: var(--gold-soft);
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-
-  /* KakaoTalk mockup */
-  .kakao-room {
-    background: var(--kakao-bg);
-    border-radius: 18px;
-    padding: 14px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    color: #191919;
-  }
-  .kakao-date {
-    align-self: center;
-    font-size: 11px;
-    font-weight: 600;
-    color: #FFFFFF;
-    background: rgba(0, 0, 0, 0.18);
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 2px;
-  }
-  .msg-row {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
-  }
-  .msg-row.selectable { cursor: pointer; }
-  .msg-sender {
-    font-size: 12px;
-    font-weight: 700;
-    color: #2B3645;
-    margin-left: 4px;
-  }
-  .msg-bubble {
-    max-width: 88%;
-    background: var(--kakao-other);
-    color: #111214;
-    padding: 9px 13px;
-    border-radius: 14px;
-    border-top-left-radius: 4px;
-    font-size: 14px;
-    line-height: 1.45;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    border: 2px solid transparent;
-    transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
-  }
-  .msg-row.mine { align-items: flex-end; }
-  .msg-row.mine .msg-sender { margin-left: 0; margin-right: 4px; }
-  .msg-row.mine .msg-bubble {
-    background: var(--kakao-mine);
-    border-top-left-radius: 14px;
-    border-top-right-radius: 4px;
-  }
-  .msg-row.picked .msg-bubble {
-    border-color: #111214;
-    background: #FFF6CC;
-    transform: scale(1.01);
-  }
-  .msg-row.correct-mark .msg-bubble {
-    border-color: var(--green);
-    background: #DCFCE7;
-  }
-  .msg-row.wrong-mark .msg-bubble {
-    border-color: var(--red);
-    background: #FEE2E2;
-  }
-
   .pick-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
     margin-top: 12px;
   }
   .pick-btn {
-    min-height: 46px;
-    padding: 8px 10px;
-    border-radius: 12px;
+    min-height: 58px;
+    padding: 10px;
+    border-radius: 14px;
     border: 1.5px solid rgba(255,255,255,0.14);
     background: var(--surface-2);
     color: var(--text);
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 140ms ease;
-  }
-  .pick-btn.active {
-    border-color: var(--gold);
-    background: var(--gold-soft);
-    color: var(--gold);
-  }
-  .pick-btn.correct-btn {
-    border-color: var(--green);
-    background: rgba(34, 197, 94, 0.18);
-    color: #86EFAC;
-  }
-  .pick-btn.wrong-btn {
-    border-color: var(--red);
-    background: rgba(239, 68, 68, 0.18);
-    color: #FCA5A5;
-  }
-
-  .feedback {
-    margin-top: 14px;
-    padding: 14px;
-    border-radius: 14px;
-    font-size: 13.5px;
-    line-height: 1.55;
-  }
-  .feedback.ok {
-    background: rgba(34, 197, 94, 0.14);
-    border: 1px solid rgba(34, 197, 94, 0.4);
-  }
-  .feedback.no {
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.4);
-  }
-  .feedback.info {
-    background: rgba(96, 165, 250, 0.14);
-    border: 1px solid rgba(96, 165, 250, 0.4);
-  }
-  .feedback-title {
-    font-weight: 800;
-    font-size: 15px;
-    margin-bottom: 4px;
-  }
-
-  .mystery-box {
-    background: var(--surface-2);
-    border-radius: 16px;
-    padding: 16px;
-    font-size: 14.5px;
-    line-height: 1.65;
-    color: var(--text);
-  }
-  .blind-quote {
-    background: var(--kakao-bg);
-    border-radius: 16px;
-    padding: 18px 14px;
-    text-align: center;
-  }
-  .blind-bubble {
-    display: inline-block;
-    background: #FFFFFF;
-    color: #111214;
-    padding: 11px 16px;
-    border-radius: 16px;
     font-size: 16px;
-    font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    font-weight: 800;
+    cursor: pointer;
   }
+  .pick-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+  .pick-btn:disabled { opacity: 0.7; cursor: default; }
 
-  .score-big {
-    font-size: 40px;
-    font-weight: 900;
-    color: var(--gold);
-    margin: 8px 0 4px;
+  .result-box {
+    padding: 22px 16px;
+    border-radius: 18px;
+    text-align: center;
+    margin-bottom: 14px;
   }
-  .summary-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 14px 0;
-  }
-  .summary-item {
+  .result-box.ok { background: rgba(34, 197, 94, 0.16); border: 1.5px solid rgba(34, 197, 94, 0.5); }
+  .result-box.no { background: rgba(239, 68, 68, 0.16); border: 1.5px solid rgba(239, 68, 68, 0.5); }
+  .result-box.wait { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); }
+  .result-emoji { font-size: 38px; margin-bottom: 6px; }
+  .result-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+  .result-sub { font-size: 13.5px; color: var(--muted); }
+
+  .rank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .rank-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 13px;
+    padding: 11px 14px;
     border-radius: 12px;
     background: var(--surface-2);
-    font-size: 13.5px;
+    font-size: 14px;
   }
+  .rank-row.me { border: 1.5px solid var(--gold); background: var(--gold-soft); }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -326,446 +148,203 @@
 <div class="wrap">
   <header class="header">
     <div class="brand">⚽ FS PRIME · 2부 퀴즈</div>
-    <div class="step-pill" id="stepPill">대기</div>
+    <div class="me-pill" id="mePill">입장 전</div>
   </header>
 
-  <div class="stage-nav hidden" id="stageNav">
-    <button class="stage-btn" data-jump="s1">1. 가짜 회원</button>
-    <button class="stage-btn" data-jump="s2">2. 바다거북</button>
-    <button class="stage-btn" data-jump="s3">3. 빅데이터</button>
-  </div>
-
-  <!-- Start Screen -->
-  <section id="screenStart" class="card">
-    <span class="hero-badge">😈 악당 영준을 물리쳐라!</span>
-    <h1>FS PRIME 2부<br>추리 &amp; 퀴즈 대결</h1>
-    <p class="desc">
-      <b>스테이지 1</b> · 단톡방 가짜 회원 찾기 (4문제)<br>
-      <b>스테이지 2</b> · 극악 FS PRIME 바다거북스프 (4문제)<br>
-      <b>스테이지 3</b> · 단톡방 빅데이터 &amp; 말투 맞히기 (8문제)
-    </p>
-    <input id="playerName" class="input-box" type="text" placeholder="내 이름 (예: 수현)" maxlength="12">
-    <button id="btnStart" class="btn btn-gold" style="margin-top:12px;">2부 퀴즈 시작하기</button>
+  <section id="joinCard" class="card">
+    <span class="badge">😈 악당 영준을 물리쳐라!</span>
+    <h1>내 이름으로 입장하기</h1>
+    <p class="desc">문제는 큰 화면(노트북)을 보고, 내 폰에서는 정답만 빠르게 눌러 주세요!</p>
+    <input id="nameInput" class="input-box" type="text" placeholder="이름 입력 (예: 민경, 홍인)" maxlength="12">
+    <button id="btnJoin" class="btn btn-gold" style="margin-top:12px;">입장하기</button>
   </section>
 
-  <!-- Stage 1: Fake Member -->
-  <section id="screenS1" class="card hidden">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <span class="hero-badge" id="s1Badge" style="margin:0;">스테이지 1 · 1/4</span>
-      <span style="font-size:12.5px;color:var(--muted);" id="s1Topic"></span>
-    </div>
-    <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">
-      실제 대화 속 <b>AI가 쓴 가짜 카톡 1개</b>를 찾아 눌러 주세요!
-    </p>
-    <div class="kakao-room" id="kakaoRoom"></div>
-    <div class="pick-grid" id="s1Grid"></div>
-    <div id="s1Feedback" class="feedback hidden"></div>
-    <button id="s1Submit" class="btn btn-gold" style="margin-top:14px;" disabled>이 멤버 지목하기</button>
-    <button id="s1Next" class="btn btn-gold hidden" style="margin-top:14px;">다음 문제 →</button>
-  </section>
-
-  <!-- Stage 2: Turtle Soup -->
-  <section id="screenS2" class="card hidden">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <span class="hero-badge" id="s2Badge" style="margin:0;">스테이지 2 · 1/4</span>
-      <span style="font-size:12.5px;color:var(--muted);" id="s2Topic"></span>
-    </div>
-    <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">
-      다 같이 말로 <b>"예 / 아니오"</b> 질문을 던지며 진실을 추리하세요!
-    </p>
-    <div class="mystery-box" id="s2Story"></div>
-    <div id="s2Truth" class="feedback info hidden"></div>
-    <button id="s2Reveal" class="btn btn-dark" style="margin-top:14px;">🔐 출제자용 정답 · 진실 보기</button>
-    <button id="s2Next" class="btn btn-gold" style="margin-top:8px;">다음 문제 →</button>
-  </section>
-
-  <!-- Stage 3: Big Data & Blind Quote -->
-  <section id="screenS3" class="card hidden">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <span class="hero-badge" id="s3Badge" style="margin:0;">스테이지 3 · 1/8</span>
-      <span style="font-size:12.5px;color:var(--muted);" id="s3Points">10점</span>
-    </div>
-    <h2 id="s3Question"></h2>
-    <div id="s3Visual" style="margin:12px 0;"></div>
-    <div class="pick-grid" id="s3Grid"></div>
-    <div id="s3Feedback" class="feedback hidden"></div>
-    <button id="s3Submit" class="btn btn-gold" style="margin-top:14px;" disabled>정답 제출하기</button>
-    <button id="s3Next" class="btn btn-gold hidden" style="margin-top:14px;">다음 문제 →</button>
-  </section>
-
-  <!-- Result Screen -->
-  <section id="screenResult" class="card hidden" style="text-align:center;">
-    <span class="hero-badge">🏆 2부 퀴즈 최종 성적</span>
-    <h1 id="resTitle" style="margin-bottom:2px;"></h1>
-    <div class="score-big" id="resScore"></div>
-    <p class="desc" id="resDesc"></p>
-    <div class="summary-list" id="resList" style="text-align:left;"></div>
-    <button id="btnRetry" class="btn btn-dark">처음부터 다시 풀기</button>
-  </section>
+  <section id="playCard" class="card hidden"></section>
 </div>
 
 <script>
-const S1_DATA = [
-  {
-    topic: "👑 민첩한 공주 사건",
-    date: "2026년 1월 23일 · FS PRIME 잡담방",
-    answer: "이다은",
-    reason: "실제 다은 님 대사는 \"그 민첩한 사람이 저희 프라임 소속이라니\"였어요! '~감다', '~네여🥺'는 AI가 만든 가짜!",
-    candidates: ["김홍인", "이다은", "장소현", "이영원"],
-    messages: [
-      { sender: "장수현", text: "내가 짱이다!!!!!!!!!", mine: true, selectable: false },
-      { sender: "김홍인", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", selectable: true },
-      { sender: "이다은", text: "역시 주장님 손가락은 못 따라감다... 프라임의 자랑이네여🥺", selectable: true },
-      { sender: "장소현", text: "민첩한 공주 ㅋㅋㅋㅋ", selectable: true },
-      { sender: "이영원", text: "공주 계좌로 쏴드릴게요", selectable: true }
-    ]
-  },
-  {
-    topic: "🎥 AI 카메라 하이라이트",
-    date: "2026년 4월 27일 · FS PRIME 잡담방",
-    answer: "김민경",
-    reason: "실제 민경 님 대사는 \"오와 너무좋아보인다\"였어요! '~~~~ 🥳🥳'는 AI가 과하게 붙인 가짜!",
-    candidates: ["어민정", "김홍인", "이영원", "김민경", "이다은"],
-    messages: [
-      { sender: "어민정", text: "영상이 좀 많죸ㅋㅋㅋ 하이치즈에서 보내준 AI 카메라 영상 하이라이트 공유함당~", selectable: true },
-      { sender: "김홍인", text: "오 너무신기하가", selectable: true },
-      { sender: "이영원", text: "넘재밌다 또가고싶아요,,,", selectable: true },
-      { sender: "김민경", text: "오와 우리 진짜 잘뛰는거처럼 나온다아~~~~ 🥳🥳", selectable: true },
-      { sender: "이다은", text: "영상 다시보니까 재밌다....^-^", selectable: true }
-    ]
-  },
-  {
-    topic: "🏟️ 구장 예약자 실명 노출",
-    date: "2026년 6월 10일 · FS PRIME 잡담방",
-    answer: "장소현",
-    reason: "실제 소현 님 대사는 \"다은언니도 미팅전에 대관대기조하느라 수고했어요옹🤩😻\"였어요! '햇는데ㅜㅜ'는 AI의 함정!",
-    candidates: ["이다은", "김홍인", "김민경", "장소현"],
-    messages: [
-      { sender: "이다은", text: "실패하고 홈페이지 돌아갔는데 프*임 김*경 님꼐서 예약해주셨다고 떠서", selectable: true },
-      { sender: "김홍인", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", selectable: true },
-      { sender: "김민경", text: "누군지 다알겠따", selectable: true },
-      { sender: "장소현", text: "저도 방금 튕겨서 울뻔햇는데 다행이에여ㅜㅜ 민경언니 최고!!🥳", selectable: true }
-    ]
-  },
-  {
-    topic: "🎁 행운의 당첨자",
-    date: "2026년 6월 11일 · FS PRIME 잡담방",
-    answer: "박성연",
-    reason: "실제 성연 님은 \"ㅋㅋㅋㅋㅋㅋㅋ넘 웃겨\" 한마디뿐이었어요! '반띵 가시지요~~~~ >_<'는 AI의 가짜 대사!",
-    candidates: ["장소현", "이다은", "박성연", "이영원"],
-    messages: [
-      { sender: "장소현", text: "기획자님 답변감사합니당", selectable: true },
-      { sender: "이다은", text: "헐 전가요 그 행운의 주인공이 / 잠시만요 지금 로또사러갈게요;", selectable: true },
-      { sender: "박성연", text: "ㅋㅋㅋㅋㅋㅋㅋ 진짜 금손이시네요 로또 되시면 반띵 가시지요~~~~ >_<", selectable: true },
-      { sender: "이영원", text: "5분 달려달려~", selectable: true }
-    ]
-  }
-];
+const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시
+const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기
+const S3 = window.FS_S2_DATA; // 3단계: 바다거북스프
+const CFG = window.FS_QUIZ_CONFIG || {};
 
-const S2_DATA = [
-  {
-    topic: "🏥 1번 · 응급실과 미역국",
-    story: "일요일 밤, <b>윤지원(간호사)</b>이 근무하는 응급실에 <b>김민경</b>이 실려 왔다. 윤지원은 민경이의 다리를 보자마자 울면서 <i>\"내가 왜 미리 말 안 했을까\"</i>라고 자책했다. 함께 온 <b>장수현</b>은 <i>\"민경이 아니었으면 오늘 내가 저 침대에 누워 있었을 것\"</i>이라며 안도했고, 소식을 들은 <b>박성연(카카오선물하기)</b>은 곧바로 민경이에게 <b>'미역국 기프티콘'</b>을 보냈다. 무슨 일일까?",
-    truth: "<b>1)</b> 민경이는 풋살 부상이 아니라 <b>급성 장염(식중독)</b>! 다리를 보고 운 건 훈련 때 신은 풋살화·유니폼 차림 그대로 실려 와서고, 낮에 민경이가 '배 아프다' 했을 때 지원이가 체한 줄 알고 넘겼기 때문.<br><b>2)</b> 수현은 함께 먹기로 했던 저녁(육회 등)을 과외 때문에 못 먹어서 살았다.<br><b>3)</b> 성연은 곧 민경이 생일인데 장염이라 케이크를 못 먹으니 퇴원 후 먹으라고 미역국 기프티콘을 보냈다!"
-  },
-  {
-    topic: "🧳 2번 · 사천 캐리어와 용산 이송",
-    story: "신년회 전날 밤, 사천에서 올라온 <b>윤하은</b>이 <b>장수현 · 송연주</b>의 집에 묵었다. 다음 날 아침, 거실의 캐리어를 열어본 수현이 기겁하며 <b>어민정</b>에게 급히 전화를 걸었다. 통화를 마친 어민정은 <i>\"연주 일어나기 전에 당장 <b>이다은</b> 집으로 보내!\"</i>라고 소리쳤다. 불법·위험물·벌레는 아니었다. 대체 무엇이었고 왜 하필 이다은 집일까?",
-    truth: "<b>1)</b> <b>어민정</b>이 귀 얇아서 몰래 사 모은 <b>'신년회 서프라이즈 단체 운동템'</b>이 가득 들어 있었다! (사천의 하은이 통해 운반)<br><b>2)</b> 수현과 <b>같은 집에 사는 송연주</b>가 아침에 거실로 나오면 서프라이즈가 들통나기 때문에 급히 숨겨야 했다!<br><b>3)</b> <b>이다은</b>은 최근 <b>용산으로 이사</b>해 역과 가깝고, 제일 최근 합류해 다른 멤버들이 집에 잘 안 와서 숨기기 가장 안전했다!"
-  },
-  {
-    topic: "💸 3번 · 사라진 10만 원",
-    story: "훈련 후 <b>김홍인(운영진)</b>이 <b>이영원(운영진)</b>의 가방 봉투에서 <b>10만 원</b>이 사라진 걸 발견했다. <b>이다은·박성연</b>은 <i>\"오늘 회비 내는 날 아닌데?\"</i>라 했고, <b>어민정</b>은 <i>\"난 새 무릎 보호대 때문에 벤치에만 있었어\"</i>라 했다. 그날 밤 <b>윤지원(간호사)</b>이 <i>\"내가 병원 근처에서 그 10만 원 썼어\"</i>라고 자수했는데, <b>장수현</b>은 오히려 <i>\"고마워, 큰일 날 뻔했어\"</i>라며 칭찬했다. 무슨 일일까?",
-    truth: "<b>1)</b> 그 10만 원은 팀 회비가 아니라 <b>어민정</b>이 운동템 공구값으로 영원에게 맡긴 <b>어민정 개인 돈</b>! (그래서 다은·성연은 회비 내는 날이 아니라고 한 것)<br><b>2)</b> 어민정은 새 무릎 보호대를 차고 <b>경기 전 몸풀기하다 다쳐서</b> 벤치에 있었던 것.<br><b>3)</b> 지갑을 안 가져온 <b>윤지원</b>이 영원 가방에서 어민정의 10만 원을 꺼내 <b>어민정 응급실 병원비</b>로 대신 수납해 주었다!"
-  },
-  {
-    topic: "📷 4번 · 12번째 필름과 왼발잡이",
-    story: "<b>장소현(카메라)</b>이 구장에 모인 <b>12명</b>을 필름 카메라로 한 명씩 12컷 찍고 인화했는데, <b>1명의 얼굴은 없고 '누군가의 왼발' 사진만 2장</b> 나왔다! 그런데 막내 <b>김민경</b>이 보자마자 <i>\"어? <b>이영원</b> 언니 발 아닌데? <b>윤하은</b> 언니 발이야!\"</i>라고 1초 만에 구별했다. (영원·하은 둘 다 왼발잡이!) 왜 왼발만 2장 찍혔고 민경이는 어떻게 단번에 알았을까?",
-    truth: "<b>1)</b> 마지막 1명을 찍기 직전 카메라가 고장 나 바닥을 향해 시험 셔터를 2번 눌렀는데 하은이 왼발이 찍힌 것!<br><b>2)</b> 민경이가 1초 만에 구별한 결정적 이유: 우리 팀은 수현 포함 <b>총 13명</b>인데 그날 구장에 모인 건 <b>12명</b> — <b>이영원은 대학원 세미나 때문에 그날 아예 구장에 안 왔기 때문!</b>"
-  }
-];
+let playerId = localStorage.getItem("fs_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
+let playerName = localStorage.getItem("fs_pname") || "";
+localStorage.setItem("fs_pid", playerId);
 
-const S3_DATA = [
-  {
-    kind: "data",
-    points: 10,
-    q: "🤣 단톡방(6,511줄)에서 'ㅋ'를 가장 많이 친(총 333개!) 리액션 웃음왕은?",
-    options: ["장수현", "김홍인", "박성연", "장소현"],
-    answer: "김홍인",
-    reason: "정답은 김홍인 님(333개)! 주장 장수현(306개)도 제치고 전체 1위예요! 3위 박성연(233개), 4위 장소현(144개)."
-  },
-  {
-    kind: "data",
-    points: 10,
-    q: "😭 단톡방에서 'ㅠ/ㅜ'를 가장 많이 쓴(총 92개!) 감성왕은?",
-    options: ["장소현", "장수현", "이영원", "박성연"],
-    answer: "장소현",
-    reason: "정답은 장소현 님(92개)! 2위 장수현(76개), 3위 이영원(33개)이에요."
-  },
-  {
-    kind: "data",
-    points: 10,
-    q: "🗣️ 장수현(1,172건)·김홍인(683건) 다음으로 톡을 가장 많이 보낸 3등(281건)은?",
-    options: ["장소현", "이다은", "이영원", "박성연"],
-    answer: "이영원",
-    reason: "정답은 이영원 님(281건)! 4위 장소현(262건), 5위 박성연(229건), 6위 이다은(192건)!"
-  },
-  {
-    kind: "data",
-    points: 10,
-    q: "❗ 장수현 주장이 단톡방에서 쓴 느낌표(!)는 총 몇 개일까요?",
-    options: ["약 250개", "약 480개", "약 870개", "약 1,200개"],
-    answer: "약 870개",
-    reason: "정확히 869개! 전체 톡 1,172건 중 거의 매 문장마다 느낌표를 찍는 열정 주장입니다 ㅋㅋㅋ"
-  },
-  {
-    kind: "data",
-    points: 20,
-    q: "🦉 [배점 2배!] 새벽 0~5시 사이 단톡방에 가장 자주 출몰한 공동 1등(장수현 제외, 각 10회) 조합은?",
-    options: ["김홍인 · 박은희", "박성연 · 이영원", "김민경 · 이다은", "송연주 · 장소현"],
-    answer: "김홍인 · 박은희",
-    reason: "정답은 김홍인 · 박은희(각 10회)! 다음은 박성연(5회), 이영원(4회) 순이었어요."
-  },
-  {
-    kind: "quote",
-    points: 10,
-    q: "💬 [말투 맞히기 1] 이름 가린 이 실제 카톡, 누구 말투게?",
-    quote: "오 너무신기하가",
-    options: ["김홍인", "이다은", "박성연", "윤하은"],
-    answer: "김홍인",
-    reason: "2026년 4월 27일 AI 카메라 하이라이트 영상 보고 김홍인 님이 친 실제 오타예요! ㅋㅋ"
-  },
-  {
-    kind: "quote",
-    points: 10,
-    q: "💬 [말투 맞히기 2] 이름 가린 이 실제 카톡, 누구 말투게?",
-    quote: "저도 26 햐보겠습니닷",
-    options: ["송연주", "장소현", "김민경", "박은희"],
-    answer: "장소현",
-    reason: "2026년 3월 25일 구장 예약 지원하며 장소현 님이 남긴 실제 톡이에요!"
-  },
-  {
-    kind: "quote",
-    points: 15,
-    q: "💬 [말투 맞히기 3 · 15점!] 이름 가린 이 실제 카톡, 누구 말투게?",
-    quote: "이히히 고마버요~~~~",
-    options: ["이다은", "박성연", "김민경", "장소현"],
-    answer: "박성연",
-    reason: "2026년 6월 11일 축하 인사에 박성연 님이 답한 실제 톡이에요!"
-  }
-];
+let db = null;
+let roomRef = null;
+let state = { stage: "s1", idx: 0, revealed: false, players: {}, votes: {} };
 
-let player = localStorage.getItem("fs2_name") || "";
-let s1Idx = 0, s2Idx = 0, s3Idx = 0;
-let s1Picked = null, s1Locked = false;
-let s3Picked = null, s3Locked = false;
-let s1Score = 0, s3Score = 0, s3Max = S3_DATA.reduce((a,b) => a + b.points, 0);
-
-const $ = id => document.getElementById(id);
-$("playerName").value = player;
-
-function show(id) {
-  ["screenStart", "screenS1", "screenS2", "screenS3", "screenResult"].forEach(k => $(k).classList.add("hidden"));
-  $(id).classList.remove("hidden");
-  $("stageNav").classList.toggle("hidden", id === "screenStart" || id === "screenResult");
-  document.querySelectorAll(".stage-btn").forEach(b => {
-    b.classList.toggle("active",
-      (id === "screenS1" && b.dataset.jump === "s1") ||
-      (id === "screenS2" && b.dataset.jump === "s2") ||
-      (id === "screenS3" && b.dataset.jump === "s3")
-    );
+function initFirebase() {
+  if (!CFG.firebaseDatabaseURL) return false;
+  firebase.initializeApp({ databaseURL: CFG.firebaseDatabaseURL });
+  db = firebase.database();
+  roomRef = db.ref("fsprime_quiz_room");
+  roomRef.on("value", snap => {
+    const val = snap.val() || {};
+    state = {
+      stage: val.stage || "s1",
+      idx: Number(val.idx || 0),
+      revealed: Boolean(val.revealed),
+      players: val.players || {},
+      votes: val.votes || {}
+    };
+    // 방이 리셋됐을 때 기존 입장자가 살아있으면 자동 재등록
+    if (playerName && !state.players[playerId] && Object.keys(state.players).length >= 0) {
+      roomRef.child(`players/${playerId}`).set({ name: playerName, score: 0 });
+    }
+    render();
   });
+  return true;
 }
 
-function renderS1() {
-  const r = S1_DATA[s1Idx];
-  s1Picked = null; s1Locked = false;
-  $("stepPill").textContent = `1단계 · ${s1Idx + 1}/${S1_DATA.length}`;
-  $("s1Badge").textContent = `스테이지 1 · ${s1Idx + 1}/${S1_DATA.length}`;
-  $("s1Topic").textContent = r.topic;
-  $("s1Feedback").classList.add("hidden");
-  $("s1Submit").classList.remove("hidden");
-  $("s1Submit").disabled = true;
-  $("s1Next").classList.add("hidden");
-  $("s1Next").textContent = s1Idx === S1_DATA.length - 1 ? "스테이지 2로 →" : "다음 문제 →";
-
-  const room = $("kakaoRoom");
-  room.innerHTML = `<div class="kakao-date">${r.date}</div>`;
-  r.messages.forEach(m => {
-    const row = document.createElement("div");
-    row.className = `msg-row${m.mine ? " mine" : ""}${m.selectable ? " selectable" : ""}`;
-    row.dataset.sender = m.sender;
-    row.innerHTML = `<div class="msg-sender">${m.sender}</div><div class="msg-bubble">${m.text}</div>`;
-    if (m.selectable) row.addEventListener("click", () => pickS1(m.sender));
-    room.appendChild(row);
-  });
-
-  const grid = $("s1Grid");
-  grid.innerHTML = "";
-  r.candidates.forEach(name => {
-    const btn = document.createElement("button");
-    btn.className = "pick-btn";
-    btn.dataset.sender = name;
-    btn.textContent = name;
-    btn.addEventListener("click", () => pickS1(name));
-    grid.appendChild(btn);
-  });
-}
-
-function pickS1(name) {
-  if (s1Locked) return;
-  s1Picked = name;
-  $("s1Submit").disabled = false;
-  document.querySelectorAll("#kakaoRoom .msg-row").forEach(el => el.classList.toggle("picked", el.dataset.sender === name));
-  document.querySelectorAll("#s1Grid .pick-btn").forEach(el => el.classList.toggle("active", el.dataset.sender === name));
-}
-
-$("s1Submit").addEventListener("click", () => {
-  if (!s1Picked || s1Locked) return;
-  s1Locked = true;
-  const r = S1_DATA[s1Idx];
-  const ok = s1Picked === r.answer;
-  if (ok) s1Score += 10;
-
-  document.querySelectorAll("#kakaoRoom .msg-row").forEach(el => {
-    el.classList.remove("picked");
-    if (el.dataset.sender === r.answer) el.classList.add("correct-mark");
-    else if (!ok && el.dataset.sender === s1Picked) el.classList.add("wrong-mark");
-  });
-
-  const fb = $("s1Feedback");
-  fb.className = `feedback ${ok ? "ok" : "no"}`;
-  fb.innerHTML = `<div class="feedback-title">${ok ? "🎉 정답! (+10점)" : `😈 아쉽다! 가짜는 '${r.answer}'!`}</div><div>${r.reason}</div>`;
-  fb.classList.remove("hidden");
-  $("s1Submit").classList.add("hidden");
-  $("s1Next").classList.remove("hidden");
-});
-
-$("s1Next").addEventListener("click", () => {
-  if (s1Idx < S1_DATA.length - 1) { s1Idx++; renderS1(); }
-  else { s2Idx = 0; show("screenS2"); renderS2(); }
-});
-
-function renderS2() {
-  const r = S2_DATA[s2Idx];
-  $("stepPill").textContent = `2단계 · ${s2Idx + 1}/${S2_DATA.length}`;
-  $("s2Badge").textContent = `스테이지 2 · ${s2Idx + 1}/${S2_DATA.length}`;
-  $("s2Topic").textContent = r.topic;
-  $("s2Story").innerHTML = r.story;
-  $("s2Truth").innerHTML = `<div class="feedback-title">🐢 숨겨진 진실</div><div>${r.truth}</div>`;
-  $("s2Truth").classList.add("hidden");
-  $("s2Reveal").textContent = "🔐 출제자용 정답 · 진실 보기";
-  $("s2Next").textContent = s2Idx === S2_DATA.length - 1 ? "스테이지 3로 →" : "다음 문제 →";
-}
-
-$("s2Reveal").addEventListener("click", () => {
-  const hidden = $("s2Truth").classList.toggle("hidden");
-  $("s2Reveal").textContent = hidden ? "🔐 출제자용 정답 · 진실 보기" : "🙈 정답 숨기기";
-});
-
-$("s2Next").addEventListener("click", () => {
-  if (s2Idx < S2_DATA.length - 1) { s2Idx++; renderS2(); }
-  else { s3Idx = 0; show("screenS3"); renderS3(); }
-});
-
-function renderS3() {
-  const r = S3_DATA[s3Idx];
-  s3Picked = null; s3Locked = false;
-  $("stepPill").textContent = `3단계 · ${s3Idx + 1}/${S3_DATA.length}`;
-  $("s3Badge").textContent = `스테이지 3 · ${s3Idx + 1}/${S3_DATA.length}`;
-  $("s3Points").textContent = `${r.points}점`;
-  $("s3Question").textContent = r.q;
-  $("s3Feedback").classList.add("hidden");
-  $("s3Submit").classList.remove("hidden");
-  $("s3Submit").disabled = true;
-  $("s3Next").classList.add("hidden");
-  $("s3Next").textContent = s3Idx === S3_DATA.length - 1 ? "최종 성적 확인 🏆" : "다음 문제 →";
-
-  const vis = $("s3Visual");
-  vis.innerHTML = r.kind === "quote"
-    ? `<div class="blind-quote"><div class="blind-bubble">"${r.quote}"</div></div>`
-    : "";
-
-  const grid = $("s3Grid");
-  grid.innerHTML = "";
-  r.options.forEach(opt => {
-    const btn = document.createElement("button");
-    btn.className = "pick-btn";
-    btn.dataset.val = opt;
-    btn.textContent = opt;
-    btn.addEventListener("click", () => {
-      if (s3Locked) return;
-      s3Picked = opt;
-      $("s3Submit").disabled = false;
-      document.querySelectorAll("#s3Grid .pick-btn").forEach(b => b.classList.toggle("active", b.dataset.val === opt));
+function joinGame() {
+  const n = document.getElementById("nameInput").value.trim();
+  if (!n) return;
+  playerName = n;
+  localStorage.setItem("fs_pname", playerName);
+  if (roomRef) {
+    roomRef.child(`players/${playerId}`).update({
+      name: playerName,
+      score: Number((state.players[playerId] && state.players[playerId].score) || 0)
     });
-    grid.appendChild(btn);
-  });
+  }
+  document.getElementById("joinCard").classList.add("hidden");
+  document.getElementById("playCard").classList.remove("hidden");
+  render();
 }
 
-$("s3Submit").addEventListener("click", () => {
-  if (!s3Picked || s3Locked) return;
-  s3Locked = true;
-  const r = S3_DATA[s3Idx];
-  const ok = s3Picked === r.answer;
-  if (ok) s3Score += r.points;
+function submitVote(choice) {
+  if (state.revealed) return;
+  const rk = `${state.stage}_${state.idx}`;
+  if (roomRef) {
+    roomRef.child(`votes/${rk}/${playerId}`).set(choice);
+  }
+}
 
-  document.querySelectorAll("#s3Grid .pick-btn").forEach(b => {
-    b.classList.remove("active");
-    if (b.dataset.val === r.answer) b.classList.add("correct-btn");
-    else if (!ok && b.dataset.val === s3Picked) b.classList.add("wrong-btn");
-  });
+function getPlayersArr() {
+  return Object.entries(state.players || {}).map(([id, p]) => ({
+    id,
+    name: p.name || "회원",
+    score: Number(p.score || 0)
+  })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "ko"));
+}
 
-  const fb = $("s3Feedback");
-  fb.className = `feedback ${ok ? "ok" : "no"}`;
-  fb.innerHTML = `<div class="feedback-title">${ok ? `🎉 정답! (+${r.points}점)` : `❌ 땡! 정답은 '${r.answer}'!`}</div><div>${r.reason}</div>`;
-  fb.classList.remove("hidden");
-  $("s3Submit").classList.add("hidden");
-  $("s3Next").classList.remove("hidden");
-});
-
-$("s3Next").addEventListener("click", () => {
-  if (s3Idx < S3_DATA.length - 1) { s3Idx++; renderS3(); }
-  else { showResult(); }
-});
-
-function showResult() {
-  show("screenResult");
-  $("stepPill").textContent = "완료!";
-  const total = s1Score + s3Score;
-  const maxTotal = 40 + s3Max;
-  $("resTitle").textContent = `${player} 님, 악당 영준 격퇴!`;
-  $("resScore").textContent = `${total} / ${maxTotal}점`;
-  $("resDesc").textContent = "여기에 현장 바다거북스프 정답 점수까지 합산해 1등을 가려 주세요!";
-  $("resList").innerHTML = `
-    <div class="summary-item"><span>1단계 · 단톡방 가짜 회원</span><b>${s1Score} / 40점</b></div>
-    <div class="summary-item"><span>2단계 · 바다거북스프 (현장 채점)</span><b>구두 합산</b></div>
-    <div class="summary-item"><span>3단계 · 빅데이터 &amp; 말투 퀴즈</span><b>${s3Score} / ${s3Max}점</b></div>
+function renderRankHTML(players) {
+  return `
+    <div style="margin-top:6px;">
+      <div style="font-size:14px;font-weight:800;color:var(--muted);">🏆 실시간 순위표</div>
+      <div class="rank-list">
+        ${players.map((p, i) => `
+          <div class="rank-row ${p.id === playerId ? "me" : ""}">
+            <span><b>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}위`}</b> ${p.name}</span>
+            <b>${p.score}점</b>
+          </div>
+        `).join("")}
+      </div>
+    </div>
   `;
 }
 
-document.querySelectorAll(".stage-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const j = btn.dataset.jump;
-    if (j === "s1") { show("screenS1"); renderS1(); }
-    if (j === "s2") { show("screenS2"); renderS2(); }
-    if (j === "s3") { show("screenS3"); renderS3(); }
-  });
-});
+function render() {
+  if (!playerName) return;
+  const players = getPlayersArr();
+  const me = state.players[playerId] || { name: playerName, score: 0 };
+  document.getElementById("mePill").textContent = `${playerName} · ${me.score || 0}점`;
 
-$("btnStart").addEventListener("click", () => {
-  player = $("playerName").value.trim() || "프라임 회원";
-  localStorage.setItem("fs2_name", player);
-  s1Idx = 0; s2Idx = 0; s3Idx = 0; s1Score = 0; s3Score = 0;
-  show("screenS1");
-  renderS1();
-});
+  const card = document.getElementById("playCard");
+  const rk = `${state.stage}_${state.idx}`;
+  const rVotes = (state.votes && state.votes[rk]) || {};
+  const myVote = rVotes[playerId];
+  const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
 
-$("btnRetry").addEventListener("click", () => {
-  s1Idx = 0; s2Idx = 0; s3Idx = 0; s1Score = 0; s3Score = 0;
-  show("screenS1");
-  renderS1();
-});
+  if (state.stage === "s1" || state.stage === "s2") {
+    const isS1 = state.stage === "s1"; // 1단계: 텔레파시, 2단계: 가짜 회원
+    const q = isS1 ? S1[state.idx] : S2[state.idx];
+
+    if (state.revealed) {
+      let ok = false;
+      let answerText = "";
+      if (!isS1) {
+        ok = myVote === q.answer;
+        answerText = `정답: ${q.answer}`;
+      } else {
+        const counts = {};
+        Object.values(rVotes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+        const maxRaw = Math.max(0, ...Object.values(counts));
+        const winners = Object.keys(counts).filter(k => counts[k] === maxRaw && maxRaw > 0);
+        ok = winners.includes(myVote);
+        answerText = `최다 득표: ${winners.length ? winners.join(", ") : "-"} (${maxRaw}표)`;
+      }
+      card.innerHTML = `
+        <span class="badge">${isS1 ? `1단계 · ${state.idx + 1}/${S1.length}` : `2단계 · ${state.idx + 1}/${S2.length}`}</span>
+        <div class="result-box ${ok ? "ok" : "no"}">
+          <div class="result-emoji">${ok ? "🎉" : "😅"}</div>
+          <div class="result-title">${ok ? (isS1 ? "텔레파시 성공!" : "정답입니다!") : "앗 오답이네요"}</div>
+          <div class="result-sub">${answerText}</div>
+        </div>
+        ${renderRankHTML(players)}
+      `;
+      return;
+    }
+
+    const options = !isS1
+      ? q.candidates
+      : (players.length > 0 ? players.map(p => p.name).sort((a, b) => a.localeCompare(b, "ko")) : ["수현", "연주", "민정", "홍인", "영원", "성연", "소현", "민경"]);
+
+    card.innerHTML = `
+      <span class="badge">${isS1 ? `1단계 · ${state.idx + 1}번 질문` : `2단계 · ${state.idx + 1}번 문제`}</span>
+      <h2>${myVote ? "✅ 선택 완료!" : "정답을 눌러 주세요!"}</h2>
+      <p class="desc">${myVote ? `내 선택: <b>${myVote}</b> · 다른 멤버 대기 중 (${votedCount}/${players.length}명)` : "큰 화면의 문제를 보고 아래에서 골라 주세요."}</p>
+      <div class="pick-grid">
+        ${options.map(opt => `
+          <button class="pick-btn ${myVote === opt ? "active" : ""}" onclick="submitVote('${opt.replace(/'/g, "\\'")}')">${opt}</button>
+        `).join("")}
+      </div>
+    `;
+  } else if (state.stage === "bonus") {
+    card.innerHTML = `
+      <span class="badge">🎁 보너스 스테이지</span>
+      <div class="result-box wait">
+        <div class="result-emoji">🏃‍♀️</div>
+        <div class="result-title">몸으로 하는 게임 중!</div>
+        <div class="result-sub">현장 게임 점수는 실시간으로 반영됩니다.</div>
+      </div>
+      ${renderRankHTML(players)}
+    `;
+  } else if (state.stage === "s3") {
+    card.innerHTML = `
+      <span class="badge">3단계 · 바다거북스프 ${state.idx + 1}/${S3.length}</span>
+      <div class="result-box wait">
+        <div class="result-emoji">🕵️‍♀️</div>
+        <div class="result-title">다 같이 추리 중!</div>
+        <div class="result-sub">큰 화면을 보고 말로 "예 / 아니오" 질문을 던져 보세요.</div>
+      </div>
+      ${renderRankHTML(players)}
+    `;
+  } else {
+    const myRank = players.findIndex(p => p.id === playerId) + 1;
+    card.innerHTML = `
+      <span class="badge">🏆 2부 퀴즈 종료</span>
+      <div class="result-box ok">
+        <div class="result-emoji">🏆</div>
+        <div class="result-title">최종 ${myRank || "-"}위 (${me.score || 0}점)</div>
+        <div class="result-sub">악당 영준 격퇴 완료!</div>
+      </div>
+      ${renderRankHTML(players)}
+    `;
+  }
+}
+
+document.getElementById("btnJoin").addEventListener("click", joinGame);
+if (playerName) {
+  document.getElementById("nameInput").value = playerName;
+  document.getElementById("joinCard").classList.add("hidden");
+  document.getElementById("playCard").classList.remove("hidden");
+}
+initFirebase();
+render();
 </script>
 </body>
 </html>

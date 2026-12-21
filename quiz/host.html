@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FS PRIME 2부 · 진행자(노트북) 화면</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="quiz-data.js"></script>
+<style>
+  :root {
+    --bg: #0B0D12;
+    --surface: #151922;
+    --surface-2: #1E2430;
+    --gold: #F5C451;
+    --gold-soft: rgba(245, 196, 81, 0.14);
+    --text: #F5F6F8;
+    --muted: #98A2B3;
+    --kakao-bg: #BACEE0;
+    --kakao-mine: #FEE500;
+    --green: #22C55E;
+    --red: #EF4444;
+    --blue: #60A5FA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    word-break: keep-all;
+  }
+  .layout {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 20px 24px 36px;
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 20px;
+    min-height: 100vh;
+  }
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 14px 20px;
+  }
+  .brand { font-size: 18px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-gold { background: var(--gold); color: #111214; }
+  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
+  .btn-green { background: var(--green); color: #092211; }
+  .btn-red { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  .stage-tabs {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .stage-tab {
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .stage-tab.active {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .main-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .side-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-self: start;
+  }
+  .badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .q-title { margin: 0; font-size: 28px; font-weight: 900; line-height: 1.35; }
+  .kakao-room {
+    background: var(--kakao-bg);
+    border-radius: 20px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #191919;
+  }
+  .kakao-date {
+    align-self: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0,0,0,0.2);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .msg-row { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .msg-row.mine { align-items: flex-end; }
+  .msg-sender { font-size: 13px; font-weight: 800; color: #2B3645; margin-left: 4px; }
+  .msg-bubble {
+    max-width: 82%;
+    background: #FFFFFF;
+    color: #111214;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    font-size: 17px;
+    line-height: 1.5;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    border: 3px solid transparent;
+  }
+  .msg-row.mine .msg-bubble {
+    background: var(--kakao-mine);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 4px;
+  }
+  .msg-row.answer-mark .msg-bubble {
+    border-color: var(--green);
+    background: #DCFCE7;
+  }
+
+  .mystery-box {
+    background: var(--surface-2);
+    border-radius: 18px;
+    padding: 24px;
+    font-size: 20px;
+    line-height: 1.75;
+  }
+  .reveal-box {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    border-radius: 16px;
+    padding: 18px 20px;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .vote-bar-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 56px;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .vote-track {
+    height: 22px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .vote-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 999px;
+    transition: width 300ms ease;
+  }
+  .vote-fill.winner { background: var(--green); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .rank-list { display: flex; flex-direction: column; gap: 8px; }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 14px;
+  }
+  .rank-left { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .voted-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #475467;
+    display: inline-block;
+  }
+  .voted-dot.done { background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+  .score-btns { display: flex; gap: 4px; }
+  .mini-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    background: rgba(255,255,255,0.1);
+    color: var(--text);
+  }
+  .mini-btn:hover { background: var(--gold); color: #111; }
+  .timer-big {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    margin: 8px 0;
+  }
+  .warn-banner {
+    grid-column: 1 / -1;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #FCA5A5;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .hidden { display: none !important; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .stage-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div id="fbWarn" class="warn-banner hidden">
+    ⚠️ 아직 Firebase 실시간 DB 주소가 연결되지 않았어요! 연결 직후 바로 8대 기기가 실시간 동기화됩니다.
+  </div>
+
+  <header class="topbar">
+    <div class="brand">⚽ FS PRIME 2부 · 악당 영준을 물리쳐라! (노트북 진행자)</div>
+    <div class="top-actions">
+      <span class="pill" id="playerCountPill">👥 입장 0명</span>
+      <span class="pill gold" id="voteCountPill">🗳️ 투표 0 / 0</span>
+      <button class="btn btn-red" id="btnReset">🔄 새 게임 초기화</button>
+    </div>
+  </header>
+
+  <nav class="stage-tabs">
+    <button class="stage-tab" data-stage="s1">1. 텔레파시 (6)</button>
+    <button class="stage-tab" data-stage="s2">2. 가짜 회원 (4)</button>
+    <button class="stage-tab" data-stage="bonus">🎁 보너스 · 몸 게임</button>
+    <button class="stage-tab" data-stage="s3">3. 바다거북 (4)</button>
+    <button class="stage-tab" data-stage="final">🏆 최종 순위</button>
+  </nav>
+
+  <main class="main-card" id="mainArea"></main>
+
+  <aside class="side-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:16px;font-weight:900;">🏆 실시간 순위표</span>
+      <span style="font-size:12px;color:var(--muted);">초록불 = 투표완료</span>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+    <p style="margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5;">
+      💡 <b>1·2단계</b>는 입장한 멤버 <b>전원이 답을 누르면</b> 자동으로 정답이 공개돼요!
+    </p>
+  </aside>
+</div>
+
+<script>
+const S1 = window.FS_S3_DATA; // 1단계: 우리 팀 텔레파시
+const S2 = window.FS_S1_DATA; // 2단계: 단톡방 가짜 회원 찾기
+const S3 = window.FS_S2_DATA; // 3단계: 바다거북스프
+const CFG = window.FS_QUIZ_CONFIG || {};
+
+let db = null;
+let roomRef = null;
+let state = {
+  stage: "s1",
+  idx: 0,
+  revealed: false,
+  scoredRound: "",
+  s2TruthOpen: false,
+  players: {},
+  votes: {}
+};
+let timerSec = 60;
+let timerId = null;
+
+function initFirebase() {
+  if (!CFG.firebaseDatabaseURL) {
+    document.getElementById("fbWarn").classList.remove("hidden");
+    return false;
+  }
+  firebase.initializeApp({ databaseURL: CFG.firebaseDatabaseURL });
+  db = firebase.database();
+  roomRef = db.ref("fsprime_quiz_room");
+  roomRef.on("value", snap => {
+    const val = snap.val();
+    if (!val) {
+      resetRoom();
+      return;
+    }
+    state = {
+      stage: val.stage || "s1",
+      idx: Number(val.idx || 0),
+      revealed: Boolean(val.revealed),
+      scoredRound: val.scoredRound || "",
+      s2TruthOpen: Boolean(val.s2TruthOpen),
+      players: val.players || {},
+      votes: val.votes || {}
+    };
+    checkAutoReveal();
+    render();
+  });
+  return true;
+}
+
+function pushState(patch) {
+  state = { ...state, ...patch };
+  if (roomRef) roomRef.update(patch);
+  else render();
+}
+
+function resetRoom() {
+  const fresh = {
+    stage: "s1",
+    idx: 0,
+    revealed: false,
+    scoredRound: "",
+    s2TruthOpen: false,
+    players: {},
+    votes: {}
+  };
+  state = fresh;
+  if (roomRef) roomRef.set(fresh);
+  else render();
+}
+
+function currentRoundKey() {
+  return `${state.stage}_${state.idx}`;
+}
+
+function getPlayersArr() {
+  return Object.entries(state.players || {}).map(([id, p]) => ({
+    id,
+    name: p.name || "회원",
+    score: Number(p.score || 0)
+  })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "ko"));
+}
+
+function getRoundVotes() {
+  return (state.votes && state.votes[currentRoundKey()]) || {};
+}
+
+function checkAutoReveal() {
+  if (state.revealed) return;
+  if (state.stage !== "s1" && state.stage !== "s2") return;
+  const playerIds = Object.keys(state.players || {});
+  if (playerIds.length === 0) return;
+  const rVotes = getRoundVotes();
+  const votedCount = playerIds.filter(id => rVotes[id] !== undefined).length;
+  if (votedCount >= playerIds.length) {
+    revealCurrentRound();
+  }
+}
+
+function revealCurrentRound() {
+  const rk = currentRoundKey();
+  if (state.revealed && state.scoredRound === rk) return;
+  const rVotes = getRoundVotes();
+  const nextPlayers = { ...(state.players || {}) };
+
+  if (state.scoredRound !== rk) {
+    if (state.stage === "s1") {
+      const q = S1[state.idx];
+      const counts = {};
+      Object.values(rVotes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+      const maxVotes = Math.max(0, ...Object.values(counts));
+      const winners = Object.keys(counts).filter(k => counts[k] === maxVotes && maxVotes > 0);
+      Object.entries(rVotes).forEach(([pid, choice]) => {
+        if (nextPlayers[pid] && winners.includes(choice)) {
+          nextPlayers[pid] = { ...nextPlayers[pid], score: Number(nextPlayers[pid].score || 0) + q.points };
+        }
+      });
+    } else if (state.stage === "s2") {
+      const q = S2[state.idx];
+      Object.entries(rVotes).forEach(([pid, choice]) => {
+        if (nextPlayers[pid] && choice === q.answer) {
+          nextPlayers[pid] = { ...nextPlayers[pid], score: Number(nextPlayers[pid].score || 0) + 15 };
+        }
+      });
+    }
+  }
+
+  pushState({
+    revealed: true,
+    scoredRound: rk,
+    players: nextPlayers
+  });
+}
+
+function addScore(pid, delta) {
+  const p = state.players[pid];
+  if (!p) return;
+  const next = Number(p.score || 0) + delta;
+  if (roomRef) roomRef.child(`players/${pid}/score`).set(next);
+  else { p.score = next; render(); }
+}
+
+function jumpStage(stage, idx = 0) {
+  pushState({ stage, idx, revealed: false, s2TruthOpen: false });
+}
+
+function render() {
+  const players = getPlayersArr();
+  const rVotes = getRoundVotes();
+  const votedCount = players.filter(p => rVotes[p.id] !== undefined).length;
+
+  document.getElementById("playerCountPill").textContent = `👥 입장 ${players.length}명`;
+  document.getElementById("voteCountPill").textContent =
+    (state.stage === "s1" || state.stage === "s2")
+      ? `🗳️ 투표 완료 ${votedCount} / ${players.length}명`
+      : `🎯 현장 진행 중`;
+
+  document.querySelectorAll(".stage-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.stage === state.stage);
+  });
+
+  // 우측 순위표
+  const rankEl = document.getElementById("rankList");
+  if (players.length === 0) {
+    rankEl.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">아직 입장한 참가자가 없어요.</div>`;
+  } else {
+    rankEl.innerHTML = players.map((p, i) => {
+      const done = rVotes[p.id] !== undefined;
+      return `
+        <div class="rank-row">
+          <div class="rank-left">
+            <span class="voted-dot ${done ? "done" : ""}"></span>
+            <span>${i + 1}. ${p.name}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <b>${p.score}점</b>
+            <div class="score-btns">
+              <button class="mini-btn" onclick="addScore('${p.id}', 15)">+15</button>
+              <button class="mini-btn" onclick="addScore('${p.id}', 10)">+10</button>
+              <button class="mini-btn" onclick="addScore('${p.id}', 5)">+5</button>
+              <button class="mini-btn" onclick="addScore('${p.id}', -5)">-5</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const main = document.getElementById("mainArea");
+
+  if (state.stage === "s1") {
+    const q = S1[state.idx];
+    const counts = {};
+    Object.values(rVotes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+    const maxV = Math.max(1, ...Object.values(counts));
+    const maxRaw = Math.max(0, ...Object.values(counts));
+    const winners = Object.keys(counts).filter(k => counts[k] === maxRaw && maxRaw > 0);
+
+    main.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">스테이지 1 · 텔레파시 ${state.idx + 1} / ${S1.length} (${q.points}점)</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
+      </div>
+      <h2 class="q-title" style="font-size:32px;padding:12px 0;">${q.q}</h2>
+      ${state.revealed ? `
+        <div class="reveal-box">
+          <div style="font-weight:900;font-size:19px;margin-bottom:12px;">⚡ 최다 득표: ${winners.length ? winners.join(", ") : "없음"} (${maxRaw}표)</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${Object.entries(counts).sort((a,b) => b[1] - a[1]).map(([name, cnt]) => `
+              <div class="vote-bar-row">
+                <span>${name}</span>
+                <div class="vote-track"><div class="vote-fill ${winners.includes(name) ? "winner" : ""}" style="width:${(cnt / maxV) * 100}%"></div></div>
+                <span style="text-align:right;">${cnt}표</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : `
+        <div class="mystery-box" style="text-align:center;color:var(--muted);">
+          각자 핸드폰으로 가장 어울리는 멤버 1명을 투표하고 있어요! (${votedCount}/${players.length}명 완료)
+        </div>
+      `}
+      <div class="controls">
+        <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s1', ${state.idx - 1})">← 이전</button>
+        <div style="display:flex;gap:8px;">
+          ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">⚡ 결과 공개하기</button>` : ""}
+          <button class="btn btn-gold" onclick="${state.idx < S1.length - 1 ? `jumpStage('s1', ${state.idx + 1})` : `jumpStage('s2', 0)`}">
+            ${state.idx < S1.length - 1 ? "다음 질문 →" : "스테이지 2로 →"}
+          </button>
+        </div>
+      </div>
+    `;
+  } else if (state.stage === "s2") {
+    const q = S2[state.idx];
+    main.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">스테이지 2 · 가짜 회원 ${state.idx + 1} / ${S2.length} (15점)</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
+      </div>
+      <h2 class="q-title">단톡방 대화 속 AI가 쓴 가짜 카톡 1개를 찾아라!</h2>
+      <div class="kakao-room">
+        <div class="kakao-date">${q.date}</div>
+        ${q.messages.map(m => `
+          <div class="msg-row ${m.mine ? "mine" : ""} ${state.revealed && m.sender === q.answer ? "answer-mark" : ""}">
+            <div class="msg-sender">${m.sender}</div>
+            <div class="msg-bubble">${m.text}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${state.revealed ? `
+        <div class="reveal-box">
+          <div style="font-weight:900;font-size:18px;margin-bottom:4px;">🎉 정답: ${q.answer}</div>
+          <div>${q.reason}</div>
+        </div>
+      ` : ""}
+      <div class="controls">
+        <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s2', ${state.idx - 1})">← 이전 문제</button>
+        <div style="display:flex;gap:8px;">
+          ${!state.revealed ? `<button class="btn btn-green" onclick="revealCurrentRound()">✨ 정답 공개하기</button>` : ""}
+          <button class="btn btn-gold" onclick="${state.idx < S2.length - 1 ? `jumpStage('s2', ${state.idx + 1})` : `jumpStage('bonus', 0)`}">
+            ${state.idx < S2.length - 1 ? "다음 문제 →" : "🎁 보너스 게임으로 →"}
+          </button>
+        </div>
+      </div>
+    `;
+  } else if (state.stage === "bonus") {
+    main.innerHTML = `
+      <div><span class="badge">🎁 보너스 스테이지</span></div>
+      <h2 class="q-title">몸으로 하는 현장 게임!</h2>
+      <div class="mystery-box" style="text-align:center;">
+        <div style="font-size:17px;color:var(--muted);margin-bottom:8px;">진행자 타이머로 진행하고 우측 순위표에서 <b>+15 / +10 / +5</b> 점수를 바로 더해 주세요!</div>
+        <div class="timer-big" id="timerDisplay">${timerSec}초</div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
+          <button class="btn btn-green" onclick="startTimer()">▶ 시작</button>
+          <button class="btn btn-dark" onclick="stopTimer()">⏸ 일시정지</button>
+          <button class="btn btn-dark" onclick="resetTimer(60)">60초</button>
+          <button class="btn btn-dark" onclick="resetTimer(90)">90초</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-dark" onclick="jumpStage('s2', ${S2.length - 1})">← 2단계로</button>
+        <button class="btn btn-gold" onclick="jumpStage('s3', 0)">🐢 스테이지 3으로 →</button>
+      </div>
+    `;
+  } else if (state.stage === "s3") {
+    const q = S3[state.idx];
+    main.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="badge">스테이지 3 · 바다거북스프 ${state.idx + 1} / ${S3.length}</span>
+        <span style="color:var(--muted);font-weight:700;">${q.topic}</span>
+      </div>
+      <h2 class="q-title">${q.topic}</h2>
+      <div class="mystery-box">${q.story}</div>
+      ${state.s2TruthOpen ? `
+        <div class="reveal-box">
+          <div style="font-weight:900;font-size:17px;margin-bottom:6px;">🐢 숨겨진 진실 (진행자 확인용)</div>
+          <div>${q.truth}</div>
+        </div>
+      ` : ""}
+      <div class="controls">
+        <button class="btn btn-dark" ${state.idx === 0 ? "disabled" : ""} onclick="jumpStage('s3', ${state.idx - 1})">← 이전</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-dark" onclick="pushState({ s2TruthOpen: !state.s2TruthOpen })">
+            ${state.s2TruthOpen ? "🙈 진실 숨기기" : "🔐 진실 보기"}
+          </button>
+          <button class="btn btn-gold" onclick="${state.idx < S3.length - 1 ? `jumpStage('s3', ${state.idx + 1})` : `jumpStage('final', 0)`}">
+            ${state.idx < S3.length - 1 ? "다음 문제 →" : "🏆 최종 순위 보기 →"}
+          </button>
+        </div>
+      </div>
+    `;
+  } else {
+    main.innerHTML = `
+      <div><span class="badge">🏆 2부 퀴즈 최종 결과</span></div>
+      <h2 class="q-title">악당 영준 격퇴 완료! 최종 순위</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${players.map((p, i) => `
+          <div class="rank-row" style="padding:16px 20px;font-size:18px;${i === 0 ? "border:2px solid var(--gold);background:var(--gold-soft);" : ""}">
+            <span style="font-weight:900;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i+1}위`} ${p.name}</span>
+            <b style="color:var(--gold);font-size:20px;">${p.score}점</b>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+}
+
+function startTimer() {
+  if (timerId) return;
+  timerId = setInterval(() => {
+    if (timerSec > 0) {
+      timerSec--;
+      const el = document.getElementById("timerDisplay");
+      if (el) el.textContent = `${timerSec}초`;
+    } else {
+      stopTimer();
+    }
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerId); timerId = null; }
+function resetTimer(sec) { stopTimer(); timerSec = sec; const el = document.getElementById("timerDisplay"); if (el) el.textContent = `${timerSec}초`; }
+
+document.querySelectorAll(".stage-tab").forEach(btn => {
+  btn.addEventListener("click", () => jumpStage(btn.dataset.stage, 0));
+});
+document.getElementById("btnReset").addEventListener("click", resetRoom);
+
+if (!initFirebase()) render();
+</script>
+</body>
+</html>
