@@ -517,6 +517,12 @@
     display: block;
   }
   .intro-title { font-size: clamp(36px, 4.4vw, 56px); }
+  .intro-title .dot-sep {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 900;
+    color: var(--accent);
+    -webkit-text-fill-color: var(--accent);
+  }
   .intro-list {
     list-style: none;
     margin: 0;
@@ -1114,7 +1120,7 @@ function render() {
     main.innerHTML = `
       <div class="cover-wrap intro-wrap">
         <img class="intro-art" src="${introNow.art}" alt="">
-        <h1 class="cover-title intro-title">${introNow.title}</h1>
+        <h1 class="cover-title intro-title">${introNow.title.replace(" · ", ' <span class="dot-sep">·</span> ')}</h1>
         <ul class="intro-list">
           ${introNow.bullets.map(b => `<li>${b}</li>`).join("")}
         </ul>
