@@ -924,11 +924,11 @@ function render(){
       <h2>1쿼터 · 라커룸 서랍의 비밀</h2>
       <p class="desc">다섯 문장이 암시하는 숫자를 떠올려 아래 서랍에서 글자를 순서대로 찾아 보세요.</p>
       <div class="clue-box">
-        <div class="s1-row"><div class="s1-txt">1. 심판의 휘슬이 울린 뒤, 키커와 골키퍼가 단둘이 숨을 고르며 마주 서는 가장 가까운 결투의 거리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0m</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">2. 휘슬이 불면 코트 위로 발을 내딛는, 같은 심장을 달고 함께 숨 쉬는 한 팀의 숫자</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0명</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">3. 일요일 아침, 프라임의 주말이 본격적으로 시작되는 휘슬 시각</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00시</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">4. 낯선 게스트가 '우리 편'으로 불리기 위해 한 달 동안 최소로 함께 공을 차야 하는 횟수</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0회</span>':''}</div>
-        <div class="s1-row"><div class="s1-txt">5. 창단 멤버 네 명이 처음 공을 함께 찼던 그해의 마지막 두 자리</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00년</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">1. 심장이 가장 크게 뛰는 가장 가까운 대치</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0m</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">2. 코트 위에서 같은 호흡을 나누는 한 팀</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0명</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">3. 일요일, 우리의 주말이 비로소 깨어나는 때</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00시</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">4. 처음 온 이가 우리와 한 팀이 되는 약속</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">0회</span>':''}</div>
+        <div class="s1-row"><div class="s1-txt">5. 프라임의 첫 페이지가 펼쳐진 순간</div>${(state.hintOpen&&state.hintOpen[1])?'<span class="s1-hint">00년</span>':''}</div>
       </div>
       <div class="hint-bar">
         <button class="hint-btn" id="hbtn" onclick="openHint(1)"></button>
