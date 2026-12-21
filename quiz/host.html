@@ -279,6 +279,30 @@
     color: var(--muted);
   }
   .vote-counter.done .vote-counter-label { color: var(--gold); }
+  .bonus-live {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .bonus-timer {
+    font-size: clamp(64px, 7vw, 96px);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .bonus-timer.blind { color: var(--muted); }
+  .bonus-done {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
   body.cover .main-card {
     position: relative;
     flex: 1;
@@ -580,6 +604,36 @@ function currentRoundKey() {
   return `${state.stage}_${state.idx}`;
 }
 
+let hostBonusRaf = null;
+let hostBonusStartSeen = 0;
+let hostBonusPerf = 0;
+
+function syncHostBonusTimer() {
+  const active = state.stage === "bonus" && state.bonusStartAt && !state.revealed;
+  if (!active) {
+    if (hostBonusRaf) cancelAnimationFrame(hostBonusRaf);
+    hostBonusRaf = null;
+    hostBonusStartSeen = 0;
+    return;
+  }
+  if (state.bonusStartAt !== hostBonusStartSeen) {
+    hostBonusStartSeen = state.bonusStartAt;
+    hostBonusPerf = performance.now();
+  }
+  if (hostBonusRaf) return;
+  const loop = () => {
+    if (state.stage !== "bonus" || !state.bonusStartAt || state.revealed) { hostBonusRaf = null; return; }
+    const sec = (performance.now() - hostBonusPerf) / 1000;
+    const el = document.getElementById("hostTimerDisplay");
+    if (el) {
+      el.textContent = sec < 3.0 ? `${sec.toFixed(2)}초` : "🙈 ??.??초";
+      el.classList.toggle("blind", sec >= 3.0);
+    }
+    hostBonusRaf = requestAnimationFrame(loop);
+  };
+  hostBonusRaf = requestAnimationFrame(loop);
+}
+
 function getPlayersArr() {
   return Object.entries(state.players || {}).map(([id, p]) => ({
     id,
@@ -807,6 +861,7 @@ function render() {
     const results = (state.bonusResults && state.bonusResults[rk]) || {};
     const started = Boolean(state.bonusStartAt);
     const doneCount = players.filter(p => results[p.id] !== undefined).length;
+    const pressed = players.filter(p => results[p.id] !== undefined);
     const ranked = players
       .filter(p => results[p.id] !== undefined)
       .map(p => ({ ...p, elapsed: results[p.id], diff: Math.abs(results[p.id] - target) }))
@@ -816,7 +871,7 @@ function render() {
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="badge">🎁 보너스 ${state.idx + 1} / ${BONUS_ROUNDS.length} · ${br.points}점</span>
-        <span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명</span>
+        ${state.revealed ? `<span style="color:var(--muted);font-weight:700;">완료 ${doneCount} / ${players.length}명</span>` : ""}
       </div>
       <h2 class="q-title">⏱️ 시간을 맞춰라!</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -838,7 +893,15 @@ function render() {
             }).join("") : `<div style="color:var(--muted);">제출된 기록이 없어요.</div>`}
           </div>
         </div>
-      ` : ""}
+      ` : `
+        <div class="bonus-live">
+          <div class="bonus-timer" id="hostTimerDisplay">0.00초</div>
+          <div class="bonus-done">완료 ${doneCount} / ${players.length}명</div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:40px;">
+            ${pressed.map(p => `<span class="qr-chip">✅ ${p.name}</span>`).join("")}
+          </div>
+        </div>
+      `}
       <div class="controls">
         <button class="btn btn-dark" onclick="${state.idx > 0 ? `jumpStage('bonus', ${state.idx - 1})` : `jumpStage('s2', ${S2.length - 1})`}">← 이전</button>
         ${state.revealed
@@ -921,6 +984,7 @@ function render() {
       </div>
     `;
   }
+  syncHostBonusTimer();
 }
 
 function startTimer() {
