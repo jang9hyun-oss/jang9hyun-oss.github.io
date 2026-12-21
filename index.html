@@ -182,6 +182,9 @@
   .ox-cell[data-v="O"] { background: #DEF5E7; color: #126E3C; }
   .ox-cell[data-v="△"] { background: #FFF4D6; color: #B45309; border-color: #E8B33A; box-shadow: inset 0 0 0 1.5px rgba(230,184,0,0.55); }
   .ox-cell[data-v="X"] { background: #FDE8E8; color: var(--warn); }
+  .ox-tools { display: flex; justify-content: flex-end; margin: -4px 0 6px; }
+  .ox-reset-btn { background: #F2F7F4; border: 1px solid #C5DDD0; color: #4F6F5E; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+  .ox-reset-btn:active { background: #E3F0E8; }
   .board-5x6 {
     position: relative;
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
@@ -1021,6 +1024,7 @@ function render(){
       ${(state.hintOpen&&state.hintOpen[2])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>1차 힌트:</b> 다은이는 ②번에 있지 않았어요!</div>':''}
       ${(state.hintOpen&&state.hintOpen[2]&&state.hint2Open&&state.hint2Open[2])?'<div class="msg hintbox" style="margin-bottom:10px">💡 <b>2차 힌트:</b> 민경이는 ④번에 있지 않았어요!</div>':''}
       <div class="hint-bar"><button class="hint-btn" id="hbtn" onclick="openHint(2)"></button>${(state.hintOpen&&state.hintOpen[2])?'<button class="hint-btn" id="hbtn2" onclick="openHint2(2)"></button>':''}</div>
+      <div class="ox-tools"><button class="ox-reset-btn" id="ox-reset" onclick="clearOX()">🔄 표 비우기</button></div>
       ${tbl}
       <div class="ans-row">
         <input class="ans-in" id="ans2" placeholder="정답 입력">
@@ -1116,6 +1120,10 @@ function toggleDrawer(n){
 function toggleOX(k){
   const cur = state.ox[k]||"";
   state.ox[k] = cur===""?"O":(cur==="O"?"△":(cur==="△"?"X":""));
+  save(); render();
+}
+function clearOX(){
+  state.ox = {};
   save(); render();
 }
 function toggleTile(k){
