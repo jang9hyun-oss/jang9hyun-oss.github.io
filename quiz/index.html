@@ -1229,7 +1229,7 @@ function render() {
 
     card.innerHTML = `
       <span class="badge">${isS1 ? `1단계 · ${state.idx + 1}번 질문` : `2단계 · ${state.idx + 1}번 문제`}</span>
-      <h2>${myVote ? "✅ 선택 완료!" : "정답을 눌러 주세요!"}</h2>
+      <h2>${myVote ? "✅ 선택 완료!" : (isS1 ? "질문에 가장 적합한 사람을 눌러 주세요!" : "정답을 눌러 주세요!")}</h2>
       ${myVote ? `<p class="desc">내 선택: <b>${myVote}</b> · 다른 멤버 대기 중 (${votedCount}/${players.length}명)</p>` : ""}
       <div class="pick-grid">
         ${options.map(opt => `
