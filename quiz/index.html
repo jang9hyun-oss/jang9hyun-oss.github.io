@@ -223,6 +223,7 @@
     color: var(--logo-red);
     -webkit-text-fill-color: var(--logo-red);
   }
+  #joinTitle { text-align: center; }
   /* 테두리 없이 검정(2027) + 로고 붉은색(프라임 신년회) 투톤 */
   .hero-title .title-year,
   .join-title-font .title-year { color: var(--logo-black); -webkit-text-fill-color: var(--logo-black); }
@@ -253,12 +254,12 @@
   }
   .hero-date {
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 400;
     letter-spacing: 0.06em;
-    color: var(--logo-black);
+    color: #000000;
     margin-top: 4px;
   }
-  .hero-date .date-sep { color: var(--logo-red); padding: 0 0.12em; }
+  .hero-date .date-sep { color: inherit; padding: 0 0.12em; }
   .prep-art {
     width: 160px;
     height: 160px;
@@ -313,9 +314,7 @@
 
   <section id="joinCard" class="card">
     <img class="join-logo" src="assets/prime_2027_logo.png" alt="PRIME 2027">
-    <span class="badge" id="joinBadge">⚽ FS PRIME · 2부 퀴즈</span>
     <h1 id="joinTitle">내 이름으로 입장하기</h1>
-    <p class="desc" id="joinDesc"><b style="color:var(--accent);">반드시 이름을 적어 주세요 (예: 수현)</b></p>
     <input id="nameInput" class="input-box" type="text" placeholder="반드시 이름을 적어 주세요 (예: 수현)" maxlength="12">
     <button id="btnJoin" class="btn btn-gold" style="margin-top:12px;">입장하기</button>
   </section>
@@ -563,21 +562,15 @@ function renderRankHTML(players) {
 }
 
 function updateJoinCard() {
-  const badge = document.getElementById("joinBadge");
   const title = document.getElementById("joinTitle");
-  const desc = document.getElementById("joinDesc");
-  if (!badge || !title || !desc) return;
+  if (!title) return;
   if (state.stage === "title") {
-    badge.textContent = "🎊 FS PRIME · NEW YEAR PARTY";
     title.innerHTML = '<span class="title-year">2027</span> <span class="title-name">프라임 신년회</span>';
   } else if (state.stage === "qr") {
-    badge.textContent = "📱 참가자 입장";
     title.textContent = "퀴즈 참가자 입장";
   } else {
-    badge.textContent = "⚽ 2부 퀴즈";
     title.textContent = "내 이름으로 입장하기";
   }
-  desc.innerHTML = '<b style="color:var(--accent);">반드시 이름을 적어 주세요 (예: 수현)</b>';
   title.classList.toggle("join-title-font", state.stage === "title");
 }
 
