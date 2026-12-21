@@ -451,6 +451,27 @@
   .letter-vault-list { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
   .letter-vault-item { display: flex; flex-direction: column; gap: 5px; }
   .letter-topic { font-size: 12px; font-weight: 800; color: var(--muted); padding-left: 4px; }
+  /* 수현 님의 특별 편지 카드 — 골드/코랄 포인트 */
+  .letter-card.letter-card-special {
+    background: linear-gradient(180deg, #FFFCF2 0%, #FFEBD3 100%);
+    border: 1.5px solid #F0A33A;
+    box-shadow: 0 9px 20px rgba(230, 150, 50, 0.24), inset 0 0 0 4px rgba(255, 255, 255, 0.6);
+  }
+  .letter-card.letter-card-special::before { border-color: rgba(232, 138, 60, 0.60); }
+  .letter-card.letter-card-special .letter-stamp {
+    background: #FFF6DA; border-color: #F0A33A; color: #E0891B;
+    box-shadow: 0 2px 6px rgba(240, 150, 50, 0.24);
+  }
+  .letter-special-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 900; color: #B4621A;
+    background: #FFF1D4; border: 1px solid #F4C26B; border-radius: 999px;
+    padding: 3px 9px; margin-bottom: 8px; position: relative; z-index: 1;
+  }
+  .letter-card-special .letter-from {
+    display: block; width: fit-content; margin-left: auto; color: #B4621A;
+    background: #FFF1D4; border: 1px solid #F4C26B; border-radius: 999px; padding: 3px 12px;
+  }
   /* STAGE 4 · 우리의 이야기 (팀원 1명 선택 + 이유 한 줄) */
   .s4-field-label { font-size: 13.5px; font-weight: 800; color: var(--accent-deep); margin: 8px 0 0; }
   .s4-field-label small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 4px; }
@@ -1063,6 +1084,18 @@ function allMyLetters() {
   return out;
 }
 
+// 수현 님이 팀원들에게 보내는 특별 편지 — 최종 편지함 맨 마지막에 항상 함께 들어간다 (원문 그대로)
+const SPECIAL_LETTER_FROM = "수현";
+const SPECIAL_LETTER_LINES = [
+  "올 한 해 동안 프라임으로 함께해 주어서 고마워!",
+  "일요일마다 사실 가끔(자주) 귀찮을 때도 있었지만 덕분에 2026년이 더 행복했어",
+  "2027년에도 매주 만나며 재미있게 공 차자",
+  "사.....사..........오정 💛"
+];
+function specialLetter() {
+  return { special: true, targetName: "", reason: SPECIAL_LETTER_LINES.join("\n"), fromName: SPECIAL_LETTER_FROM };
+}
+
 // 편지 카드의 From. ?? → 탭하면 From. {보낸 사람 이름}으로 토글(다시 탭하면 ??로 돌아감)
 const revealedLetterKeys = new Set();
 function toggleLetterFrom(btn) {
@@ -1084,6 +1117,16 @@ function renderLetterCard(l, key = "") {
   const myName = (state.players[playerId] && state.players[playerId].name) || playerName || "나";
   const toName = l.targetName || myName;
   const fromName = String(l.fromName || "").trim();
+  if (l.special) {
+    return `
+    <div class="letter-card letter-card-special">
+      <div class="letter-stamp" aria-hidden="true">💌</div>
+      <div class="letter-special-tag">💛 수현의 편지</div>
+      <div class="letter-to">To. ${escapeHTML(toName)}</div>
+      <div class="letter-body">${escapeHTML(l.reason || "")}</div>
+      <div class="letter-from">From. ${escapeHTML(fromName || SPECIAL_LETTER_FROM)}</div>
+    </div>`;
+  }
   const shown = Boolean(fromName) && revealedLetterKeys.has(key);
   return `
     <div class="letter-card">
@@ -1658,7 +1701,7 @@ function render() {
         <b>${p.score}점</b>
       </div>
     `).join("");
-    const vaultLetters = allMyLetters();
+    const vaultLetters = allMyLetters().concat([{ letter: specialLetter(), topic: "" }]);
     card.innerHTML = `
       <span class="badge">🏆 2부 퀴즈 최종 결과</span>
       <h2>최종 순위</h2>
