@@ -6,8 +6,10 @@
 (function (global) {
   'use strict';
 
-  var FONT = "'Jua', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
-  var FONT_EMBLEM = "900 %SIZE%px 'Montserrat', 'Jua', 'Pretendard', sans-serif";
+  // 크림 & 베이지 테마: Black Han Sans / 딥그린·블랙&골드 테마: Space Grotesk Bold 700
+  var FONT_CREAM = "'Black Han Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+  var FONT_SPORT = "700 %SIZE%px 'Space Grotesk', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+  var FONT_UI = "'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif";
   var FONT_DATE = "'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif";
 
   /* 자간을 준 글자를 가운데 정렬로 그립니다 (캔버스 letterSpacing 미지원 브라우저 대비) */
@@ -23,6 +25,20 @@
     for (i = 0; i < text.length; i++) {
       ctx.fillText(text[i], x, y);
       x += widths[i] + spacing;
+    }
+    ctx.textAlign = 'center';
+  }
+
+  /* 여러 색의 글자를 이어 붙여 가운데 정렬로 그립니다 (2027 검정 + 프라임 신년회 코랄) */
+  function drawTwoTone(ctx, parts, cx, y) {
+    var total = 0, i;
+    for (i = 0; i < parts.length; i++) total += ctx.measureText(parts[i].text).width;
+    var x = cx - total / 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    for (i = 0; i < parts.length; i++) {
+      ctx.fillStyle = parts[i].color;
+      ctx.fillText(parts[i].text, x, y);
+      x += ctx.measureText(parts[i].text).width;
     }
     ctx.textAlign = 'center';
   }
@@ -115,12 +131,12 @@
       ctx.fillStyle = p.numBg;
       ctx.fill();
       ctx.fillStyle = p.numText;
-      ctx.font = Math.round(pr * 1.12) + 'px ' + FONT;
+      ctx.font = Math.round(pr * 1.12) + 'px ' + FONT_UI;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(i + 1), cx, cy - pr * 0.8);
       ctx.fillStyle = p.text;
-      ctx.font = Math.round(Math.min(30, r.w * 0.07)) + 'px ' + FONT;
+      ctx.font = Math.round(Math.min(30, r.w * 0.07)) + 'px ' + FONT_UI;
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(label, cx, cy + pr * 1.25);
     }
@@ -163,13 +179,18 @@
     header: function (ctx, L, o) {
       var cx = L.W / 2;
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#F04E43';
       if (L.id === 'grid') {
-        ctx.font = '66px ' + FONT;
-        ctx.fillText('2027 프라임 신년회', cx, 152);
+        ctx.font = '76px ' + FONT_CREAM;
+        drawTwoTone(ctx, [
+          { text: '2027 ', color: '#1A1A1A' },
+          { text: '프라임 신년회', color: '#F04E43' }
+        ], cx, 152);
       } else {
-        ctx.font = '44px ' + FONT;
-        ctx.fillText('2027 프라임 신년회', cx, 98);
+        ctx.font = '50px ' + FONT_CREAM;
+        drawTwoTone(ctx, [
+          { text: '2027 ', color: '#1A1A1A' },
+          { text: '프라임 신년회', color: '#F04E43' }
+        ], cx, 98);
       }
     },
     footer: function (ctx, L, o) {
@@ -230,10 +251,10 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#F5C451';
       if (L.id === 'grid') {
-        ctx.font = FONT_EMBLEM.replace('%SIZE%', '88');
+        ctx.font = FONT_SPORT.replace('%SIZE%', '88');
         drawSpaced(ctx, 'FS PRIME', cx, 154, 9);
       } else {
-        ctx.font = FONT_EMBLEM.replace('%SIZE%', '58');
+        ctx.font = FONT_SPORT.replace('%SIZE%', '58');
         drawSpaced(ctx, 'FS PRIME', cx, 100, 6);
       }
     },
@@ -281,12 +302,12 @@
       if (L.id === 'grid') {
         var tg = ctx.createLinearGradient(0, 80, 0, 158);
         tg.addColorStop(0, '#FCEBC0'); tg.addColorStop(0.55, '#F5C451'); tg.addColorStop(1, '#C99B3E');
-        ctx.fillStyle = tg; ctx.font = FONT_EMBLEM.replace('%SIZE%', '88');
+        ctx.fillStyle = tg; ctx.font = FONT_SPORT.replace('%SIZE%', '88');
         drawSpaced(ctx, 'FS PRIME', cx, 154, 9);
       } else {
         var sg = ctx.createLinearGradient(0, 52, 0, 104);
         sg.addColorStop(0, '#FCEBC0'); sg.addColorStop(1, '#D2A94B');
-        ctx.fillStyle = sg; ctx.font = FONT_EMBLEM.replace('%SIZE%', '58');
+        ctx.fillStyle = sg; ctx.font = FONT_SPORT.replace('%SIZE%', '58');
         drawSpaced(ctx, 'FS PRIME', cx, 100, 6);
       }
     },
@@ -393,7 +414,10 @@
   }
 
   global.CutCore = {
-    FONT: FONT,
+    FONT: FONT_CREAM,
+    FONT_CREAM: FONT_CREAM,
+    FONT_SPORT: FONT_SPORT,
+    FONT_UI: FONT_UI,
     LAYOUTS: LAYOUTS,
     THEME_LIST: THEME_LIST,
     paint: paint,

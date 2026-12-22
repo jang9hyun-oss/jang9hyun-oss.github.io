@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#0E0F12">
 <title>2027 프라임 신년회 네컷 · FS PRIME</title>
 <style>
-  @font-face { font-family: 'Jua'; src: url('Jua-subset.woff2') format('woff2'); font-display: swap; }
-  @font-face { font-family: 'Montserrat'; src: url('Montserrat-Black-latin.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+  @font-face { font-family: 'Black Han Sans'; src: url('BlackHanSans.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Space Grotesk'; src: url('SpaceGrotesk700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
   :root {
     --bg: #0E0F12; --bg2: #14161A; --panel: #171A1F; --panel2: #1E2229; --line: rgba(255,255,255,0.09);
     --text: #F4F1EA; --muted: #9A958C; --coral: #F04E43; --coral2: #FF6B60; --gold: #F5C451;
     --font: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-display: 'Jua', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    --font-display: 'Black Han Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; height: 100%; }
@@ -42,6 +42,91 @@
     .brand-logo { height: 28px; }
     .brand-title { font-size: 17px; }
     .brand-sub { font-size: 10px; }
+  }
+
+  /* ---------- 0단계 · 인트로 ---------- */
+  .intro-view {
+    flex: 1; min-height: 0; overflow-y: auto; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #F5EFE4; color: #1A1A1A; padding: 28px 20px calc(34px + env(safe-area-inset-bottom));
+  }
+  .intro-inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 12px 0; }
+  .intro-brandline { font-size: 12.5px; font-weight: 800; letter-spacing: .16em; color: #9A8468; }
+  .intro-logo { width: min(46vw, 330px); max-width: 74%; height: auto; display: block; filter: drop-shadow(0 12px 26px rgba(80,55,30,0.12)); }
+  .intro-title { margin: 0; font-family: 'Black Han Sans', 'Pretendard', sans-serif; font-weight: 400; font-size: clamp(38px, 6.8vmin, 80px); line-height: 1.08; letter-spacing: -0.01em; white-space: nowrap; }
+  .intro-title .t-dark { color: #1A1A1A; }
+  .intro-title .t-coral { color: #F04E43; }
+  .intro-sub { margin: 0; font-size: clamp(14px, 2vmin, 18px); font-weight: 600; color: #6B5B4E; }
+  .intro-cta {
+    margin-top: 6px; min-height: 68px; padding: 0 42px; border-radius: 20px; border: 0;
+    background: linear-gradient(135deg, #FF655A, #E8423A); color: #fff; font-family: var(--font); font-weight: 800;
+    font-size: clamp(19px, 2.6vmin, 24px); display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 14px 30px rgba(240,78,67,0.32); transition: transform .08s, box-shadow .15s;
+  }
+  .intro-cta:active { transform: scale(.975); box-shadow: 0 8px 18px rgba(240,78,67,0.28); }
+  .intro-meta { position: absolute; right: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 13px; font-weight: 600; color: #1A1A1A; letter-spacing: .01em; }
+  @media (max-width: 560px) {
+    .intro-meta { position: static; margin-top: 16px; }
+    .intro-cta { width: 100%; max-width: 420px; padding: 0 20px; }
+  }
+  .pick-topline { display: flex; justify-content: flex-start; width: 100%; margin-bottom: -6px; }
+  .btn.home-btn { min-height: 42px; padding: 0 14px; font-size: 12.5px; color: #D8D2C6; background: #121419; border-radius: 999px; }
+
+  /* ---------- step / pick view ---------- */
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .step-pill {
+    font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap;
+    background: rgba(240,78,67,0.16); border: 1px solid rgba(240,78,67,0.42); padding: 6px 11px; border-radius: 999px;
+  }
+  .pick-view { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
+  .pick-inner { width: 100%; max-width: 1060px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 6px; }
+  .pick-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; padding: 4px 0 2px; }
+  .step-badge {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 800; letter-spacing: .08em;
+    color: var(--coral2); background: rgba(240,78,67,0.12); border: 1px solid rgba(240,78,67,0.3); padding: 4px 10px; border-radius: 999px;
+  }
+  .pick-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(25px, 3.6vmin, 36px); line-height: 1.15; color: #fff; }
+  .pick-head p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .pick-head p b { color: #EDE8DE; }
+  .pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .pick-card {
+    position: relative; min-height: 44px; border-radius: 20px; border: 3px solid transparent; background: #121419;
+    padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; color: var(--text);
+    transition: border-color .15s, transform .08s, box-shadow .15s, background .15s;
+  }
+  .pick-card canvas { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.42); }
+  .pick-card.on { border-color: var(--coral); background: #1A1D24; box-shadow: 0 0 0 4px rgba(240,78,67,0.2); }
+  .pick-card:active { transform: scale(.98); }
+  .pick-tick {
+    position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--coral); color: #fff; font-size: 16px; font-weight: 900; display: none; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .pick-card.on .pick-tick { display: flex; }
+  .pick-name { font-size: 16px; font-weight: 800; text-align: center; line-height: 1.2; }
+  .pick-sub { font-size: 12px; color: var(--muted); text-align: center; margin-top: -4px; }
+  .pick-bottom {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 12px;
+  }
+  .pick-layout { flex: 1 1 340px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pick-label { font-size: 12.5px; font-weight: 800; color: #EDE8DE; white-space: nowrap; }
+  .pick-layout .layout-row { flex: 1; min-width: 0; }
+  .pick-cta { flex: 0 1 330px; }
+  .pick-note { text-align: center; }
+  .card-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .step-num { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .btn.back-btn { min-height: 44px; font-size: 13px; color: #D8D2C6; background: #121419; }
+  .picked-frame {
+    font-size: 12.5px; font-weight: 700; color: var(--gold); background: rgba(245,196,81,0.08);
+    border: 1px solid rgba(245,196,81,0.28); border-radius: 12px; padding: 9px 11px; line-height: 1.35;
+  }
+  @media (max-width: 760px) {
+    .top-right .date-pill { display: none; }
+    .pick-grid { grid-template-columns: 1fr; max-width: 420px; width: 100%; margin: 0 auto; }
+    .pick-bottom { flex-direction: column; align-items: stretch; }
+    .pick-layout { flex: none; width: 100%; }
+    .pick-cta { flex: none; width: 100%; }
   }
 
   /* ---------- layout ---------- */
@@ -208,7 +293,7 @@
 
 <!-- 촬영 기기(아이패드) 화면 -->
 <div id="app">
-  <header class="topbar">
+  <header class="topbar" id="topbar" hidden>
     <div class="brand">
       <img class="brand-logo" src="prime_2027_logo.png" alt="PRIME">
       <div>
@@ -216,10 +301,56 @@
         <div class="brand-sub">FS PRIME · OHOO HOUSE 신년회 포토부스</div>
       </div>
     </div>
-    <div class="date-pill">2027.01.23 - 24</div>
+    <div class="top-right">
+      <span class="step-pill" id="stepPill">1단계 · 틀 고르기</span>
+      <div class="date-pill">2027.01.23 - 24</div>
+    </div>
   </header>
 
-  <main class="layout">
+  <!-- 0단계 · 인트로 -->
+  <section class="intro-view" id="introView">
+    <div class="intro-inner">
+      <div class="intro-brandline">FS PRIME · OHOO HOUSE</div>
+      <img class="intro-logo" src="prime_2027_logo.png" alt="PRIME 2027">
+      <h1 class="intro-title"><span class="t-dark">2027 </span><span class="t-coral">프라임 신년회</span></h1>
+      <p class="intro-sub">프레임을 고르고 4컷을 찍어 보세요</p>
+      <button class="intro-cta" type="button" id="btnIntroStart">📸 촬영 시작하기</button>
+    </div>
+    <div class="intro-meta">2027.01.23 - 24</div>
+  </section>
+
+  <!-- 1단계 · 틀 고르기 -->
+  <section class="pick-view" id="pickView" hidden>
+    <div class="pick-inner">
+      <div class="pick-topline"><button class="btn home-btn" type="button" id="btnPickHome">← 처음 화면</button></div>
+      <div class="pick-head">
+        <span class="step-badge">STEP 1 · 틀 고르기</span>
+        <h2>어떤 틀로 찍을까요?</h2>
+        <p>마음에 드는 프레임을 고르고 <b>이 틀로 촬영 시작</b>을 눌러 주세요.</p>
+      </div>
+      <div class="pick-grid" id="pickGrid"></div>
+      <div class="pick-bottom">
+        <div class="pick-layout">
+          <span class="pick-label">레이아웃</span>
+          <div class="layout-row" id="pickLayoutRow">
+            <button class="layout-card on" type="button" data-layout="grid">
+              <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5"/><rect x="15" y="1" width="12" height="12" rx="2.5"/><rect x="1" y="15" width="12" height="12" rx="2.5"/><rect x="15" y="15" width="12" height="12" rx="2.5"/></svg>
+              <span><b>2×2 격자</b><small>저장하기 가장 예쁨</small></span>
+            </button>
+            <button class="layout-card" type="button" data-layout="strip">
+              <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="6" y="1" width="16" height="5" rx="1.5"/><rect x="6" y="8" width="16" height="5" rx="1.5"/><rect x="6" y="15" width="16" height="5" rx="1.5"/><rect x="6" y="22" width="16" height="5" rx="1.5"/></svg>
+              <span><b>1×4 스트립</b><small>클래식 인생네컷</small></span>
+            </button>
+          </div>
+        </div>
+        <button class="btn primary big pick-cta" type="button" id="btnPickStart">📸 이 틀로 촬영 시작</button>
+      </div>
+      <div class="note pick-note">💡 카메라가 없어도 다음 단계에서 앨범 사진 4장으로 네컷을 만들 수 있어요.</div>
+    </div>
+  </section>
+
+  <!-- 2·3단계 -->
+  <main class="layout" id="boothLayout" hidden>
     <section class="stage-col">
       <div class="stage" id="stage">
         <div class="stage-fit" id="stageFit">
@@ -243,7 +374,8 @@
           <button class="btn primary" type="button" id="btnSavePhoto">💾 사진 저장</button>
           <button class="btn" type="button" id="btnSharePhoto">📤 공유하기</button>
           <button class="btn" type="button" id="btnSaveVideo">🎬 타임랩스 저장</button>
-          <button class="btn" type="button" id="btnRetake">🔄 다시 찍기</button>
+          <button class="btn" type="button" id="btnRetakePick">🎞️ 틀 다시 고르기</button>
+          <button class="btn" type="button" id="btnRetake">🔄 처음부터 다시 찍기</button>
         </div>
         <div class="video-row" id="videoRow" hidden>
           <video id="tlPlayer" playsinline controls loop muted></video>
@@ -258,21 +390,11 @@
     </section>
 
     <aside class="panel" id="panel">
-      <section class="card" id="qrCard" hidden>
-        <h2>📲 QR로 내 폰에 저장</h2>
-        <div class="qr-row">
-          <div class="qr-img" id="qrTarget"></div>
-          <div class="qr-info">
-            <div class="qr-status" id="qrStatus">QR 준비 중…</div>
-            <div class="qr-url" id="qrUrl"></div>
-            <button class="btn tiny" type="button" id="btnQrRestart">🔄 QR 새로고침</button>
-          </div>
-        </div>
-        <div class="note">친구들 폰 카메라로 QR을 찍어 열면, 완성된 네컷(있으면 타임랩스 영상까지)이 바로 전송돼요. 여러 명이 함께 찍어도 각자 저장할 수 있어요!</div>
-      </section>
-
-      <section class="card">
-        <h2>촬영</h2>
+      <section class="card" id="shootCard">
+        <div class="card-step"><span class="step-badge">STEP 2 · 사진 찍기</span><span class="step-num">2 / 3</span></div>
+        <h2>사진 찍기</h2>
+        <button class="btn back-btn" type="button" id="btnBackFrame">← 틀 다시 고르기</button>
+        <div class="picked-frame" id="pickedFrame">크림 &amp; 베이지 · 2×2 격자</div>
         <button class="btn primary big" type="button" id="btnShoot">📸 자동 4연사 시작</button>
         <button class="btn" type="button" id="btnAlbum">🖼️ 앨범에서 4장 고르기</button>
         <input type="file" id="albumInput" accept="image/*" multiple hidden>
@@ -283,23 +405,19 @@
         </div>
         <div class="note" id="camNote">카메라가 없어도 앨범에서 사진 4장을 골라 네컷을 만들 수 있어요.</div>
       </section>
-      <section class="card">
-        <h2>프레임 테마</h2>
-        <div class="theme-grid" id="themeGrid"></div>
-      </section>
 
-      <section class="card">
-        <h2>레이아웃</h2>
-        <div class="layout-row" id="layoutRow">
-          <button class="layout-card on" type="button" data-layout="grid">
-            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5"/><rect x="15" y="1" width="12" height="12" rx="2.5"/><rect x="1" y="15" width="12" height="12" rx="2.5"/><rect x="15" y="15" width="12" height="12" rx="2.5"/></svg>
-            <span><b>2×2 격자</b><small>저장하기 가장 예쁨</small></span>
-          </button>
-          <button class="layout-card" type="button" data-layout="strip">
-            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="6" y="1" width="16" height="5" rx="1.5"/><rect x="6" y="8" width="16" height="5" rx="1.5"/><rect x="6" y="15" width="16" height="5" rx="1.5"/><rect x="6" y="22" width="16" height="5" rx="1.5"/></svg>
-            <span><b>1×4 스트립</b><small>클래식 인생네컷</small></span>
-          </button>
+      <section class="card" id="qrCard" hidden>
+        <div class="card-step"><span class="step-badge">STEP 3 · 완성 &amp; 저장</span><span class="step-num">3 / 3</span></div>
+        <h2>📲 QR로 내 폰에 저장</h2>
+        <div class="qr-row">
+          <div class="qr-img" id="qrTarget"></div>
+          <div class="qr-info">
+            <div class="qr-status" id="qrStatus">QR 준비 중…</div>
+            <div class="qr-url" id="qrUrl"></div>
+            <button class="btn tiny" type="button" id="btnQrRestart">🔄 QR 새로고침</button>
+          </div>
         </div>
+        <div class="note">친구들 폰 카메라로 QR을 찍어 열면, 완성된 네컷(있으면 타임랩스 영상까지)이 바로 전송돼요. 여러 명이 함께 찍어도 각자 저장할 수 있어요!</div>
       </section>
 
     </aside>
@@ -384,6 +502,7 @@
   var state = {
     theme: 'cream',
     layout: 'grid',
+    step: 'intro',
     photos: [null, null, null, null],
     tlFrames: [null, null, null, null],
     mirror: true,
@@ -415,7 +534,11 @@
     btnSavePhoto: $('btnSavePhoto'), btnSharePhoto: $('btnSharePhoto'), btnSaveVideo: $('btnSaveVideo'), btnRetake: $('btnRetake'),
     videoRow: $('videoRow'), tlPlayer: $('tlPlayer'), btnReRecord: $('btnReRecord'),
     qrCard: $('qrCard'), qrTarget: $('qrTarget'), qrStatus: $('qrStatus'), qrUrl: $('qrUrl'), btnQrRestart: $('btnQrRestart'),
-    themeGrid: $('themeGrid'), layoutRow: $('layoutRow'),
+    topbar: $('topbar'), introView: $('introView'), btnIntroStart: $('btnIntroStart'),
+    pickView: $('pickView'), pickGrid: $('pickGrid'), pickLayoutRow: $('pickLayoutRow'), btnPickStart: $('btnPickStart'), btnPickHome: $('btnPickHome'),
+    boothLayout: $('boothLayout'), stepPill: $('stepPill'), shootCard: $('shootCard'),
+    pickedFrame: $('pickedFrame'), btnBackFrame: $('btnBackFrame'),
+    btnRetakePick: $('btnRetakePick'),
     btnShoot: $('btnShoot'), btnAlbum: $('btnAlbum'), albumInput: $('albumInput'),
     btnFlip: $('btnFlip'), btnMirror: $('btnMirror'), btnSound: $('btnSound'), camNote: $('camNote'),
     video: $('camVideo'), toast: $('toast')
@@ -481,6 +604,7 @@
   function fitStage() {
     if (!state.inited) return;
     var stage = els.stage;
+    if (!stage.clientWidth || !stage.clientHeight) return;
     var cs = getComputedStyle(stage);
     var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
@@ -812,6 +936,7 @@
     state.shotIndex = -1;
     stopCamera();
     state.resultReady = true;
+    state.step = 'result';
     state.view = 'photo';
     clearVideoBlob();
     els.resultImg.hidden = false;
@@ -879,6 +1004,7 @@
     }
     if (allPhotos()) {
       state.resultReady = true;
+      state.step = 'result';
       state.view = 'photo';
       els.resultImg.hidden = false;
       els.preview.hidden = true;
@@ -950,9 +1076,14 @@
     }
   }
   function updateResultUI() {
-    var ready = state.resultReady;
-    els.resultBar.hidden = !ready;
-    els.qrCard.hidden = !ready;
+    var inResult = state.step === 'result' && state.resultReady;
+    els.topbar.hidden = state.step === 'intro';
+    els.introView.hidden = state.step !== 'intro';
+    els.pickView.hidden = state.step !== 'pick';
+    els.boothLayout.hidden = state.step === 'pick' || state.step === 'intro';
+    els.shootCard.hidden = state.step !== 'shoot';
+    els.resultBar.hidden = !inResult;
+    els.qrCard.hidden = !inResult;
 
     // tabs
     els.tabPhoto.classList.toggle('on', state.view === 'photo');
@@ -978,13 +1109,10 @@
     }
     els.btnReRecord.classList.toggle('hide', !state.videoBlob);
 
-    // shoot button + chips
+    // shoot button + chips (2단계)
     if (state.shooting) {
       els.btnShoot.textContent = '⏺ 찍는 중…';
       els.btnShoot.disabled = true;
-    } else if (ready) {
-      els.btnShoot.textContent = '🔄 다시 4연사 찍기';
-      els.btnShoot.disabled = false;
     } else {
       els.btnShoot.textContent = '📸 자동 4연사 시작';
       els.btnShoot.disabled = false;
@@ -995,54 +1123,125 @@
     els.btnSound.textContent = state.sound ? '🔔 소리 ON' : '🔕 소리 OFF';
     els.btnSound.classList.toggle('on', state.sound);
 
+    var stepLabel = state.step === 'intro' ? '0단계 · 인트로' : (state.step === 'pick' ? '1단계 · 틀 고르기' : (state.step === 'shoot' ? '2단계 · 사진 찍기' : '3단계 · 완성 & 저장'));
+    els.stepPill.textContent = stepLabel;
+
     updateShootbar();
   }
 
+  /* ---------- 3단계 흐름 ---------- */
+  function themeName(id) {
+    for (var i = 0; i < CutCore.THEME_LIST.length; i++) {
+      if (CutCore.THEME_LIST[i].id === id) return CutCore.THEME_LIST[i].name;
+    }
+    return id;
+  }
+  function layoutName(id) {
+    return (CutCore.LAYOUTS[id] && CutCore.LAYOUTS[id].name) || id;
+  }
+  function updateFrameLabel() {
+    els.pickedFrame.textContent = '🎞️ ' + themeName(state.theme) + ' · ' + layoutName(state.layout);
+  }
+  function resetCapture() {
+    shootToken++;
+    state.shooting = false;
+    state.shotIndex = -1;
+    showCountdown(false);
+    state.photos = [null, null, null, null];
+    state.tlFrames = [null, null, null, null];
+    state.resultReady = false;
+    state.photoDataUrl = null;
+    state.photoBlob = null;
+    if (state.photoUrl) { URL.revokeObjectURL(state.photoUrl); state.photoUrl = null; }
+    clearVideoBlob();
+    state.videoExporting = false;
+    state.view = 'photo';
+    els.resultImg.hidden = true;
+    els.resultImg.removeAttribute('src');
+    els.preview.hidden = false;
+  }
+  function enterStep(step) {
+    if (step === 'intro') {
+      stopCamera();
+      ensureLoop(null);
+      resetCapture();
+      state.step = 'intro';
+      updateResultUI();
+      return;
+    }
+    if (step === 'pick') {
+      stopCamera();
+      ensureLoop(null);
+      resetCapture();
+      state.step = 'pick';
+      updateResultUI();
+      if (els.pickView.scrollTop) els.pickView.scrollTop = 0;
+      return;
+    }
+    if (step === 'shoot') {
+      resetCapture();
+      state.step = 'shoot';
+      updateResultUI();
+      updateFrameLabel();
+      updateResultUI();
+      requestAnimationFrame(function () { fitStage(); drawPreview(); });
+      if (!state.cameraOn) {
+        startCamera(state.facing).then(function () { fitStage(); }).catch(function () {
+          toast("카메라를 켤 수 없어요. 카메라 권한을 확인하거나 '🖼️ 앨범에서 4장 고르기'를 이용해 주세요.");
+        });
+      }
+      return;
+    }
+    if (step === 'result') {
+      state.step = 'result';
+      state.resultReady = true;
+      state.view = 'photo';
+      els.resultImg.hidden = false;
+      els.preview.hidden = true;
+      updateResultUI();
+    }
+  }
+
   /* ---------- theme / layout UI ---------- */
-  function renderThemeThumbs() {
-    els.themeGrid.innerHTML = '';
+  function renderPickCards() {
+    els.pickGrid.innerHTML = '';
     CutCore.THEME_LIST.forEach(function (t) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'theme-card' + (t.id === state.theme ? ' on' : '');
+      btn.className = 'pick-card' + (t.id === state.theme ? ' on' : '');
       btn.setAttribute('data-theme', t.id);
       var c = document.createElement('canvas');
-      var W = 180;
+      var W = 320;
       var sz = CutCore.sizeFor('grid', W);
       c.width = sz.W; c.height = sz.H;
       CutCore.paint({
         ctx: c.getContext('2d'), W: W, theme: t.id, layout: 'grid',
         cells: [null, null, null, null], logos: state.logos, mirror: false, shadows: true, placeholderText: ''
       });
-      var nm = document.createElement('span'); nm.className = 't-name'; nm.textContent = t.name;
-      var sub = document.createElement('span'); sub.className = 't-sub'; sub.textContent = t.logo;
-      var tick = document.createElement('span'); tick.className = 'tick'; tick.textContent = '✓';
+      var tick = document.createElement('span'); tick.className = 'pick-tick'; tick.textContent = '✓';
+      var nm = document.createElement('span'); nm.className = 'pick-name'; nm.textContent = t.name;
+      var sub = document.createElement('span'); sub.className = 'pick-sub'; sub.textContent = t.logo;
       btn.appendChild(c); btn.appendChild(nm); btn.appendChild(sub); btn.appendChild(tick);
-      btn.addEventListener('click', function () { setTheme(t.id); });
-      els.themeGrid.appendChild(btn);
+      btn.addEventListener('click', function () { selectPickTheme(t.id); });
+      els.pickGrid.appendChild(btn);
     });
   }
-  function setTheme(id) {
+  function selectPickTheme(id) {
     if (state.theme === id) return;
     state.theme = id;
-    Array.prototype.forEach.call(els.themeGrid.children, function (el) {
+    Array.prototype.forEach.call(els.pickGrid.children, function (el) {
       el.classList.toggle('on', el.getAttribute('data-theme') === id);
     });
-    if (state.resultReady) {
-      refreshResult();
-      if (state.view === 'timelapse') { lastTlDraw = 0; }
-    } else {
-      drawPreview();
-    }
+    updateFrameLabel();
   }
   function setLayout(id) {
     if (state.layout === id) return;
     state.layout = id;
-    Array.prototype.forEach.call(els.layoutRow.children, function (el) {
+    Array.prototype.forEach.call(els.pickLayoutRow.children, function (el) {
       el.classList.toggle('on', el.getAttribute('data-layout') === id);
     });
-    fitStage();
-    if (state.resultReady) refreshResult();
+    updateFrameLabel();
+    if (state.step === 'shoot') { fitStage(); drawPreview(); }
   }
 
   /* ---------- save / share ---------- */
@@ -1304,7 +1503,11 @@
      ============================================================ */
   async function initBooth() {
     try {
-      await Promise.all([document.fonts.load('40px Jua'), document.fonts.load('900 40px "Montserrat"', 'FS PRIME'), document.fonts.ready]);
+      await Promise.all([
+        document.fonts.load('400 40px "Black Han Sans"', '2027 프라임 신년회'),
+        document.fonts.load('700 40px "Space Grotesk"', 'FS PRIME'),
+        document.fonts.ready
+      ]);
     } catch (e) {}
     state.fontsReady = true;
     try {
@@ -1318,13 +1521,16 @@
       state.logos = { prime: new Image(), emblem: new Image() };
     }
     state.inited = true;
-    renderThemeThumbs();
+    renderPickCards();
     applyMirrorUI();
+    updateFrameLabel();
     updateResultUI();
-    fitStage();
-    drawPreview();
 
     // listeners
+    els.btnIntroStart.addEventListener('click', function () { enterStep('pick'); });
+    els.btnPickHome.addEventListener('click', function () { enterStep('intro'); });
+    els.btnPickStart.addEventListener('click', function () { enterStep('shoot'); });
+    els.btnBackFrame.addEventListener('click', function () { enterStep('pick'); });
     els.btnShoot.addEventListener('click', function () { startShoot(); });
     els.btnAlbum.addEventListener('click', function () { els.albumInput.click(); });
     els.albumInput.addEventListener('change', onAlbumChange);
@@ -1352,9 +1558,10 @@
     els.btnSharePhoto.addEventListener('click', sharePhoto);
     els.btnSaveVideo.addEventListener('click', saveVideoFile);
     els.btnReRecord.addEventListener('click', function () { clearVideoBlob(); updateResultUI(); exportTimelapse(); });
-    els.btnRetake.addEventListener('click', function () { startShoot(); });
+    els.btnRetakePick.addEventListener('click', function () { enterStep('pick'); });
+    els.btnRetake.addEventListener('click', function () { enterStep('intro'); });
     els.btnQrRestart.addEventListener('click', restartPeer);
-    els.layoutRow.addEventListener('click', function (e) {
+    els.pickLayoutRow.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.layout-card') : null;
       if (!b) return;
       setLayout(b.getAttribute('data-layout'));
