@@ -105,7 +105,7 @@
   .lp-sub { font-size: 13px; color: var(--muted); text-align: center; margin-top: -8px; }
 
   /* 2단계 · 디자인 고르기 */
-  .design-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 880px; margin: 0 auto; }
+  .design-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; width: 100%; max-width: 860px; margin: 0 auto; }
   .design-card {
     position: relative; min-height: 44px; border-radius: 20px; border: 3px solid transparent; background: #121419;
     padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--text);
@@ -113,7 +113,7 @@
   }
   .design-card.on { border-color: var(--coral); background: #1A1D24; box-shadow: 0 0 0 4px rgba(240,78,67,0.2); }
   .design-card:active { transform: scale(.98); }
-  .design-preview { width: 100%; height: clamp(200px, 33vh, 300px); border-radius: 12px; background: #0E1013; padding: 10px; display: flex; align-items: center; justify-content: center; }
+  .design-preview { width: 100%; height: clamp(230px, 38vh, 340px); border-radius: 12px; background: #0E1013; padding: 10px; display: flex; align-items: center; justify-content: center; }
   .design-preview canvas { height: 100%; width: auto; max-width: 100%; display: block; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,0.42); }
   .pick-tick {
     position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%;
@@ -200,44 +200,74 @@
   .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #F04E43; animation: rec-pulse 1.1s infinite; }
   .rec-pill.live .rec-dot { background: #7CE0A3; animation: none; }
   @keyframes rec-pulse { 0% { box-shadow: 0 0 0 0 rgba(240,78,67,0.7); } 70% { box-shadow: 0 0 0 9px rgba(240,78,67,0); } 100% { box-shadow: 0 0 0 0 rgba(240,78,67,0); } }
-  /* ---------- 3단계 · 촬영 화면 (프레임 없이 카메라·업로드만) ---------- */
-  .shoot-view { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; padding: 4px 16px calc(20px + env(safe-area-inset-bottom)); }
-  .shoot-inner { width: 100%; max-width: 1060px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .shoot-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .shoot-top .picked-frame { margin-left: auto; }
-  .shoot-cam, .shoot-album { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  /* ---------- 3단계 · 촬영 화면 (포토부스 뷰파인더) ---------- */
+  .shoot-view { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12px calc(10px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .shoot-inner { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .shoot-cam { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .shoot-stage {
-    position: relative; width: 100%; max-width: 980px; aspect-ratio: 16 / 10; max-height: 62dvh;
-    border-radius: 26px; border: 1px solid var(--line); overflow: hidden; background: #0B0C0F;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+    position: relative; flex: 1; min-height: 0; width: 100%; border-radius: 24px; overflow: hidden;
+    background: #050607; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
   }
   .shoot-off {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px;
     text-align: center; color: #D8D2C6; font-weight: 700; font-size: 15px; line-height: 1.5;
     background: radial-gradient(120% 90% at 50% 0%, #1D2129 0%, #101216 58%, #0B0C0F 100%);
   }
-  .shoot-stage .rec-pill { position: absolute; top: 12px; left: 12px; z-index: 7; }
-  .shoot-stage .countdown { z-index: 8; }
-  .cut-badge {
-    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 7;
-    display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 18px; border-radius: 999px;
-    background: rgba(10,10,12,0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.16); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap;
+  .pb-back {
+    position: absolute; top: 16px; left: 16px; z-index: 9; min-height: 44px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #fff; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; gap: 5px;
   }
-  .cut-badge b { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1; color: var(--gold); }
-  .cut-badge span { color: rgba(255,255,255,0.82); }
-  .cut-badge.rec { border-color: rgba(240,78,67,0.75); }
-  .cut-badge.rec b { color: #FF8A80; }
-  .shoot-controls { width: 100%; max-width: 780px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .shoot-controls .btn { flex: 1 1 220px; max-width: 380px; min-height: 62px; font-size: 18px; border-radius: 18px; }
-  .shoot-sub { width: 100%; max-width: 780px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .shoot-sub .chip { flex: 0 1 auto; padding: 0 14px; min-height: 44px; font-size: 13px; }
-  .chip[disabled] { opacity: .4; pointer-events: none; }
-  .shoot-view .note { text-align: center; }
-  .shoot-album .album-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-  .shoot-album .album-head .cut-badge { position: static; transform: none; background: #171A1F; }
-  .shoot-album .album-head p { margin: 0; max-width: 560px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-  .shoot-album .album-head p b { color: #EDE8DE; }
+  .pb-back:active { transform: scale(.97); }
+  .pb-cut {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9;
+    display: inline-flex; align-items: baseline; gap: 4px; padding: 6px 16px 7px; border-radius: 999px;
+    background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2); color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap;
+  }
+  .pb-cut b { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1; color: #fff; }
+  .pb-cut span { color: rgba(255,255,255,0.82); font-size: 15px; }
+  .pb-cut.rec { background: rgba(240,78,67,0.92); border-color: rgba(255,255,255,0.55); }
+  .pb-rec {
+    position: absolute; top: 16px; right: 16px; z-index: 9; display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #fff; font-size: 12.5px; font-weight: 700; padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); white-space: nowrap;
+  }
+  .pb-rec.live .rec-dot { background: #7CE0A3; animation: none; }
+  .shoot-stage .countdown { z-index: 8; }
+  .shoot-stage .countdown span { font-size: clamp(150px, 36vmin, 440px); -webkit-text-stroke: 12px #F04E43; }
+  .shoot-stage .countdown span.two { font-size: clamp(120px, 28vmin, 340px); }
+  .shoot-stage .flash { z-index: 10; border-radius: 0; }
+  .pb-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    padding: 48px 20px 16px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.8) 100%);
+    pointer-events: none;
+  }
+  .pb-bar > * { pointer-events: auto; }
+  .pb-side {
+    min-width: 98px; min-height: 50px; padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #fff; font-weight: 700; font-size: 12.5px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1.15;
+  }
+  .pb-side:first-child { justify-self: start; }
+  .pb-side:last-child { justify-self: end; }
+  .pb-side:active { transform: scale(.97); }
+  .pb-side[disabled] { opacity: .38; pointer-events: none; }
+  .pb-shutter { justify-self: center; flex: none; width: 88px; height: 88px; border-radius: 50%; border: 0; padding: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+  .pb-shutter .pb-ring { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 6px 22px rgba(0,0,0,0.5); }
+  .pb-shutter .pb-core { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, #FF655A, #E8423A); box-shadow: 0 4px 14px rgba(240,78,67,0.5); transition: border-radius .12s, width .12s, height .12s, transform .08s, background .12s; }
+  .pb-shutter:active .pb-core { transform: scale(.92); }
+  .pb-shutter.rec .pb-ring { border-color: #FF8A80; }
+  .pb-shutter.rec .pb-core { width: 40px; height: 40px; border-radius: 12px; background: #fff; }
+  .pb-caption { flex: none; font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: center; padding: 0 8px; }
+  .shoot-album { flex: 1; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 2px 0 8px; }
+  .album-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .album-top .pb-cut { position: static; transform: none; }
+  .album-top .picked-frame { margin-left: auto; }
+  .album-head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .album-head p { margin: 0; max-width: 560px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .album-head p b { color: #EDE8DE; }
   .album-grid { width: 100%; max-width: 580px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .album-tile {
     position: relative; min-height: 44px; aspect-ratio: 4 / 3; border-radius: 18px; border: 2px dashed rgba(255,255,255,0.22);
@@ -259,9 +289,21 @@
   }
   .album-actions { width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 8px; }
   .album-actions .btn { width: 100%; }
+  @media (orientation: portrait) {
+    .shoot-cam { justify-content: center; }
+    .shoot-stage { flex: none; aspect-ratio: 3 / 4; width: min(100%, calc((100dvh - 118px) * 0.75)); max-height: calc(100dvh - 118px); }
+  }
   @media (max-width: 560px) {
-    .shoot-stage { aspect-ratio: 3 / 4; max-height: 58dvh; border-radius: 22px; }
-    .shoot-controls .btn { flex: 1 1 100%; max-width: none; }
+    .shoot-view { padding: 0 8px calc(8px + env(safe-area-inset-bottom)); }
+    .shoot-stage { border-radius: 20px; }
+    .pb-back { top: 10px; left: 10px; padding: 0 12px; font-size: 12.5px; }
+    .pb-cut { top: 10px; }
+    .pb-rec { top: 10px; right: 10px; }
+    .pb-bar { padding: 40px 10px 12px; }
+    .pb-shutter { width: 78px; height: 78px; }
+    .pb-shutter .pb-core { width: 60px; height: 60px; }
+    .pb-side { min-width: 84px; font-size: 11.5px; padding: 6px 8px; }
+    .pb-caption { font-size: 11.5px; }
   }
 
   /* ---------- result bar ---------- */
@@ -435,46 +477,40 @@
     </div>
   </section>
 
-  <!-- 3단계 · 사진 찍기 (프레임 없이 카메라·업로드만) -->
+  <!-- 3단계 · 사진 찍기 (포토부스 뷰파인더 — 프레임 미리보기 없음) -->
   <section class="shoot-view" id="shootView" hidden>
     <div class="shoot-inner">
-      <div class="shoot-top">
-        <button class="btn home-btn" type="button" id="btnBackFrame">← 디자인 다시 고르기</button>
-        <div class="picked-frame" id="pickedFrame">🎞️ 크림 &amp; 베이지 · 2×2 격자</div>
-      </div>
-
       <div class="shoot-cam" id="shootCam">
         <div class="shoot-stage" id="shootStage">
           <video id="camVideo" autoplay playsinline muted webkit-playsinline aria-hidden="true"></video>
           <div class="shoot-off" id="shootOff" hidden>📷 카메라를 준비하고 있어요…</div>
-          <div class="rec-pill" id="recPill"><span class="rec-dot"></span><span id="recPillText">📷 라이브 미리보기</span></div>
-          <div class="cut-badge" id="cutBadge"><b id="cutNow">1</b><span>/ 4 컷</span></div>
+          <button class="pb-back" type="button" id="btnBackFrame">← 디자인 다시 고르기</button>
+          <div class="pb-cut" id="cutBadge"><b id="cutNow">1</b><span>/ 4</span></div>
+          <div class="pb-rec" id="recPill"><span class="rec-dot"></span><span id="recPillText">📷 라이브</span></div>
           <div class="countdown" id="countdownBox" hidden></div>
           <div class="flash" id="flash"></div>
+          <div class="pb-bar">
+            <button class="pb-side" type="button" id="btnRetakeShoot" style="visibility:hidden">🔄<span>다시 찍기</span></button>
+            <button class="pb-shutter" type="button" id="btnShoot" aria-label="촬영 시작"><span class="pb-ring"></span><span class="pb-core"></span></button>
+            <button class="pb-side" type="button" id="btnAlbum">🖼️<span>앨범 4장</span></button>
+          </div>
         </div>
-        <div class="shoot-controls">
-          <button class="btn primary big" type="button" id="btnShoot">📸 자동 4연사 시작</button>
-          <button class="btn big" type="button" id="btnCancelShoot" hidden>✕ 그만 찍기</button>
-          <button class="btn big" type="button" id="btnRetakeShoot" disabled>🔄 다시 찍기</button>
-        </div>
-        <div class="shoot-sub">
-          <button class="chip" type="button" id="btnAlbum">🖼️ 앨범에서 4장 고르기</button>
-          <button class="chip" type="button" id="btnFlip">🔄 전면 카메라</button>
-          <button class="chip on" type="button" id="btnMirror">🪞 좌우반전 ON</button>
-          <button class="chip on" type="button" id="btnSound">🔔 소리 ON</button>
-        </div>
-        <div class="note" id="camNote">카메라가 없어도 앨범에서 사진 4장을 골라 네컷을 만들 수 있어요.</div>
+        <div class="pb-caption" id="pbCaption">촬영 시작을 누르면 10초 카운트다운 뒤 4컷을 자동으로 찍어요</div>
         <input type="file" id="albumInput" accept="image/*" multiple hidden>
       </div>
 
       <div class="shoot-album" id="shootAlbum" hidden>
+        <div class="album-top">
+          <button class="btn home-btn" type="button" id="btnBackFrame2">← 디자인 다시 고르기</button>
+          <div class="pb-cut" id="albumBadge"><b id="albumNow">0</b><span>/ 4</span></div>
+          <div class="picked-frame" id="pickedFrame">🎞️ 크림 &amp; 베이지 · 2×2 격자</div>
+        </div>
         <div class="album-head">
-          <div class="cut-badge" id="albumBadge"><b id="albumNow">0</b><span>/ 4 컷</span></div>
           <p>네컷에 넣을 사진 <b>4장</b>을 골라 주세요. 빈 칸을 탭하면 그 칸에 넣을 사진 한 장을 고를 수 있고, <b>4장</b>이 다 차면 자동으로 네컷이 완성돼요.</p>
         </div>
         <div class="album-grid" id="albumGrid"></div>
         <div class="album-actions">
-          <button class="btn primary big" type="button" id="btnAlbumMulti">📁 앨범에서 4장 한 번에 고르기</button>
+          <button class="btn primary big" type="button" id="btnAlbumMulti">🖼️ 앨범에서 4장 한 번에 고르기</button>
           <button class="btn" type="button" id="btnBackCam">📷 카메라로 찍기</button>
         </div>
         <input type="file" id="albumSingle" accept="image/*" hidden>
@@ -641,11 +677,11 @@
   var els = {
     stage: $('stage'), stageFit: $('stageFit'), preview: $('previewCanvas'), resultImg: $('resultImg'),
     countdownBox: $('countdownBox'), flash: $('flash'), recPill: $('recPill'), recPillText: $('recPillText'),
-    btnCancelShoot: $('btnCancelShoot'), btnRetakeShoot: $('btnRetakeShoot'),
+    btnRetakeShoot: $('btnRetakeShoot'), pbCaption: $('pbCaption'),
     shootView: $('shootView'), shootCam: $('shootCam'), shootStage: $('shootStage'), shootOff: $('shootOff'),
     cutBadge: $('cutBadge'), cutNow: $('cutNow'),
     shootAlbum: $('shootAlbum'), albumGrid: $('albumGrid'), albumNow: $('albumNow'),
-    btnAlbumMulti: $('btnAlbumMulti'), albumSingle: $('albumSingle'), btnBackCam: $('btnBackCam'),
+    btnAlbumMulti: $('btnAlbumMulti'), albumSingle: $('albumSingle'), btnBackCam: $('btnBackCam'), btnBackFrame2: $('btnBackFrame2'),
     resultBar: $('resultBar'), viewTabs: $('viewTabs'), tabPhoto: $('tabPhoto'), tabTimelapse: $('tabTimelapse'),
     btnSavePhoto: $('btnSavePhoto'), btnSharePhoto: $('btnSharePhoto'), btnSaveVideo: $('btnSaveVideo'), btnRetake: $('btnRetake'),
     videoRow: $('videoRow'), tlPlayer: $('tlPlayer'), btnReRecord: $('btnReRecord'),
@@ -657,7 +693,6 @@
     pickedFrame: $('pickedFrame'), btnBackFrame: $('btnBackFrame'),
     btnRetakePick: $('btnRetakePick'),
     btnShoot: $('btnShoot'), btnAlbum: $('btnAlbum'), albumInput: $('albumInput'),
-    btnFlip: $('btnFlip'), btnMirror: $('btnMirror'), btnSound: $('btnSound'), camNote: $('camNote'),
     video: $('camVideo'), toast: $('toast')
   };
 
@@ -834,8 +869,6 @@
   }
   function applyMirrorUI() {
     els.video.style.transform = state.mirror ? 'scaleX(-1)' : 'none';
-    els.btnMirror.textContent = state.mirror ? '🪞 좌우반전 ON' : '🪞 좌우반전 OFF';
-    els.btnMirror.classList.toggle('on', state.mirror);
   }
   function stopCamera() {
     if (state.stream) {
@@ -883,7 +916,7 @@
     updateShootUI();
   }
 
-  /* ---------- shooting (3단계 · 프레임 없이 카메라·업로드만) ---------- */
+  /* ---------- shooting (3단계 · 포토부스 뷰파인더) ---------- */
   function currentCutNo() {
     if (state.shooting) return Math.max(1, Math.min(4, state.shotIndex + 1));
     return 1;
@@ -894,28 +927,23 @@
     els.shootCam.hidden = album;
     els.shootAlbum.hidden = !album;
     var shooting = state.shooting;
-    // 카메라 모드
-    els.btnShoot.textContent = shooting ? '⏺ 찍는 중…' : '📸 자동 4연사 시작';
-    els.btnShoot.disabled = shooting;
-    els.btnCancelShoot.hidden = !shooting;
-    els.btnRetakeShoot.hidden = shooting;
-    els.btnRetakeShoot.disabled = !state.photos.some(function (p) { return !!p; });
-    els.btnAlbum.disabled = shooting;
-    els.btnFlip.disabled = shooting;
-    els.recPillText.textContent = shooting ? '● REC' : (state.cameraOn ? '📷 라이브 미리보기' : '📷 카메라 준비 중…');
+    var partial = state.photos.some(function (p) { return !!p; });
+    // 카메라 모드 (포토부스 뷰파인더)
+    els.btnShoot.classList.toggle('rec', shooting);
+    els.btnShoot.setAttribute('aria-label', shooting ? '그만 찍기' : '촬영 시작');
+    els.btnRetakeShoot.style.visibility = (!shooting && partial) ? 'visible' : 'hidden';
+    els.btnAlbum.style.visibility = shooting ? 'hidden' : 'visible';
+    els.recPillText.textContent = shooting ? '● REC' : '📷 라이브';
     els.recPill.classList.toggle('live', !shooting && state.cameraOn);
+    els.recPill.hidden = !(state.cameraOn || shooting);
     els.cutNow.textContent = String(currentCutNo());
     els.cutBadge.classList.toggle('rec', shooting);
     els.shootOff.hidden = state.cameraOn;
+    els.pbCaption.textContent = shooting ? ('촬영 중… ' + currentCutNo() + ' / 4컷') : '촬영 시작을 누르면 10초 카운트다운 뒤 4컷을 자동으로 찍어요';
     // 앨범 모드
     var n = 0;
     for (var i = 0; i < 4; i++) if (state.photos[i]) n++;
     els.albumNow.textContent = String(n);
-    els.btnFlip.textContent = state.facing === 'user' ? '🔄 전면 카메라' : '🔄 후면 카메라';
-    els.btnMirror.textContent = state.mirror ? '🪞 좌우반전 ON' : '🪞 좌우반전 OFF';
-    els.btnMirror.classList.toggle('on', state.mirror);
-    els.btnSound.textContent = state.sound ? '🔔 소리 ON' : '🔕 소리 OFF';
-    els.btnSound.classList.toggle('on', state.sound);
   }
   function showCountdown(show) {
     els.countdownBox.hidden = !show;
@@ -1133,7 +1161,6 @@
     showCountdown(false);
     state.tlFrames = [null, null, null, null];
     clearVideoBlob();
-    if (state.mirror) { state.mirror = false; applyMirrorUI(); } // 앨범 사진은 반전하지 않는 것이 자연스러워요
     state.resultReady = true;
     state.step = 'result';
     state.view = 'photo';
@@ -1212,9 +1239,10 @@
     var c = document.createElement('canvas');
     c.width = L.W; c.height = L.H;
     var ctx = c.getContext('2d');
+    var albumOnly = state.photos.some(function (p) { return p && p.kind === 'album'; }); // 앨범 사진은 반전하지 않아요
     CutCore.paint({
       ctx: ctx, W: L.W, theme: state.theme, layout: state.layout,
-      cells: cellsFromPhotos(), logos: state.logos, mirror: state.mirror, shadows: true,
+      cells: cellsFromPhotos(), logos: state.logos, mirror: state.mirror && !albumOnly, shadows: true,
       placeholderText: ''
     });
     var dataUrl = c.toDataURL('image/png');
@@ -1735,26 +1763,14 @@
     els.btnDesignBack.addEventListener('click', function () { enterStep('layout'); });
     els.btnDesignStart.addEventListener('click', function () { enterStep('shoot'); });
     els.btnBackFrame.addEventListener('click', function () { enterStep('design'); });
-    els.btnShoot.addEventListener('click', function () { startShoot(); });
+    els.btnBackFrame2.addEventListener('click', function () { enterStep('design'); });
+    els.btnShoot.addEventListener('click', function () { if (state.shooting) cancelShoot(); else startShoot(); });
     els.btnRetakeShoot.addEventListener('click', retakeShoot);
     els.btnAlbum.addEventListener('click', function () { setShootMode('album'); });
     els.btnAlbumMulti.addEventListener('click', function () { els.albumInput.click(); });
     els.btnBackCam.addEventListener('click', function () { setShootMode('camera'); });
     els.albumInput.addEventListener('change', onAlbumChange);
     els.albumSingle.addEventListener('change', onAlbumSingleChange);
-    els.btnFlip.addEventListener('click', flipCamera);
-    els.btnMirror.addEventListener('click', function () {
-      state.mirror = !state.mirror;
-      applyMirrorUI();
-      updateShootUI();
-      updateResultUI();
-      if (state.resultReady) refreshResult();
-    });
-    els.btnSound.addEventListener('click', function () {
-      state.sound = !state.sound; updateShootUI(); updateResultUI();
-      if (state.sound) beep(980, 0.06, 0.05);
-    });
-    els.btnCancelShoot.addEventListener('click', function () { cancelShoot(); });
     els.viewTabs.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.tab') : null;
       if (!b) return;

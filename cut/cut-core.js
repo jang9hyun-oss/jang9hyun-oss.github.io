@@ -1,12 +1,12 @@
 /* ============================================================
    FS PRIME · 2027 프라임 신년회 네컷 — 공용 프레임 렌더러
-   프레임 테마 3종 × 레이아웃 2종을 Canvas 위에 그립니다.
+   프레임 테마 2종 × 레이아웃 2종을 Canvas 위에 그립니다.
    (사파리 웹페이지와 피클 미니앱이 같은 코드를 씁니다)
    ============================================================ */
 (function (global) {
   'use strict';
 
-  // 크림 & 베이지 테마: Black Han Sans / 딥그린·블랙&골드 테마: Outfit Black 900
+  // 크림 & 베이지 테마: Black Han Sans / 블랙&골드 테마: Outfit Black 900
   var FONT_CREAM = "'Black Han Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
   var FONT_SPORT = "900 %SIZE%px 'Outfit', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
   var FONT_UI = "'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif";
@@ -61,7 +61,6 @@
 
   var THEME_LIST = [
     { id: 'cream', name: '크림 & 베이지', logo: '양 로고', bg: '#F5EFE4', accent: '#F04E43', ink: '#3B2B25', swatch: ['#F5EFE4', '#F04E43', '#E3D3BC'] },
-    { id: 'green', name: '딥그린 풋살', logo: '팀 엠블럼', bg: '#0D3A24', accent: '#F5C451', ink: '#F7FBF8', swatch: ['#0D3A24', '#F5C451', '#2E7D52'] },
     { id: 'black', name: '블랙 & 골드', logo: '팀 엠블럼', bg: '#000000', accent: '#F5C451', ink: '#F2E9D5', swatch: ['#000000', '#F5C451', '#5A4A22'] }
   ];
 
@@ -106,7 +105,6 @@
   /* ---------- 빈 칸(사진 없음) ---------- */
   var PH = {
     cream: { bg: '#FBF7F0', stroke: '#D9C7AE', text: '#9A8468', numBg: '#F04E43', numText: '#FFFFFF' },
-    green: { bg: 'rgba(0,0,0,0.26)', stroke: 'rgba(245,196,81,0.55)', text: '#C5DDCD', numBg: '#F5C451', numText: '#0D3A24' },
     black: { bg: '#0B0B0B', stroke: 'rgba(255,255,255,0.32)', text: '#8E8E8E', numBg: '#FFFFFF', numText: '#000000' }
   };
 
@@ -215,69 +213,7 @@
   };
 
   /* ============================================================
-     테마 2 · 딥그린 풋살 (팀 엠블럼)
-     ============================================================ */
-  var green = {
-    bg: function (ctx, L) {
-      var W = L.W, H = L.H;
-      ctx.fillStyle = '#0D3A24'; ctx.fillRect(0, 0, W, H);
-      var sw = L.id === 'grid' ? 200 : 90;
-      ctx.fillStyle = 'rgba(255,255,255,0.03)';
-      for (var x = 0; x < W; x += sw * 2) ctx.fillRect(x, 0, sw, H);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = L.id === 'grid' ? 4 : 3;
-      rr(ctx, 30, 30, W - 60, H - 60, 0); ctx.stroke();
-      var cx = W / 2, cy = H / 2;
-      ctx.beginPath(); ctx.moveTo(30, cy); ctx.lineTo(W - 30, cy); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, L.id === 'grid' ? 340 : 170, 0, 7); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill();
-      ctx.restore();
-    },
-    cellBack: function (ctx, r, L, o) {
-      ctx.save();
-      setShadow(ctx, o.shadows !== false, 'rgba(0,0,0,0.45)', 24, 10);
-      ctx.fillStyle = '#0A2E1C';
-      rr(ctx, r.x - 6, r.y - 6, r.w + 12, r.h + 12, 0);
-      ctx.fill();
-      ctx.restore();
-    },
-    cellPost: function (ctx, r, L) {
-      rr(ctx, r.x, r.y, r.w, r.h, 0);
-      ctx.strokeStyle = '#F5C451'; ctx.lineWidth = 4; ctx.stroke();
-    },
-    header: function (ctx, L, o) {
-      var cx = L.W / 2;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#F5C451';
-      if (L.id === 'grid') {
-        ctx.font = FONT_SPORT.replace('%SIZE%', '88');
-        drawSpaced(ctx, 'FS PRIME', cx, 154, 9);
-      } else {
-        ctx.font = FONT_SPORT.replace('%SIZE%', '58');
-        drawSpaced(ctx, 'FS PRIME', cx, 100, 6);
-      }
-    },
-    footer: function (ctx, L, o) {
-      var f = L.footer, cx = L.W / 2;
-      if (L.id === 'grid') {
-        var eh = 120, ew = eh * (960 / 1450);
-        ctx.drawImage(o.logos.emblem, cx - ew / 2, f.y + (f.h - eh) / 2, ew, eh);
-      } else {
-        var seh = 80, sew = seh * (960 / 1450);
-        ctx.drawImage(o.logos.emblem, cx - sew / 2, f.y + (f.h - seh) / 2, sew, seh);
-      }
-    },
-    overlay: function (ctx, L) {
-      var i1 = L.id === 'grid' ? 16 : 11;
-      rr(ctx, i1, i1, L.W - i1 * 2, L.H - i1 * 2, 0);
-      ctx.strokeStyle = 'rgba(245,196,81,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
-    },
-    dateColor: '#000000'
-  };
-
-  /* ============================================================
-     테마 3 · 블랙 & 골드 (팀 엠블럼)
+     테마 2 · 블랙 & 골드 (팀 엠블럼)
      — 배경은 순수 검정(#000000), 골드는 상단 FS PRIME 과 하단 엠블럼에만
      ============================================================ */
   var black = {
@@ -327,7 +263,7 @@
     dateColor: '#FFFFFF'
   };
 
-  var PAINTERS = { cream: cream, green: green, black: black };
+  var PAINTERS = { cream: cream, black: black };
 
   /* ---------- 칸 위치 계산 (모든 테마 각진 사각형) ---------- */
   function cellRects(layoutId) {
