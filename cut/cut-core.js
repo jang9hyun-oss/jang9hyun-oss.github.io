@@ -6,9 +6,9 @@
 (function (global) {
   'use strict';
 
-  // 크림 & 베이지 테마: Black Han Sans / 블랙&골드 테마: Outfit Black 900
+  // 크림 & 베이지 테마: Black Han Sans / 블랙&골드 테마: Poppins Black 900
   var FONT_CREAM = "'Black Han Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
-  var FONT_SPORT = "900 %SIZE%px 'Outfit', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+  var FONT_SPORT = "900 %SIZE%px 'Poppins', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
   var FONT_UI = "'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif";
   var FONT_DATE = "'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif";
 

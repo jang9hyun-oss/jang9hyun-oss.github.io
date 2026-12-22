@@ -7,7 +7,7 @@
 <title>2027 프라임 신년회 네컷 · FS PRIME</title>
 <style>
   @font-face { font-family: 'Black Han Sans'; src: url('BlackHanSans.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: 'Outfit'; src: url('OutfitBlack.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+  @font-face { font-family: 'Poppins'; src: url('PoppinsBlack.woff2') format('woff2'); font-weight: 900; font-display: swap; }
   :root {
     --bg: #0E0F12; --bg2: #14161A; --panel: #171A1F; --panel2: #1E2229; --line: rgba(255,255,255,0.09);
     --text: #F4F1EA; --muted: #9A958C; --coral: #F04E43; --coral2: #FF6B60; --gold: #F5C451;
@@ -1734,7 +1734,7 @@
     try {
       await Promise.all([
         document.fonts.load('400 40px "Black Han Sans"', '2027 프라임 신년회'),
-        document.fonts.load('900 40px "Outfit"', 'FS PRIME'),
+        document.fonts.load('900 40px "Poppins"', 'FS PRIME'),
         document.fonts.ready
       ]);
     } catch (e) {}
