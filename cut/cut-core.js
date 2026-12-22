@@ -235,16 +235,13 @@
     header: function (ctx, L, o) {
       var cx = L.W / 2;
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#E3B749';  // 금색 단색 (그라데이션 없음)
       if (L.id === 'grid') {
-        var tg = ctx.createLinearGradient(0, 80, 0, 158);
-        tg.addColorStop(0, '#FCEBC0'); tg.addColorStop(0.55, '#F5C451'); tg.addColorStop(1, '#C99B3E');
-        ctx.fillStyle = tg; ctx.font = FONT_SPORT.replace('%SIZE%', '88');
-        drawSpaced(ctx, 'FS PRIME', cx, 154, 9);
+        ctx.font = FONT_SPORT.replace('%SIZE%', '88');
+        drawSpaced(ctx, 'FS PRIME', cx, 154, 3);
       } else {
-        var sg = ctx.createLinearGradient(0, 52, 0, 104);
-        sg.addColorStop(0, '#FCEBC0'); sg.addColorStop(1, '#D2A94B');
-        ctx.fillStyle = sg; ctx.font = FONT_SPORT.replace('%SIZE%', '58');
-        drawSpaced(ctx, 'FS PRIME', cx, 100, 6);
+        ctx.font = FONT_SPORT.replace('%SIZE%', '58');
+        drawSpaced(ctx, 'FS PRIME', cx, 100, 2);
       }
     },
     footer: function (ctx, L, o) {
