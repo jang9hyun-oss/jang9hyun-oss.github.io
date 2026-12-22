@@ -7,7 +7,7 @@
 <title>2027 프라임 신년회 네컷 · FS PRIME</title>
 <style>
   @font-face { font-family: 'Black Han Sans'; src: url('BlackHanSans.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: 'Space Grotesk'; src: url('SpaceGrotesk700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Outfit'; src: url('OutfitBlack.woff2') format('woff2'); font-weight: 900; font-display: swap; }
   :root {
     --bg: #0E0F12; --bg2: #14161A; --panel: #171A1F; --panel2: #1E2229; --line: rgba(255,255,255,0.09);
     --text: #F4F1EA; --muted: #9A958C; --coral: #F04E43; --coral2: #FF6B60; --gold: #F5C451;
@@ -50,15 +50,13 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: #F5EFE4; color: #1A1A1A; padding: 28px 20px calc(34px + env(safe-area-inset-bottom));
   }
-  .intro-inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 12px 0; }
-  .intro-brandline { font-size: 12.5px; font-weight: 800; letter-spacing: .16em; color: #9A8468; }
+  .intro-inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px; padding: 12px 0; }
   .intro-logo { width: min(46vw, 330px); max-width: 74%; height: auto; display: block; filter: drop-shadow(0 12px 26px rgba(80,55,30,0.12)); }
   .intro-title { margin: 0; font-family: 'Black Han Sans', 'Pretendard', sans-serif; font-weight: 400; font-size: clamp(38px, 6.8vmin, 80px); line-height: 1.08; letter-spacing: -0.01em; white-space: nowrap; }
   .intro-title .t-dark { color: #1A1A1A; }
   .intro-title .t-coral { color: #F04E43; }
-  .intro-sub { margin: 0; font-size: clamp(14px, 2vmin, 18px); font-weight: 600; color: #6B5B4E; }
   .intro-cta {
-    margin-top: 6px; min-height: 68px; padding: 0 42px; border-radius: 20px; border: 0;
+    margin-top: 8px; min-height: 68px; padding: 0 42px; border-radius: 20px; border: 0;
     background: linear-gradient(135deg, #FF655A, #E8423A); color: #fff; font-family: var(--font); font-weight: 800;
     font-size: clamp(19px, 2.6vmin, 24px); display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     box-shadow: 0 14px 30px rgba(240,78,67,0.32); transition: transform .08s, box-shadow .15s;
@@ -69,7 +67,7 @@
     .intro-meta { position: static; margin-top: 16px; }
     .intro-cta { width: 100%; max-width: 420px; padding: 0 20px; }
   }
-  .pick-topline { display: flex; justify-content: flex-start; width: 100%; margin-bottom: -6px; }
+  .step-topline { display: flex; justify-content: flex-start; width: 100%; margin-bottom: -6px; }
   .btn.home-btn { min-height: 42px; padding: 0 14px; font-size: 12.5px; color: #D8D2C6; background: #121419; border-radius: 999px; }
 
   /* ---------- step / pick view ---------- */
@@ -78,42 +76,55 @@
     font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap;
     background: rgba(240,78,67,0.16); border: 1px solid rgba(240,78,67,0.42); padding: 6px 11px; border-radius: 999px;
   }
-  .pick-view { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
-  .pick-inner { width: 100%; max-width: 1060px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 6px; }
-  .pick-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; padding: 4px 0 2px; }
+  .step-view { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
+  .step-inner { width: 100%; max-width: 1060px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 6px; }
+  .step-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; padding: 4px 0 2px; }
   .step-badge {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 800; letter-spacing: .08em;
     color: var(--coral2); background: rgba(240,78,67,0.12); border: 1px solid rgba(240,78,67,0.3); padding: 4px 10px; border-radius: 999px;
   }
-  .pick-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(25px, 3.6vmin, 36px); line-height: 1.15; color: #fff; }
-  .pick-head p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
-  .pick-head p b { color: #EDE8DE; }
-  .pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .pick-card {
-    position: relative; min-height: 44px; border-radius: 20px; border: 3px solid transparent; background: #121419;
-    padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; color: var(--text);
+  .step-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(25px, 3.6vmin, 36px); line-height: 1.15; color: #fff; }
+  .step-head p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .step-head p b { color: #EDE8DE; }
+  .step-cta-row { display: flex; justify-content: center; }
+  .step-cta { min-width: min(360px, 100%); }
+
+  /* 1단계 · 레이아웃 고르기 */
+  .layout-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 820px; margin: 0 auto; }
+  .layout-pick {
+    position: relative; min-height: 44px; border-radius: 24px; border: 3px solid transparent; background: #121419;
+    padding: 20px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--text);
     transition: border-color .15s, transform .08s, box-shadow .15s, background .15s;
   }
-  .pick-card canvas { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.42); }
-  .pick-card.on { border-color: var(--coral); background: #1A1D24; box-shadow: 0 0 0 4px rgba(240,78,67,0.2); }
-  .pick-card:active { transform: scale(.98); }
+  .layout-pick.on { border-color: var(--coral); background: #1A1D24; box-shadow: 0 0 0 4px rgba(240,78,67,0.2); }
+  .layout-pick:active { transform: scale(.98); }
+  .layout-pick .pick-tick { top: 18px; right: 18px; width: 32px; height: 32px; font-size: 18px; }
+  .layout-pick.on .pick-tick { display: flex; }
+  .layout-preview { width: 100%; height: clamp(210px, 34vh, 330px); display: flex; align-items: center; justify-content: center; }
+  .layout-preview canvas { height: 100%; width: auto; max-width: 100%; display: block; box-shadow: 0 10px 26px rgba(0,0,0,0.45); }
+  .lp-name { font-size: clamp(18px, 2.6vmin, 24px); font-weight: 800; text-align: center; line-height: 1.2; }
+  .lp-sub { font-size: 13px; color: var(--muted); text-align: center; margin-top: -8px; }
+
+  /* 2단계 · 디자인 고르기 */
+  .design-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 880px; margin: 0 auto; }
+  .design-card {
+    position: relative; min-height: 44px; border-radius: 20px; border: 3px solid transparent; background: #121419;
+    padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--text);
+    transition: border-color .15s, transform .08s, box-shadow .15s, background .15s;
+  }
+  .design-card.on { border-color: var(--coral); background: #1A1D24; box-shadow: 0 0 0 4px rgba(240,78,67,0.2); }
+  .design-card:active { transform: scale(.98); }
+  .design-preview { width: 100%; height: clamp(200px, 33vh, 300px); border-radius: 12px; background: #0E1013; padding: 10px; display: flex; align-items: center; justify-content: center; }
+  .design-preview canvas { height: 100%; width: auto; max-width: 100%; display: block; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,0.42); }
   .pick-tick {
     position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%;
     background: var(--coral); color: #fff; font-size: 16px; font-weight: 900; display: none; align-items: center; justify-content: center;
     box-shadow: 0 3px 10px rgba(0,0,0,0.45);
   }
-  .pick-card.on .pick-tick { display: flex; }
+  .design-card.on .pick-tick { display: flex; }
   .pick-name { font-size: 16px; font-weight: 800; text-align: center; line-height: 1.2; }
   .pick-sub { font-size: 12px; color: var(--muted); text-align: center; margin-top: -4px; }
-  .pick-bottom {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 12px;
-  }
-  .pick-layout { flex: 1 1 340px; display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .pick-label { font-size: 12.5px; font-weight: 800; color: #EDE8DE; white-space: nowrap; }
-  .pick-layout .layout-row { flex: 1; min-width: 0; }
-  .pick-cta { flex: 0 1 330px; }
-  .pick-note { text-align: center; }
+  .step-note { text-align: center; }
   .card-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .step-num { font-size: 11px; font-weight: 700; color: var(--muted); }
   .btn.back-btn { min-height: 44px; font-size: 13px; color: #D8D2C6; background: #121419; }
@@ -123,10 +134,19 @@
   }
   @media (max-width: 760px) {
     .top-right .date-pill { display: none; }
-    .pick-grid { grid-template-columns: 1fr; max-width: 420px; width: 100%; margin: 0 auto; }
-    .pick-bottom { flex-direction: column; align-items: stretch; }
-    .pick-layout { flex: none; width: 100%; }
-    .pick-cta { flex: none; width: 100%; }
+    .layout-pick-grid { gap: 10px; }
+    .layout-pick { padding: 12px 8px 12px; border-radius: 18px; gap: 10px; }
+    .layout-pick .pick-tick { top: 10px; right: 10px; width: 24px; height: 24px; font-size: 13px; }
+    .layout-preview { height: clamp(170px, 38vh, 260px); }
+    .lp-name { font-size: 17px; }
+    .lp-sub { font-size: 11px; margin-top: -5px; }
+    .design-grid { gap: 8px; }
+    .design-card { padding: 8px 7px 10px; border-radius: 16px; gap: 7px; }
+    .design-preview { height: clamp(150px, 30vh, 220px); padding: 7px; }
+    .pick-tick { top: 9px; right: 9px; width: 22px; height: 22px; font-size: 12px; }
+    .pick-name { font-size: 12.5px; }
+    .pick-sub { font-size: 10.5px; }
+    .step-cta { width: 100%; }
   }
 
   /* ---------- layout ---------- */
@@ -302,7 +322,7 @@
       </div>
     </div>
     <div class="top-right">
-      <span class="step-pill" id="stepPill">1단계 · 틀 고르기</span>
+      <span class="step-pill" id="stepPill">1단계 · 레이아웃</span>
       <div class="date-pill">2027.01.23 - 24</div>
     </div>
   </header>
@@ -310,42 +330,52 @@
   <!-- 0단계 · 인트로 -->
   <section class="intro-view" id="introView">
     <div class="intro-inner">
-      <div class="intro-brandline">FS PRIME · OHOO HOUSE</div>
       <img class="intro-logo" src="prime_2027_logo.png" alt="PRIME 2027">
       <h1 class="intro-title"><span class="t-dark">2027 </span><span class="t-coral">프라임 신년회</span></h1>
-      <p class="intro-sub">프레임을 고르고 4컷을 찍어 보세요</p>
       <button class="intro-cta" type="button" id="btnIntroStart">📸 촬영 시작하기</button>
     </div>
     <div class="intro-meta">2027.01.23 - 24</div>
   </section>
 
-  <!-- 1단계 · 틀 고르기 -->
-  <section class="pick-view" id="pickView" hidden>
-    <div class="pick-inner">
-      <div class="pick-topline"><button class="btn home-btn" type="button" id="btnPickHome">← 처음 화면</button></div>
-      <div class="pick-head">
-        <span class="step-badge">STEP 1 · 틀 고르기</span>
-        <h2>어떤 틀로 찍을까요?</h2>
-        <p>마음에 드는 프레임을 고르고 <b>이 틀로 촬영 시작</b>을 눌러 주세요.</p>
+  <!-- 1단계 · 레이아웃 고르기 -->
+  <section class="step-view" id="layoutView" hidden>
+    <div class="step-inner">
+      <div class="step-topline"><button class="btn home-btn" type="button" id="btnLayoutHome">← 처음 화면</button></div>
+      <div class="step-head">
+        <span class="step-badge">STEP 1 · 레이아웃</span>
+        <h2>어떤 레이아웃으로 찍을까요?</h2>
+        <p>사진 4컷을 담을 모양을 먼저 골라 주세요. <b>다음</b>에서 디자인을 고릅니다.</p>
       </div>
-      <div class="pick-grid" id="pickGrid"></div>
-      <div class="pick-bottom">
-        <div class="pick-layout">
-          <span class="pick-label">레이아웃</span>
-          <div class="layout-row" id="pickLayoutRow">
-            <button class="layout-card on" type="button" data-layout="grid">
-              <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2.5"/><rect x="15" y="1" width="12" height="12" rx="2.5"/><rect x="1" y="15" width="12" height="12" rx="2.5"/><rect x="15" y="15" width="12" height="12" rx="2.5"/></svg>
-              <span><b>2×2 격자</b><small>저장하기 가장 예쁨</small></span>
-            </button>
-            <button class="layout-card" type="button" data-layout="strip">
-              <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="6" y="1" width="16" height="5" rx="1.5"/><rect x="6" y="8" width="16" height="5" rx="1.5"/><rect x="6" y="15" width="16" height="5" rx="1.5"/><rect x="6" y="22" width="16" height="5" rx="1.5"/></svg>
-              <span><b>1×4 스트립</b><small>클래식 인생네컷</small></span>
-            </button>
-          </div>
-        </div>
-        <button class="btn primary big pick-cta" type="button" id="btnPickStart">📸 이 틀로 촬영 시작</button>
+      <div class="layout-pick-grid" id="layoutGrid">
+        <button class="layout-pick on" type="button" data-layout="grid">
+          <span class="pick-tick">✓</span>
+          <span class="layout-preview"><canvas data-layout-preview="grid"></canvas></span>
+          <span class="lp-name">2×2 격자</span>
+          <span class="lp-sub">저장하기 가장 예쁜 네모 네컷</span>
+        </button>
+        <button class="layout-pick" type="button" data-layout="strip">
+          <span class="pick-tick">✓</span>
+          <span class="layout-preview"><canvas data-layout-preview="strip"></canvas></span>
+          <span class="lp-name">1×4 스트립</span>
+          <span class="lp-sub">클래식 인생네컷 · 길쭉한 4컷</span>
+        </button>
       </div>
-      <div class="note pick-note">💡 카메라가 없어도 다음 단계에서 앨범 사진 4장으로 네컷을 만들 수 있어요.</div>
+      <div class="step-cta-row"><button class="btn primary big step-cta" type="button" id="btnLayoutNext">다음 · 디자인 고르기 →</button></div>
+    </div>
+  </section>
+
+  <!-- 2단계 · 디자인 고르기 -->
+  <section class="step-view" id="designView" hidden>
+    <div class="step-inner">
+      <div class="step-topline"><button class="btn home-btn" type="button" id="btnDesignBack">← 레이아웃 다시 고르기</button></div>
+      <div class="step-head">
+        <span class="step-badge">STEP 2 · 디자인</span>
+        <h2>어떤 디자인으로 찍을까요?</h2>
+        <p><b id="designLayoutName">2×2 격자</b> 레이아웃에 맞춘 미리보기예요. 마음에 드는 디자인을 고르고 촬영을 시작하세요.</p>
+      </div>
+      <div class="design-grid" id="designGrid"></div>
+      <div class="step-cta-row"><button class="btn primary big step-cta" type="button" id="btnDesignStart">📸 이 틀로 촬영 시작</button></div>
+      <div class="note step-note">💡 카메라가 없어도 다음 단계에서 앨범 사진 4장으로 네컷을 만들 수 있어요.</div>
     </div>
   </section>
 
@@ -391,9 +421,9 @@
 
     <aside class="panel" id="panel">
       <section class="card" id="shootCard">
-        <div class="card-step"><span class="step-badge">STEP 2 · 사진 찍기</span><span class="step-num">2 / 3</span></div>
+        <div class="card-step"><span class="step-badge">STEP 3 · 사진 찍기</span><span class="step-num">3 / 4</span></div>
         <h2>사진 찍기</h2>
-        <button class="btn back-btn" type="button" id="btnBackFrame">← 틀 다시 고르기</button>
+        <button class="btn back-btn" type="button" id="btnBackFrame">← 디자인 다시 고르기</button>
         <div class="picked-frame" id="pickedFrame">크림 &amp; 베이지 · 2×2 격자</div>
         <button class="btn primary big" type="button" id="btnShoot">📸 자동 4연사 시작</button>
         <button class="btn" type="button" id="btnAlbum">🖼️ 앨범에서 4장 고르기</button>
@@ -407,7 +437,7 @@
       </section>
 
       <section class="card" id="qrCard" hidden>
-        <div class="card-step"><span class="step-badge">STEP 3 · 완성 &amp; 저장</span><span class="step-num">3 / 3</span></div>
+        <div class="card-step"><span class="step-badge">STEP 4 · 완성 &amp; 저장</span><span class="step-num">4 / 4</span></div>
         <h2>📲 QR로 내 폰에 저장</h2>
         <div class="qr-row">
           <div class="qr-img" id="qrTarget"></div>
@@ -535,7 +565,8 @@
     videoRow: $('videoRow'), tlPlayer: $('tlPlayer'), btnReRecord: $('btnReRecord'),
     qrCard: $('qrCard'), qrTarget: $('qrTarget'), qrStatus: $('qrStatus'), qrUrl: $('qrUrl'), btnQrRestart: $('btnQrRestart'),
     topbar: $('topbar'), introView: $('introView'), btnIntroStart: $('btnIntroStart'),
-    pickView: $('pickView'), pickGrid: $('pickGrid'), pickLayoutRow: $('pickLayoutRow'), btnPickStart: $('btnPickStart'), btnPickHome: $('btnPickHome'),
+    layoutView: $('layoutView'), layoutGrid: $('layoutGrid'), btnLayoutHome: $('btnLayoutHome'), btnLayoutNext: $('btnLayoutNext'),
+    designView: $('designView'), designGrid: $('designGrid'), designLayoutName: $('designLayoutName'), btnDesignStart: $('btnDesignStart'), btnDesignBack: $('btnDesignBack'),
     boothLayout: $('boothLayout'), stepPill: $('stepPill'), shootCard: $('shootCard'),
     pickedFrame: $('pickedFrame'), btnBackFrame: $('btnBackFrame'),
     btnRetakePick: $('btnRetakePick'),
@@ -1079,8 +1110,9 @@
     var inResult = state.step === 'result' && state.resultReady;
     els.topbar.hidden = state.step === 'intro';
     els.introView.hidden = state.step !== 'intro';
-    els.pickView.hidden = state.step !== 'pick';
-    els.boothLayout.hidden = state.step === 'pick' || state.step === 'intro';
+    els.layoutView.hidden = state.step !== 'layout';
+    els.designView.hidden = state.step !== 'design';
+    els.boothLayout.hidden = state.step === 'intro' || state.step === 'layout' || state.step === 'design';
     els.shootCard.hidden = state.step !== 'shoot';
     els.resultBar.hidden = !inResult;
     els.qrCard.hidden = !inResult;
@@ -1109,7 +1141,7 @@
     }
     els.btnReRecord.classList.toggle('hide', !state.videoBlob);
 
-    // shoot button + chips (2단계)
+    // shoot button + chips (3단계)
     if (state.shooting) {
       els.btnShoot.textContent = '⏺ 찍는 중…';
       els.btnShoot.disabled = true;
@@ -1123,13 +1155,13 @@
     els.btnSound.textContent = state.sound ? '🔔 소리 ON' : '🔕 소리 OFF';
     els.btnSound.classList.toggle('on', state.sound);
 
-    var stepLabel = state.step === 'intro' ? '0단계 · 인트로' : (state.step === 'pick' ? '1단계 · 틀 고르기' : (state.step === 'shoot' ? '2단계 · 사진 찍기' : '3단계 · 완성 & 저장'));
-    els.stepPill.textContent = stepLabel;
+    var stepLabels = { intro: '0단계 · 인트로', layout: '1단계 · 레이아웃', design: '2단계 · 디자인', shoot: '3단계 · 사진 찍기', result: '4단계 · 완성 & 저장' };
+    els.stepPill.textContent = stepLabels[state.step] || stepLabels.intro;
 
     updateShootbar();
   }
 
-  /* ---------- 3단계 흐름 ---------- */
+  /* ---------- 5단계 흐름 ---------- */
   function themeName(id) {
     for (var i = 0; i < CutCore.THEME_LIST.length; i++) {
       if (CutCore.THEME_LIST[i].id === id) return CutCore.THEME_LIST[i].name;
@@ -1169,13 +1201,24 @@
       updateResultUI();
       return;
     }
-    if (step === 'pick') {
+    if (step === 'layout') {
       stopCamera();
       ensureLoop(null);
       resetCapture();
-      state.step = 'pick';
+      state.step = 'layout';
+      renderLayoutCards();
       updateResultUI();
-      if (els.pickView.scrollTop) els.pickView.scrollTop = 0;
+      if (els.layoutView.scrollTop) els.layoutView.scrollTop = 0;
+      return;
+    }
+    if (step === 'design') {
+      stopCamera();
+      ensureLoop(null);
+      resetCapture();
+      state.step = 'design';
+      renderDesignCards();
+      updateResultUI();
+      if (els.designView.scrollTop) els.designView.scrollTop = 0;
       return;
     }
     if (step === 'shoot') {
@@ -1202,34 +1245,51 @@
     }
   }
 
-  /* ---------- theme / layout UI ---------- */
-  function renderPickCards() {
-    els.pickGrid.innerHTML = '';
+  /* ---------- 1단계 레이아웃 · 2단계 디자인 UI ---------- */
+  function previewW(layoutId) { return layoutId === 'strip' ? 240 : 400; }
+  function paintEmptyFrame(canvas, layoutId, themeId) {
+    var W = previewW(layoutId), sz = CutCore.sizeFor(layoutId, W);
+    canvas.width = sz.W; canvas.height = sz.H;
+    CutCore.paint({
+      ctx: canvas.getContext('2d'), W: W, theme: themeId, layout: layoutId,
+      cells: [null, null, null, null], logos: state.logos, mirror: false, shadows: true, placeholderText: ''
+    });
+  }
+  function renderLayoutCards() {
+    Array.prototype.forEach.call(els.layoutGrid.querySelectorAll('.layout-pick'), function (card) {
+      var id = card.getAttribute('data-layout');
+      card.classList.toggle('on', id === state.layout);
+      var c = card.querySelector('canvas');
+      if (c) paintEmptyFrame(c, id, state.theme);
+    });
+    els.designLayoutName.textContent = layoutName(state.layout);
+    updateFrameLabel();
+  }
+  function renderDesignCards() {
+    els.designGrid.innerHTML = '';
     CutCore.THEME_LIST.forEach(function (t) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'pick-card' + (t.id === state.theme ? ' on' : '');
+      btn.className = 'design-card' + (t.id === state.theme ? ' on' : '');
       btn.setAttribute('data-theme', t.id);
-      var c = document.createElement('canvas');
-      var W = 320;
-      var sz = CutCore.sizeFor('grid', W);
-      c.width = sz.W; c.height = sz.H;
-      CutCore.paint({
-        ctx: c.getContext('2d'), W: W, theme: t.id, layout: 'grid',
-        cells: [null, null, null, null], logos: state.logos, mirror: false, shadows: true, placeholderText: ''
-      });
       var tick = document.createElement('span'); tick.className = 'pick-tick'; tick.textContent = '✓';
+      var prev = document.createElement('span'); prev.className = 'design-preview';
+      var c = document.createElement('canvas');
+      paintEmptyFrame(c, state.layout, t.id);
+      prev.appendChild(c);
       var nm = document.createElement('span'); nm.className = 'pick-name'; nm.textContent = t.name;
       var sub = document.createElement('span'); sub.className = 'pick-sub'; sub.textContent = t.logo;
-      btn.appendChild(c); btn.appendChild(nm); btn.appendChild(sub); btn.appendChild(tick);
-      btn.addEventListener('click', function () { selectPickTheme(t.id); });
-      els.pickGrid.appendChild(btn);
+      btn.appendChild(tick); btn.appendChild(prev); btn.appendChild(nm); btn.appendChild(sub);
+      btn.addEventListener('click', function () { selectTheme(t.id); });
+      els.designGrid.appendChild(btn);
     });
+    els.designLayoutName.textContent = layoutName(state.layout);
+    updateFrameLabel();
   }
-  function selectPickTheme(id) {
+  function selectTheme(id) {
     if (state.theme === id) return;
     state.theme = id;
-    Array.prototype.forEach.call(els.pickGrid.children, function (el) {
+    Array.prototype.forEach.call(els.designGrid.children, function (el) {
       el.classList.toggle('on', el.getAttribute('data-theme') === id);
     });
     updateFrameLabel();
@@ -1237,9 +1297,10 @@
   function setLayout(id) {
     if (state.layout === id) return;
     state.layout = id;
-    Array.prototype.forEach.call(els.pickLayoutRow.children, function (el) {
+    Array.prototype.forEach.call(els.layoutGrid.children, function (el) {
       el.classList.toggle('on', el.getAttribute('data-layout') === id);
     });
+    els.designLayoutName.textContent = layoutName(state.layout);
     updateFrameLabel();
     if (state.step === 'shoot') { fitStage(); drawPreview(); }
   }
@@ -1505,7 +1566,7 @@
     try {
       await Promise.all([
         document.fonts.load('400 40px "Black Han Sans"', '2027 프라임 신년회'),
-        document.fonts.load('700 40px "Space Grotesk"', 'FS PRIME'),
+        document.fonts.load('900 40px "Outfit"', 'FS PRIME'),
         document.fonts.ready
       ]);
     } catch (e) {}
@@ -1521,16 +1582,19 @@
       state.logos = { prime: new Image(), emblem: new Image() };
     }
     state.inited = true;
-    renderPickCards();
+    renderLayoutCards();
+    renderDesignCards();
     applyMirrorUI();
     updateFrameLabel();
     updateResultUI();
 
     // listeners
-    els.btnIntroStart.addEventListener('click', function () { enterStep('pick'); });
-    els.btnPickHome.addEventListener('click', function () { enterStep('intro'); });
-    els.btnPickStart.addEventListener('click', function () { enterStep('shoot'); });
-    els.btnBackFrame.addEventListener('click', function () { enterStep('pick'); });
+    els.btnIntroStart.addEventListener('click', function () { enterStep('layout'); });
+    els.btnLayoutHome.addEventListener('click', function () { enterStep('intro'); });
+    els.btnLayoutNext.addEventListener('click', function () { enterStep('design'); });
+    els.btnDesignBack.addEventListener('click', function () { enterStep('layout'); });
+    els.btnDesignStart.addEventListener('click', function () { enterStep('shoot'); });
+    els.btnBackFrame.addEventListener('click', function () { enterStep('design'); });
     els.btnShoot.addEventListener('click', function () { startShoot(); });
     els.btnAlbum.addEventListener('click', function () { els.albumInput.click(); });
     els.albumInput.addEventListener('change', onAlbumChange);
@@ -1558,11 +1622,11 @@
     els.btnSharePhoto.addEventListener('click', sharePhoto);
     els.btnSaveVideo.addEventListener('click', saveVideoFile);
     els.btnReRecord.addEventListener('click', function () { clearVideoBlob(); updateResultUI(); exportTimelapse(); });
-    els.btnRetakePick.addEventListener('click', function () { enterStep('pick'); });
+    els.btnRetakePick.addEventListener('click', function () { enterStep('design'); });
     els.btnRetake.addEventListener('click', function () { enterStep('intro'); });
     els.btnQrRestart.addEventListener('click', restartPeer);
-    els.pickLayoutRow.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.layout-card') : null;
+    els.layoutGrid.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.layout-pick') : null;
       if (!b) return;
       setLayout(b.getAttribute('data-layout'));
     });
