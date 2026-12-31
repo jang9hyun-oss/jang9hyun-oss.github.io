@@ -40,7 +40,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0; padding: 22px 0; overflow: hidden;
+    margin: 0; padding: 64px 0 20px; overflow: hidden;
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Liberation Sans", Arial, sans-serif;
     color: var(--ink);
     background:
@@ -92,7 +92,15 @@
     font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
     color: #B9E2CC;
   }
-  .top-status { display: flex; align-items: center; gap: 10px; }
+  /* ── 기준 호스트 전환 도크 (모든 화면 위, 항상 보이는 상단 상태 바) ── */
+  .host-dock {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    width: min(1840px, calc(100vw - 48px));
+    z-index: 60; pointer-events: none;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .host-dock > * { pointer-events: auto; }
+  .top-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
   .net-pill {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 10px 17px; border-radius: 999px;
@@ -108,6 +116,42 @@
     width: 9px; height: 9px; border-radius: 50%; background: currentColor;
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
   }
+  .takeover-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 20px; border-radius: 999px; white-space: nowrap;
+    font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -0.2px;
+    color: #FFE8B0; background: rgba(255, 255, 255, 0.09);
+    border: 1.5px solid rgba(245, 196, 81, 0.45);
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.08s, box-shadow 0.2s;
+  }
+  .takeover-btn:hover { background: rgba(245, 196, 81, 0.20); border-color: rgba(245, 196, 81, 0.82); color: #FFF4D6; }
+  .takeover-btn:active:not(:disabled) { transform: scale(0.98); }
+  .takeover-btn:focus-visible { outline: 2px solid #F5C451; outline-offset: 2px; }
+  .takeover-btn.alert {
+    color: #3A2400; border-color: #FFE7A3;
+    background: linear-gradient(135deg, #FFD666 0%, #F5B62B 55%, #E99A12 100%);
+    box-shadow: 0 0 0 4px rgba(245, 196, 81, 0.24), 0 10px 24px rgba(4, 28, 16, 0.36);
+    animation: takeoverPulse 1.5s ease-in-out infinite;
+  }
+  .takeover-btn.alert:hover { background: linear-gradient(135deg, #FFE08A 0%, #FBC23D 55%, #F0A41C 100%); color: #2E1C00; }
+  .takeover-btn:disabled { opacity: 0.72; cursor: progress; animation: none; }
+  @keyframes takeoverPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(245, 196, 81, 0.24), 0 10px 24px rgba(4, 28, 16, 0.36); }
+    50% { box-shadow: 0 0 0 9px rgba(245, 196, 81, 0.08), 0 10px 24px rgba(4, 28, 16, 0.36); }
+  }
+  .takeover-banner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 20px; border-radius: 16px;
+    font-size: 15.5px; font-weight: 800; letter-spacing: -0.25px; line-height: 1.4;
+    box-shadow: 0 12px 28px rgba(4, 28, 16, 0.30);
+    word-break: keep-all;
+  }
+  .takeover-banner[hidden] { display: none; }
+  .takeover-banner-icon { flex: 0 0 auto; font-size: 18px; line-height: 1; }
+  .takeover-banner.warn { background: #FFF6DE; color: #6B4000; border: 2px solid #F5C451; }
+  .takeover-banner.yielded { background: #FFECEC; color: #8F2626; border: 2px solid #F08A8A; }
+  .takeover-banner.busy { background: #EAF6F0; color: #0C5C36; border: 2px solid #9AD3B3; }
 
   /* ── Views ── */
   .view { display: none; min-height: 0; }
@@ -463,6 +507,17 @@
 </style>
 </head>
 <body>
+<div class="host-dock" id="host-dock" aria-label="기준 호스트 상태">
+  <div class="top-status">
+    <div class="net-pill" id="conn-pill"><span class="net-dot"></span><span id="conn-text">연결 준비 중...</span></div>
+    <button class="takeover-btn" id="takeover-btn" type="button">👑 이 창을 기준 호스트로 지정</button>
+  </div>
+  <div class="takeover-banner" id="takeover-banner" role="alert" hidden>
+    <span class="takeover-banner-icon" id="takeover-banner-icon">⚠️</span>
+    <span class="takeover-banner-text" id="takeover-banner-text"></span>
+  </div>
+</div>
+
 <main class="console">
   <header class="topbar">
     <div class="brand">
@@ -471,9 +526,6 @@
         <div class="brand-title">2027 프라임 신년회 <span class="accent">· 1부 방탈출</span></div>
         <div class="brand-sub">OHOO HOUSE · 진행자 콘솔 · 진행 상황 &amp; 40분 타이머</div>
       </div>
-    </div>
-    <div class="top-status">
-      <div class="net-pill" id="conn-pill"><span class="net-dot"></span><span id="conn-text">연결 준비 중...</span></div>
     </div>
   </header>
 
@@ -632,6 +684,23 @@ const QUARTER_TITLES = {
 const conns = new Map();
 let peer = null;
 let peerRetryTimer = null;
+
+/* ── 기준 호스트 전환(👑) 상태 ── */
+let isYielded = false;       // 다른 창에 기준 호스트를 넘긴 상태 (자동 재점유 금지)
+let takeoverBusy = false;    // 전환 시도 진행 중
+let takeoverTimer = null;
+let takeoverPeer = null;     // 전환용 임시 Peer
+let takeoverConn = null;     // 전환용 임시 연결
+let bannerMode = null;       // null | "busy" | "unavailable" | "yielded" | "noresponse"
+let justTookOver = false;    // 방금 인수해서 자리 비움 확인 중
+
+const TAKEOVER_TEXT = {
+  busy: "기준 호스트로 전환하는 중이에요… 잠시만 기다려 주세요.",
+  unavailable: "다른 진행자 창이 이미 연결되어 있어요. [👑 이 창을 기준 호스트로 지정]을 누르면 이 창이 새 기준이 됩니다.",
+  yielded: "다른 창이 기준 호스트로 전환되었어요. 이 창은 연결을 해제했습니다.",
+  noresponse: "이전 창 응답이 없어요(닫힌 창의 잔여 연결일 수 있음). 잠시 후 자동 재연결됩니다."
+};
+const TAKEOVER_ICON = { busy: "⏳", unavailable: "⚠️", yielded: "👑", noresponse: "🔁" };
 
 function freshHostState() {
   return {
@@ -923,7 +992,158 @@ function handleIncoming(conn, msg) {
     sendSyncTo(conn, false);
   } else if (msg.type === "progress") {
     handleProgress(conn, msg);
+  } else if (msg.type === "yield_host") {
+    // 새 창이 이 창을 기준 호스트로 인수한다.
+    yieldToNewWindow(conn);
   }
+}
+
+/* ── 기준 호스트 전환 UI ── */
+function clearPeerRetry() {
+  if (peerRetryTimer) { clearTimeout(peerRetryTimer); peerRetryTimer = null; }
+}
+
+function setTakeoverButton(mode) {
+  const btn = document.getElementById("takeover-btn");
+  if (!btn) return;
+  btn.classList.toggle("alert", mode === "alert");
+  btn.disabled = mode === "busy";
+  btn.textContent = mode === "busy"
+    ? "⏳ 기준 호스트로 전환 중…"
+    : "👑 이 창을 기준 호스트로 지정";
+}
+
+function showTakeoverBanner(mode, textOverride) {
+  const banner = document.getElementById("takeover-banner");
+  const icon = document.getElementById("takeover-banner-icon");
+  const text = document.getElementById("takeover-banner-text");
+  if (!banner || !text) return;
+  bannerMode = mode;
+  banner.className = "takeover-banner " + (mode === "yielded" ? "yielded" : mode === "busy" ? "busy" : "warn");
+  if (icon) icon.textContent = TAKEOVER_ICON[mode] || "⚠️";
+  text.textContent = textOverride || TAKEOVER_TEXT[mode] || "";
+  banner.hidden = false;
+}
+
+function hideTakeoverBanner() {
+  const banner = document.getElementById("takeover-banner");
+  bannerMode = null;
+  if (banner) banner.hidden = true;
+}
+
+/* ── 옛 기준 호스트: 새 창에 자리를 넘겨주고 연결을 해제 ── */
+function yieldToNewWindow(conn) {
+  isYielded = true;
+  clearPeerRetry();
+  if (takeoverTimer) { clearTimeout(takeoverTimer); takeoverTimer = null; }
+  const oldPeer = peer;
+  peer = null;
+  conns.forEach(c => { try { c.close(); } catch (e) {} });
+  conns.clear();
+  if (oldPeer && !oldPeer.destroyed) { try { oldPeer.destroy(); } catch (e) {} }
+  setConnectionStatus("다른 창으로 넘김 (해제됨)", "warn");
+  showTakeoverBanner("yielded");
+  setTakeoverButton("idle");
+  renderHost();
+}
+
+/* ── 새 창: 기존 기준 호스트에게 yield_host를 보내고 HOST_PEER_ID를 이어받는다 ── */
+function takeOverHost() {
+  if (takeoverBusy) return;
+
+  // 이 창이 이미 기준 호스트로 정상 연결되어 있으면 아무것도 끊지 않는다.
+  if (!isYielded && peer && !peer.destroyed && peer.open && peer.id === HOST_PEER_ID) {
+    setConnectionStatus("실시간 연결 준비됨 · 이 창이 기준 호스트", "ok");
+    hideTakeoverBanner();
+    setTakeoverButton("idle");
+    return;
+  }
+
+  if (typeof Peer === "undefined") {
+    setConnectionStatus("오프라인 모드 · 실시간 연결 없음", "bad");
+    showTakeoverBanner("unavailable", "오프라인 상태예요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.");
+    return;
+  }
+
+  takeoverBusy = true;
+  isYielded = false;
+  clearPeerRetry();
+  if (takeoverTimer) { clearTimeout(takeoverTimer); takeoverTimer = null; }
+
+  setConnectionStatus("기준 호스트로 전환 중...", "warn");
+  showTakeoverBanner("busy");
+  setTakeoverButton("busy");
+
+  // 이 창에 남아 있는 이전 연결 정리
+  const oldPeer = peer;
+  peer = null;
+  conns.forEach(c => { try { c.close(); } catch (e) {} });
+  conns.clear();
+  if (oldPeer && !oldPeer.destroyed) { try { oldPeer.destroy(); } catch (e) {} }
+  renderHost();
+
+  let tmp = null;
+  let finished = false;
+  let yieldSent = false;
+  let graceTimer = null;
+
+  const finish = ok => {
+    if (finished) return;
+    finished = true;
+    if (takeoverTimer) { clearTimeout(takeoverTimer); takeoverTimer = null; }
+    if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+    if (takeoverConn) { try { takeoverConn.close(); } catch (e) {} takeoverConn = null; }
+    if (tmp && !tmp.destroyed) { try { tmp.destroy(); } catch (e) {} }
+    if (takeoverPeer === tmp) takeoverPeer = null;
+    takeoverBusy = false;
+    if (ok) {
+      justTookOver = true;
+      hideTakeoverBanner();
+      setTakeoverButton("idle");
+      setConnectionStatus("기준 호스트 재연결 중...", "warn");
+      initPeer();
+    } else {
+      setConnectionStatus("다른 진행자 화면이 이미 열려 있음", "warn");
+      showTakeoverBanner("noresponse");
+      setTakeoverButton("alert");
+      schedulePeerRetry(3000);
+    }
+  };
+
+  try { tmp = new Peer(); }
+  catch (e) { finish(false); return; }
+  takeoverPeer = tmp;
+
+  // 살아 있는 옛 창이 없으면(닫힌 창의 잔여 연결 등) 4초 뒤 안내 후 자동 재시도
+  takeoverTimer = setTimeout(() => finish(false), 4000);
+
+  tmp.on("error", () => finish(false));
+  tmp.on("disconnected", () => { if (!finished && !yieldSent) finish(false); });
+
+  tmp.on("open", () => {
+    if (finished) return;
+    let conn;
+    try { conn = tmp.connect(HOST_PEER_ID, { reliable: true }); }
+    catch (e) { finish(false); return; }
+    takeoverConn = conn;
+
+    conn.on("open", () => {
+      if (finished) return;
+      try {
+        conn.send({ type: "yield_host", ts: Date.now() });
+        yieldSent = true;
+      } catch (e) { finish(false); return; }
+      // 옛 호스트가 peer.destroy()로 자리를 비울 때까지 약 1.2초 기다린 뒤 HOST_PEER_ID를 차지한다.
+      if (takeoverTimer) clearTimeout(takeoverTimer);
+      takeoverTimer = setTimeout(() => finish(true), 1200);
+    });
+    conn.on("close", () => {
+      // 옛 호스트가 연결을 닫으면(넘김 완료) 잠깐의 여유를 두고 바로 재점유
+      if (finished || !yieldSent || graceTimer) return;
+      graceTimer = setTimeout(() => finish(true), 450);
+    });
+    conn.on("error", () => { if (!yieldSent) finish(false); });
+  });
 }
 
 function initPeer() {
@@ -931,27 +1151,40 @@ function initPeer() {
     setConnectionStatus("오프라인 모드 · 실시간 연결 없음", "bad");
     return;
   }
+  // 다른 창에 기준 호스트를 넘긴 창은 사용자가 버튼을 누르기 전까지 되찾지 않는다.
+  if (isYielded) return;
   if (peer && !peer.destroyed) {
     try { peer.destroy(); } catch (e) {}
   }
+  peer = null;
   conns.clear();
   renderHost();
 
+  let me = null;
   try {
-    peer = new Peer(HOST_PEER_ID);
+    me = new Peer(HOST_PEER_ID);
+    peer = me;
   } catch (e) {
     setConnectionStatus("연결 재시도 중...", "warn");
     schedulePeerRetry(3000);
     return;
   }
 
-  peer.on("open", () => {
-    if (peerRetryTimer) { clearTimeout(peerRetryTimer); peerRetryTimer = null; }
+  me.on("open", () => {
+    if (me !== peer) return;
+    clearPeerRetry();
+    justTookOver = false;
     setConnectionStatus("실시간 연결 준비됨", "ok");
+    hideTakeoverBanner();
+    setTakeoverButton("idle");
     renderHost();
   });
 
-  peer.on("connection", conn => {
+  me.on("connection", conn => {
+    if (me !== peer || isYielded) {
+      try { conn.close(); } catch (e) {}
+      return;
+    }
     const prev = conns.get(conn.peer);
     if (prev && prev !== conn) {
       try { prev.close(); } catch (e) {}
@@ -980,18 +1213,24 @@ function initPeer() {
     renderHost();
   });
 
-  peer.on("disconnected", () => {
+  me.on("disconnected", () => {
+    if (me !== peer || isYielded) return;
     setConnectionStatus("연결 재시도 중...", "warn");
-    if (peer && !peer.destroyed) {
-      try { peer.reconnect(); } catch (e) {}
+    if (me && !me.destroyed) {
+      try { me.reconnect(); } catch (e) {}
     }
     schedulePeerRetry(3000);
   });
 
-  peer.on("error", err => {
+  me.on("error", err => {
+    if (me !== peer || isYielded) return;
     if (err && err.type === "unavailable-id") {
       setConnectionStatus("다른 진행자 화면이 이미 열려 있음", "warn");
-      schedulePeerRetry(4000);
+      const delay = justTookOver ? 1500 : (bannerMode === "noresponse" ? 3000 : 4000);
+      justTookOver = false;
+      if (bannerMode !== "noresponse") showTakeoverBanner("unavailable");
+      setTakeoverButton("alert");
+      schedulePeerRetry(delay);
     } else {
       setConnectionStatus("연결 재시도 중...", "warn");
       schedulePeerRetry(3000);
@@ -1029,7 +1268,12 @@ document.getElementById("btn-guide-next").addEventListener("click", () => setVie
 document.getElementById("btn-qr-prev").addEventListener("click", () => setView("guide"));
 document.getElementById("btn-qr-next").addEventListener("click", () => setView("timer"));
 document.getElementById("btn-timer-prev").addEventListener("click", () => setView("qr"));
+document.getElementById("takeover-btn").addEventListener("click", takeOverHost);
 window.addEventListener("beforeunload", () => {
+  if (takeoverTimer) clearTimeout(takeoverTimer);
+  if (takeoverPeer && !takeoverPeer.destroyed) {
+    try { takeoverPeer.destroy(); } catch (e) {}
+  }
   if (peer && !peer.destroyed) {
     try { peer.destroy(); } catch (e) {}
   }
