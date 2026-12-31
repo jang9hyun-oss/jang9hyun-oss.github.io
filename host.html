@@ -700,8 +700,8 @@ const QUARTER_TITLES = {
    - 참가자와 기준 호스트는 .../cmd 토픽으로 join/heartbeat/progress/yield_host를 publish한다.
    토픽에는 비밀번호·정답 같은 비밀값은 싣지 않고 진행 상태(타이머·최고 쿼터·기기 수)만 오간다. */
 const MQTT_BROKERS = [
-  "wss://broker.emqx.io:8084/mqtt",
-  "wss://broker.hivemq.com:8884/mqtt"
+  "wss://broker.hivemq.com:8884/mqtt",   // 1순위: retained(마지막 상태 저장) 지원
+  "wss://broker.emqx.io:8084/mqtt"       // 2순위: 연속 접속 실패 시 자동 전환
 ];
 const MQTT_CDNS = [
   "https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js",
@@ -1267,7 +1267,7 @@ function takeOverHost() {
   claimMaster(true);
 }
 
-/* ── MQTT 연결 (브로커 2곳: EMQX 우선, 연속 실패 시 HiveMQ로 전환) ── */
+/* ── MQTT 연결 (브로커 2곳: HiveMQ 우선 — retained 상태 저장 지원, 연속 실패 시 EMQX로 전환) ── */
 function loadMqttLib() {
   if (window.mqtt && typeof window.mqtt.connect === "function") return Promise.resolve(true);
   return new Promise(resolve => {
@@ -1356,7 +1356,7 @@ function connectBroker() {
     down = false;
     mqttConnected = true;
     connectFailStreak = 0;
-    c.subscribe([{ topic: TOPIC_STATE, qos: 0 }, { topic: TOPIC_CMD, qos: 0 }], err => {
+    c.subscribe([TOPIC_STATE, TOPIC_CMD], { qos: 0 }, err => {
       if (err) console.warn("MQTT subscribe error", err && err.message);
     });
     onBrokerConnected();

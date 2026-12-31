@@ -719,7 +719,8 @@ function restartFromTimeout(){
    - 진행자(host.html)의 기준 호스트가 .../state 토픽에 상태를 retain으로 publish하면 그대로 따라간다.
    - 이 폰은 .../cmd 토픽으로 join/heartbeat(10초)/progress를 publish해서 접속 기기로 집계된다.
    토픽에는 비밀번호·정답 같은 비밀값은 싣지 않는다. */
-const MQTT_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+// 1순위 HiveMQ(retained 상태 저장 지원) → 연속 접속 실패 시 EMQX로 자동 전환
+const MQTT_BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
 const MQTT_CDNS = [
   "https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js",
   "https://unpkg.com/mqtt@5.18.1/dist/mqtt.min.js"
@@ -877,7 +878,7 @@ function connectSyncBroker(){
     mqttConnected = true;
     connectFailStreak = 0;
     lastBrokerContactAt = Date.now();
-    c.subscribe([{ topic: ESCAPE_STATE_TOPIC, qos: 0 }], err => {
+    c.subscribe(ESCAPE_STATE_TOPIC, { qos: 0 }, err => {
       if(err) console.warn("MQTT subscribe error", err && err.message);
     });
     sendPresence("join");
