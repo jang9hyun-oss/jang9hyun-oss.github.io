@@ -384,7 +384,6 @@
 </div>
 <div id="timeover-root"></div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="jsQR.js"></script>
 <script>
 const DRAWERS = {
@@ -716,11 +715,41 @@ function restartFromTimeout(){
   unlockStage(1);
 }
 
-/* ── 진행자 실시간 타이머·쿼터 동기화 (PeerJS, 연결 안 되어도 로컬 동작 유지) ── */
-const HOST_PEER_ID = "fsprime-2027-escape-host";
-let hostPeer = null;
-let hostConn = null;
-let hostReconnectTimer = null;
+/* ── 진행자 실시간 타이머·쿼터 동기화 (MQTT over WSS, 연결 안 되어도 로컬 동작 유지) ──
+   - 진행자(host.html)의 기준 호스트가 .../state 토픽에 상태를 retain으로 publish하면 그대로 따라간다.
+   - 이 폰은 .../cmd 토픽으로 join/heartbeat(10초)/progress를 publish해서 접속 기기로 집계된다.
+   토픽에는 비밀번호·정답 같은 비밀값은 싣지 않는다. */
+const MQTT_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const MQTT_CDNS = [
+  "https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js",
+  "https://unpkg.com/mqtt@5.18.1/dist/mqtt.min.js"
+];
+const ESCAPE_TOPIC_ROOT = "fsprime2027-escape-ohohouse-9f4c2a/";
+const ESCAPE_STATE_TOPIC = ESCAPE_TOPIC_ROOT + "state";
+const ESCAPE_CMD_TOPIC = ESCAPE_TOPIC_ROOT + "cmd";
+const ESCAPE_HEARTBEAT_MS = 10000;   // 접속 기기로 표시되기 위한 heartbeat 주기 (10초 · 10대 이상이어도 가볍다)
+
+let mqttClient = null;
+let mqttConnected = false;
+let brokerIndex = 0;
+let connectFailStreak = 0;
+let reconnectTimer = null;
+let heartbeatTimer = null;
+let lastBrokerContactAt = 0;   // 브로커와 마지막으로 패킷을 주고받은 시각 (잠자기 후 소켓 확인용)
+
+const clientId = (function(){
+  // 새로고침해도 같은 기기로 세도록 탭(sessionStorage)마다 하나의 id를 유지한다.
+  try {
+    let id = sessionStorage.getItem("fsprime_esc_client_v1");
+    if(!id){
+      id = "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      sessionStorage.setItem("fsprime_esc_client_v1", id);
+    }
+    return id;
+  } catch(e) {
+    return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  }
+})();
 
 function reachedQuarterStage(){
   if(state.clearedAt) return 5;
@@ -730,18 +759,28 @@ function reachedQuarterStage(){
   }
   return m;
 }
-function reportProgress(){
-  if(!hostConn || !hostConn.open) return;
+
+function publishCmd(msg){
+  if(!mqttClient || !mqttConnected) return false;
   try {
-    hostConn.send({
-      type: "progress",
-      epoch: state.hostEpoch || 0,
-      maxStage: reachedQuarterStage(),
-      clearedAt: state.clearedAt || null,
-      startTime: state.startTime || null,
-      deadline: state.deadline || null
-    });
-  } catch(e) {}
+    mqttClient.publish(ESCAPE_CMD_TOPIC, JSON.stringify(msg), { qos: 0, retain: false });
+    return true;
+  } catch(e) { return false; }
+}
+function reportProgress(){
+  publishCmd({
+    type: "progress",
+    clientId: clientId,
+    epoch: state.hostEpoch || 0,
+    maxStage: reachedQuarterStage(),
+    clearedAt: state.clearedAt || null,
+    startTime: state.startTime || null,
+    deadline: state.deadline || null,
+    ts: Date.now()
+  });
+}
+function sendPresence(type){
+  return publishCmd({ type: type, clientId: clientId, stage: reachedQuarterStage(), ts: Date.now() });
 }
 function applyHostSync(msg){
   const hs = (msg && msg.state) || {};
@@ -781,57 +820,114 @@ function applyHostSync(msg){
   render();
   reportProgress();
 }
-function scheduleHostReconnect(ms){
-  if(hostReconnectTimer) return;
-  hostReconnectTimer = setTimeout(() => {
-    hostReconnectTimer = null;
-    if(!hostPeer || hostPeer.destroyed){ initEscapeSync(); return; }
-    if(hostPeer.open){ connectToEscapeHost(); }
-    else { scheduleHostReconnect(2500); }
-  }, ms);
+
+function scheduleSyncReconnect(ms){
+  if(reconnectTimer) return;
+  reconnectTimer = setTimeout(() => { reconnectTimer = null; connectSyncBroker(); }, ms);
 }
-function connectToEscapeHost(){
-  if(!hostPeer || hostPeer.destroyed || !hostPeer.open) return;
-  if(hostConn && hostConn.open) return;
+function loadMqttLib(){
+  if(window.mqtt && typeof window.mqtt.connect === "function") return Promise.resolve(true);
+  return new Promise(resolve => {
+    let i = 0;
+    const tryNext = () => {
+      if(i >= MQTT_CDNS.length){ resolve(false); return; }
+      const s = document.createElement("script");
+      s.src = MQTT_CDNS[i++]; s.async = true;
+      s.onload = () => resolve(!!(window.mqtt && typeof window.mqtt.connect === "function"));
+      s.onerror = () => { try{ s.remove(); }catch(e){} tryNext(); };
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+}
+function connectSyncBroker(){
+  if(!window.mqtt || typeof window.mqtt.connect !== "function") return;
+  if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if(mqttClient){
+    const oldClient = mqttClient;
+    mqttClient = null;
+    try { oldClient.removeAllListeners(); } catch(e){}
+    try { oldClient.end(true); } catch(e){}
+  }
+  const url = MQTT_BROKERS[brokerIndex % MQTT_BROKERS.length];
   let c;
-  try { c = hostPeer.connect(HOST_PEER_ID, { reliable: true }); }
-  catch(e) { scheduleHostReconnect(2200); return; }
-  hostConn = c;
-  c.on("open", () => {
-    if(hostConn !== c) return;
-    try { c.send({ type: "sync_request" }); } catch(e) {}
-  });
-  c.on("data", msg => {
-    if(hostConn !== c || !msg || typeof msg !== "object") return;
-    if(msg.type === "sync") applyHostSync(msg);
-    else if(msg.type === "reset") applyHostSync({ reset: true, state: msg.state || {} });
-  });
-  const onDown = () => {
-    if(hostConn !== c) return;
-    hostConn = null;
-    scheduleHostReconnect(2200);
+  try {
+    c = window.mqtt.connect(url, {
+      clientId: "fsp-phone-" + Math.random().toString(36).slice(2, 10),
+      protocolVersion: 4, clean: true, keepalive: 20, reconnectPeriod: 0, connectTimeout: 8000
+    });
+  } catch(e) { scheduleSyncReconnect(2500); return; }
+  mqttClient = c;
+  let down = false;
+  let guard = null;
+  const handleDown = () => {
+    if(mqttClient !== c || down) return;
+    down = true;
+    if(guard){ clearTimeout(guard); guard = null; }
+    mqttConnected = false;
+    connectFailStreak += 1;
+    if(connectFailStreak >= 3){ brokerIndex = (brokerIndex + 1) % MQTT_BROKERS.length; connectFailStreak = 0; }
+    scheduleSyncReconnect(2000);
   };
-  c.on("close", onDown);
-  c.on("error", onDown);
+  guard = setTimeout(() => { if(mqttClient === c && !mqttConnected) handleDown(); }, 11000);
+  c.on("connect", () => {
+    if(mqttClient !== c) return;
+    if(guard){ clearTimeout(guard); guard = null; }
+    down = false;
+    mqttConnected = true;
+    connectFailStreak = 0;
+    lastBrokerContactAt = Date.now();
+    c.subscribe([{ topic: ESCAPE_STATE_TOPIC, qos: 0 }], err => {
+      if(err) console.warn("MQTT subscribe error", err && err.message);
+    });
+    sendPresence("join");
+  });
+  c.on("packetreceive", () => { if(mqttClient === c) lastBrokerContactAt = Date.now(); });
+  c.on("message", (topic, payload, packet) => {
+    if(mqttClient !== c || topic !== ESCAPE_STATE_TOPIC) return;
+    let msg = null;
+    try { msg = JSON.parse(payload.toString()); } catch(e) { return; }
+    if(msg && (msg.type === "state" || msg.type === "sync")) applyHostSync(msg);
+  });
+  c.on("close", handleDown);
+  c.on("offline", handleDown);
+  c.on("error", () => {});
 }
 function initEscapeSync(){
-  if(typeof Peer === "undefined") return; // 오프라인/미니앱: 기존 로컬 타이머만 그대로 동작
-  if(hostPeer && !hostPeer.destroyed){
-    if(hostPeer.open) connectToEscapeHost();
-    return;
+  if(!heartbeatTimer){
+    heartbeatTimer = setInterval(() => { if(mqttConnected) sendPresence("heartbeat"); }, ESCAPE_HEARTBEAT_MS);
   }
-  try { hostPeer = new Peer(); }
-  catch(e) { scheduleHostReconnect(3000); return; }
-  hostPeer.on("open", () => { connectToEscapeHost(); });
-  hostPeer.on("disconnected", () => {
-    if(hostPeer && !hostPeer.destroyed){ try { hostPeer.reconnect(); } catch(e) {} }
-    scheduleHostReconnect(2500);
-  });
-  hostPeer.on("error", () => {
-    if(hostPeer && hostPeer.open) connectToEscapeHost();
-    scheduleHostReconnect(2500);
+  loadMqttLib().then(ok => {
+    if(!ok) return; // 오프라인/미니앱: 기존 로컬 타이머만 그대로 동작
+    connectSyncBroker();
   });
 }
+
+/* 앱에 돌아오면 바로 heartbeat를 보내 접속 기기 목록에 즉시 나타나게 한다.
+   (오래 잠들어 소켓이 끊겼을 수 있으면 이때 곧바로 다시 연결한다.) */
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden) return;
+  if(mqttConnected && Date.now() - lastBrokerContactAt < 35000){
+    sendPresence("heartbeat");
+    reportProgress();
+    return;
+  }
+  if(!window.mqtt || typeof window.mqtt.connect !== "function") return;
+  if(mqttClient){
+    try { mqttClient.removeAllListeners(); } catch(e){}
+    try { mqttClient.end(true); } catch(e){}
+    mqttClient = null;
+  }
+  mqttConnected = false;
+  if(reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
+  connectSyncBroker();
+});
+window.addEventListener("pagehide", () => {
+  if(mqttConnected) publishCmd({ type: "leave", clientId: clientId, ts: Date.now() });
+});
+window.addEventListener("pageshow", e => {
+  if(e.persisted && mqttConnected) sendPresence("join");
+});
 
 function render(){
   normalizeTimerState();

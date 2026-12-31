@@ -112,6 +112,7 @@
   .net-pill.ok { color: #A6FFC9; border-color: rgba(124, 255, 178, 0.42); background: rgba(16, 102, 61, 0.42); }
   .net-pill.warn { color: #FFD7A3; border-color: rgba(245, 158, 11, 0.50); background: rgba(110, 60, 0, 0.35); }
   .net-pill.bad { color: #FFC0C0; border-color: rgba(248, 113, 113, 0.50); background: rgba(110, 20, 20, 0.38); }
+  .net-pill.gray { color: #D3DED8; border-color: rgba(211, 222, 216, 0.34); background: rgba(74, 88, 80, 0.48); }
   .net-dot {
     width: 9px; height: 9px; border-radius: 50%; background: currentColor;
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
@@ -441,6 +442,20 @@
     background: var(--mint-bg); border: 1.5px solid #CBE8D8;
     font-size: 18px; font-weight: 800; letter-spacing: -0.2px; color: var(--mint-ink);
   }
+  /* 실시간 접속 기기 칩 목록 — 인원 제한 없이 줄바꿈으로 펼쳐진다(10대 이상도 잘리지 않음) */
+  .qr-page-devices {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 6px; max-width: 1180px; margin-top: 0;
+  }
+  .qr-page-devices[hidden] { display: none; }
+  .qr-dev-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+    background: var(--mint-bg); border: 1.5px solid #CBE8D8;
+    color: var(--mint-ink); font-size: 13px; font-weight: 800; line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .qr-dev-chip .qr-dev-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: 0 0 auto; }
 
   /* ── Current quarter (timer page, bottom) ── */
   .quarter-card {
@@ -606,6 +621,7 @@
         <span class="qr-page-device-sub">입장한 폰과 실시간으로 연결됩니다</span>
       </div>
       <div class="qr-page-notice">참가자가 QR을 찍고 입장하면 자동으로 시작됩니다</div>
+      <div class="qr-page-devices" id="qr-device-list" aria-label="실시간 접속 기기 목록" hidden></div>
       <button class="text-nav nav-prev" id="btn-qr-prev" type="button">← 이전</button>
       <button class="text-nav nav-next" id="btn-qr-next" type="button">다음</button>
     </div>
@@ -666,9 +682,7 @@
   </section>
 </main>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const HOST_PEER_ID = "fsprime-2027-escape-host";
 const STORAGE_KEY = "fsprime_escape_host_v1";
 const VIEW_KEY = "fsprime_escape_host_view_v1";
 const VIEWS = ["newyear", "title", "guide", "qr", "timer"];
@@ -681,26 +695,53 @@ const QUARTER_TITLES = {
   5: "피치 위에 숨겨진 한 줄"
 };
 
-const conns = new Map();
-let peer = null;
-let peerRetryTimer = null;
+/* ── 실시간 동기화 (MQTT over WSS · 로그인 없음, 공개 브로커 중계) ──
+   - 기준 호스트는 .../state 토픽에 현재 상태 JSON을 retain으로 publish한다.
+   - 참가자와 기준 호스트는 .../cmd 토픽으로 join/heartbeat/progress/yield_host를 publish한다.
+   토픽에는 비밀번호·정답 같은 비밀값은 싣지 않고 진행 상태(타이머·최고 쿼터·기기 수)만 오간다. */
+const MQTT_BROKERS = [
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt"
+];
+const MQTT_CDNS = [
+  "https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js",
+  "https://unpkg.com/mqtt@5.18.1/dist/mqtt.min.js"
+];
+const TOPIC_ROOT = "fsprime2027-escape-ohohouse-9f4c2a/";
+const TOPIC_STATE = TOPIC_ROOT + "state";
+const TOPIC_CMD = TOPIC_ROOT + "cmd";
+const HOST_BEAT_MS = 3000;             // 기준 호스트가 상태를 다시 publish하는 주기
+const PARTICIPANT_TTL_MS = 35000;      // 참가자 소식(heartbeat 10초)이 35초 없으면 접속 해제로 간주
+const STARTUP_WAIT_MS = 1400;          // 첫 창이 기준 호스트를 차지하기까지 기다리는 시간
+const STARTUP_RETAINED_WAIT_MS = 4500; // 남아 있는(retained) 상태를 봤을 때 살아 있는 heartbeat를 기다리는 시간
+const MASTER_TIMEOUT_MS = 10000;       // 기준 호스트 소식이 이만큼 끊기면 대기 창이 기준 호스트를 이어받는다
+
+const hostSessionId = "h-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+const participants = new Map();        // clientId -> { lastSeen, stage } — 인원 제한 없음(10대 이상 그대로 집계)
+let lastDeviceKey = "";
+
+let mqttClient = null;
+let mqttConnected = false;
+let brokerIndex = 0;
+let connectFailStreak = 0;
+let reconnectTimer = null;
+let beatTimer = null;
+let role = "connecting";               // "connecting" | "master" | "standby"
+let myClaimAt = 0;
+let startupDeadline = 0;
+let standbyDeadline = 0;
+let liveMasterId = null;
 
 /* ── 기준 호스트 전환(👑) 상태 ── */
-let isYielded = false;       // 다른 창에 기준 호스트를 넘긴 상태 (자동 재점유 금지)
-let takeoverBusy = false;    // 전환 시도 진행 중
-let takeoverTimer = null;
-let takeoverPeer = null;     // 전환용 임시 Peer
-let takeoverConn = null;     // 전환용 임시 연결
-let bannerMode = null;       // null | "busy" | "unavailable" | "yielded" | "noresponse"
-let justTookOver = false;    // 방금 인수해서 자리 비움 확인 중
+let bannerMode = null;                 // null | "busy" | "unavailable" | "yielded" | "offline"
 
 const TAKEOVER_TEXT = {
   busy: "기준 호스트로 전환하는 중이에요… 잠시만 기다려 주세요.",
   unavailable: "다른 진행자 창이 이미 연결되어 있어요. [👑 이 창을 기준 호스트로 지정]을 누르면 이 창이 새 기준이 됩니다.",
-  yielded: "다른 창이 기준 호스트로 전환되었어요. 이 창은 연결을 해제했습니다.",
-  noresponse: "이전 창 응답이 없어요(닫힌 창의 잔여 연결일 수 있음). 잠시 후 자동 재연결됩니다."
+  yielded: "다른 창이 기준 호스트로 전환되었어요. 이 창은 대기 상태입니다.",
+  offline: "인터넷 연결이 끊겨 있어요. 연결되면 자동으로 다시 시도합니다."
 };
-const TAKEOVER_ICON = { busy: "⏳", unavailable: "⚠️", yielded: "👑", noresponse: "🔁" };
+const TAKEOVER_ICON = { busy: "⏳", unavailable: "⚠️", yielded: "👑", offline: "🔁" };
 
 function freshHostState() {
   return {
@@ -767,10 +808,6 @@ function setView(v) {
 
 function saveHostState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-}
-
-function activeConnections() {
-  return Array.from(conns.values()).filter(c => c && c.open);
 }
 
 function setConnectionStatus(text, cls) {
@@ -904,14 +941,35 @@ function renderHost() {
     el.classList.toggle("cleared", !!state.clearedAt);
   });
 
-  const deviceCount = String(activeConnections().length);
-  document.querySelectorAll(".js-device-num").forEach(el => { el.textContent = deviceCount; });
+  renderDeviceList();
 }
 
-function syncMessage(reset) {
+function renderDeviceList() {
+  const ids = Array.from(participants.keys());
+  document.querySelectorAll(".js-device-num").forEach(el => { el.textContent = String(ids.length); });
+  const listEl = document.getElementById("qr-device-list");
+  if (!listEl) return;
+  const key = ids.join(",");
+  if (key === lastDeviceKey) return;
+  lastDeviceKey = key;
+  if (!ids.length) {
+    listEl.hidden = true;
+    listEl.innerHTML = "";
+    return;
+  }
+  listEl.hidden = false;
+  listEl.innerHTML = ids.map((id, i) => '<span class="qr-dev-chip"><span class="qr-dev-dot"></span>기기 ' + (i + 1) + '</span>').join("");
+}
+
+function statePayload() {
+  const now = Date.now();
   return {
-    type: "sync",
-    reset: !!reset,
+    v: 1,
+    type: "state",
+    hostSessionId: hostSessionId,
+    claimAt: myClaimAt,
+    ts: now,
+    reset: false,
     state: {
       epoch: state.epoch,
       startTime: state.startTime,
@@ -919,27 +977,32 @@ function syncMessage(reset) {
       clearedAt: state.clearedAt,
       maxStage: state.maxStage
     },
-    now: Date.now()
+    now: now
   };
 }
 
-function sendSyncTo(conn, reset) {
-  if (!conn || !conn.open) return;
-  try { conn.send(syncMessage(reset)); } catch (e) {}
+/* 기준 호스트만 .../state 토픽에 상태를 publish한다 (retain: 새로 들어온 폰이 즉시 현재 상태를 받음) */
+function publishState() {
+  if (role !== "master" || !mqttClient || !mqttConnected) return false;
+  try {
+    mqttClient.publish(TOPIC_STATE, JSON.stringify(statePayload()), { qos: 0, retain: true });
+    return true;
+  } catch (e) { return false; }
 }
 
-function broadcastSync(reset) {
-  const msg = syncMessage(reset);
-  activeConnections().forEach(conn => {
-    try { conn.send(msg); } catch (e) {}
-  });
+function publishCmd(payload) {
+  if (!mqttClient || !mqttConnected) return false;
+  try {
+    mqttClient.publish(TOPIC_CMD, JSON.stringify(payload), { qos: 0, retain: false });
+    return true;
+  } catch (e) { return false; }
 }
 
-function handleProgress(conn, msg) {
+function handleProgress(msg) {
   // 다른 세션(reset 이전) 로컬 캐시에서 온 메시지는 무시하고 현재 상태를 다시 보내준다.
   const epoch = Number(msg.epoch);
   if (!Number.isFinite(epoch) || epoch !== Number(state.epoch)) {
-    sendSyncTo(conn, false);
+    publishState();
     return;
   }
 
@@ -981,28 +1044,132 @@ function handleProgress(conn, msg) {
 
   if (changed) {
     saveHostState();
-    broadcastSync(false);
+    publishState();
   }
   renderHost();
 }
 
-function handleIncoming(conn, msg) {
+function onMqttMessage(topic, payload, packet) {
+  let msg = null;
+  try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
   if (!msg || typeof msg !== "object") return;
-  if (msg.type === "sync_request") {
-    sendSyncTo(conn, false);
-  } else if (msg.type === "progress") {
-    handleProgress(conn, msg);
-  } else if (msg.type === "yield_host") {
-    // 새 창이 이 창을 기준 호스트로 인수한다.
-    yieldToNewWindow(conn);
+  const isRetained = !!(packet && packet.retain);
+  if (topic === TOPIC_STATE) onStateMessage(msg, isRetained);
+  else if (topic === TOPIC_CMD) onCmdMessage(msg, isRetained);
+}
+
+/* ── .../state : 기준 호스트의 상태 (retained) ── */
+function onStateMessage(msg, isRetained) {
+  if (msg.type !== "state" && msg.type !== "sync") return;
+  const sid = String(msg.hostSessionId || "");
+  if (!sid || sid === hostSessionId) return;   // 이 창이 보낸 상태의 echo
+
+  if (role === "connecting") {
+    if (!isRetained) {
+      // 다른 창이 지금 막 기준 호스트로 상태를 보내고 있다.
+      becomeStandby(sid, "unavailable");
+      adoptMasterState(msg);
+    } else {
+      // retained 상태가 남아 있어도 그 창이 아직 살아 있는지 heartbeat를 잠깐 기다린다.
+      startupDeadline = Math.max(startupDeadline, Date.now() + STARTUP_RETAINED_WAIT_MS);
+    }
+    return;
   }
+
+  if (role === "master") {
+    const otherClaim = Number(msg.claimAt) || 0;
+    if (otherClaim > myClaimAt) {
+      // 더 늦게 기준 호스트를 차지한 창이 살아 있다 → 이 창은 대기 상태로 전환
+      becomeStandby(sid, "yielded");
+    }
+    return;
+  }
+
+  // standby: 기준 호스트의 상태를 화면에 그대로 따라가고, heartbeat가 계속 오는지 지켜본다.
+  standbyDeadline = Date.now() + MASTER_TIMEOUT_MS;
+  if (!isRetained) liveMasterId = sid;
+  adoptMasterState(msg);
+}
+
+/* ── .../cmd : 참가자 → 호스트 (join / heartbeat / progress / leave) + 호스트끼리 yield_host ── */
+function onCmdMessage(msg, isRetained) {
+  if (!msg || typeof msg !== "object" || isRetained) return;
+  const type = String(msg.type || "");
+
+  if (type === "yield_host") { handleYieldHost(msg); return; }
+
+  const clientId = String(msg.clientId || "");
+  if (!clientId) return;
+
+  if (type === "leave") {
+    if (participants.delete(clientId)) renderHost();
+    return;
+  }
+
+  const now = Date.now();
+  const prev = participants.get(clientId);
+  if (!prev) {
+    participants.set(clientId, { lastSeen: now, stage: Number(msg.stage) || 0 });
+  } else {
+    prev.lastSeen = now;
+    if (Number.isFinite(Number(msg.stage))) prev.stage = Number(msg.stage);
+  }
+
+  if (role === "master") {
+    if (!prev || type === "join" || type === "hello") publishState(); // 새 참가자에게 즉시 현재 상태 전송
+    if (type === "progress") handleProgress(msg);
+  }
+  renderHost();
+}
+
+function handleYieldHost(msg) {
+  const newId = String(msg.newHostSessionId || "");
+  if (!newId || newId === hostSessionId) return;
+  const forced = !!msg.forced;
+  const claimAt = Number(msg.claimAt) || 0;
+
+  if (role === "master") {
+    if (forced || claimAt > myClaimAt) {
+      becomeStandby(newId, "yielded");
+    }
+    return;
+  }
+  if (role === "connecting") {
+    becomeStandby(newId, "unavailable");
+    return;
+  }
+  // standby 상태에서 다른 창이 기준 호스트를 차지하면 그 창을 따라간다.
+  standbyDeadline = Date.now() + MASTER_TIMEOUT_MS;
+  liveMasterId = newId;
+}
+
+/* 대기 창이 기준 호스트의 상태를 자기 화면에 그대로 반영한다. */
+function adoptMasterState(msg) {
+  const raw = msg && msg.state;
+  if (!raw || typeof raw !== "object") return;
+  const next = freshHostState();
+  const epoch = Number(raw.epoch);
+  next.epoch = (Number.isFinite(epoch) && epoch > 0) ? epoch : state.epoch;
+  const st = Number(raw.startTime);
+  if (Number.isFinite(st) && st > 0) {
+    next.startTime = st;
+    next.deadline = st + TIME_LIMIT_MS;
+  }
+  const cl = Number(raw.clearedAt);
+  if (next.startTime && Number.isFinite(cl) && cl > 0 && cl >= next.startTime) {
+    next.clearedAt = cl;
+    next.maxStage = 5;
+  }
+  if (!next.clearedAt) {
+    const ms = Number(raw.maxStage);
+    next.maxStage = Number.isFinite(ms) ? Math.max(0, Math.min(5, Math.floor(ms))) : 0;
+  }
+  state = next;
+  saveHostState();
+  renderHost();
 }
 
 /* ── 기준 호스트 전환 UI ── */
-function clearPeerRetry() {
-  if (peerRetryTimer) { clearTimeout(peerRetryTimer); peerRetryTimer = null; }
-}
-
 function setTakeoverButton(mode) {
   const btn = document.getElementById("takeover-btn");
   if (!btn) return;
@@ -1031,224 +1198,207 @@ function hideTakeoverBanner() {
   if (banner) banner.hidden = true;
 }
 
-/* ── 옛 기준 호스트: 새 창에 자리를 넘겨주고 연결을 해제 ── */
-function yieldToNewWindow(conn) {
-  isYielded = true;
-  clearPeerRetry();
-  if (takeoverTimer) { clearTimeout(takeoverTimer); takeoverTimer = null; }
-  const oldPeer = peer;
-  peer = null;
-  conns.forEach(c => { try { c.close(); } catch (e) {} });
-  conns.clear();
-  if (oldPeer && !oldPeer.destroyed) { try { oldPeer.destroy(); } catch (e) {} }
-  setConnectionStatus("다른 창으로 넘김 (해제됨)", "warn");
-  showTakeoverBanner("yielded");
+/* ── 기준 호스트 상태 전환 ──
+   대기 상태가 되면 상태 publish를 멈추고(회색 표시), 버튼을 누르면 즉시 이 창이 기준 호스트가 된다. */
+function becomeStandby(masterId, bannerKey) {
+  role = "standby";
+  myClaimAt = 0;
+  if (masterId) liveMasterId = masterId;
+  standbyDeadline = Date.now() + MASTER_TIMEOUT_MS;
+  stopBeat();
+  setConnectionStatus("다른 창으로 넘김 (대기)", "gray");
+  showTakeoverBanner(bannerKey || "yielded");
   setTakeoverButton("idle");
   renderHost();
 }
 
-/* ── 새 창: 기존 기준 호스트에게 yield_host를 보내고 HOST_PEER_ID를 이어받는다 ── */
-function takeOverHost() {
-  if (takeoverBusy) return;
+function claimMaster(forced) {
+  role = "master";
+  myClaimAt = Date.now();
+  startupDeadline = 0;
+  standbyDeadline = 0;
+  // 다른 host.html 창들은 이 메시지를 받고 곧바로 대기 상태로 전환한다.
+  publishCmd({
+    type: "yield_host",
+    newHostSessionId: hostSessionId,
+    claimAt: myClaimAt,
+    forced: !!forced,
+    ts: myClaimAt
+  });
+  setConnectionStatus(mqttConnected ? "실시간 연결 준비됨 · 기준 호스트" : "재연결 중…", mqttConnected ? "ok" : "warn");
+  hideTakeoverBanner();
+  setTakeoverButton("idle");
+  publishState();
+  // 이전 기준 호스트 창에서 늦게 도착한 상태가 있어도 곧바로 이 창의 상태로 덮어쓴다.
+  setTimeout(() => { if (role === "master") publishState(); }, 400);
+  startBeat();
+  renderHost();
+}
 
-  // 이 창이 이미 기준 호스트로 정상 연결되어 있으면 아무것도 끊지 않는다.
-  if (!isYielded && peer && !peer.destroyed && peer.open && peer.id === HOST_PEER_ID) {
-    setConnectionStatus("실시간 연결 준비됨 · 이 창이 기준 호스트", "ok");
-    hideTakeoverBanner();
+function startBeat() {
+  stopBeat();
+  beatTimer = setInterval(() => {
+    if (role === "master" && mqttConnected) publishState();
+  }, HOST_BEAT_MS);
+}
+
+function stopBeat() {
+  if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+}
+
+/* 👑 이 창을 기준 호스트로 지정 */
+function takeOverHost() {
+  if (role === "master") {
+    if (mqttConnected) {
+      setConnectionStatus("실시간 연결 준비됨 · 기준 호스트", "ok");
+      hideTakeoverBanner();
+      publishState();
+    } else {
+      setConnectionStatus("재연결 중…", "warn");
+    }
     setTakeoverButton("idle");
     return;
   }
-
-  if (typeof Peer === "undefined") {
+  if (!window.mqtt || typeof window.mqtt.connect !== "function") {
     setConnectionStatus("오프라인 모드 · 실시간 연결 없음", "bad");
-    showTakeoverBanner("unavailable", "오프라인 상태예요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.");
+    showTakeoverBanner("warn", "실시간 연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
     return;
   }
+  claimMaster(true);
+}
 
-  takeoverBusy = true;
-  isYielded = false;
-  clearPeerRetry();
-  if (takeoverTimer) { clearTimeout(takeoverTimer); takeoverTimer = null; }
+/* ── MQTT 연결 (브로커 2곳: EMQX 우선, 연속 실패 시 HiveMQ로 전환) ── */
+function loadMqttLib() {
+  if (window.mqtt && typeof window.mqtt.connect === "function") return Promise.resolve(true);
+  return new Promise(resolve => {
+    let i = 0;
+    const tryNext = () => {
+      if (i >= MQTT_CDNS.length) { resolve(false); return; }
+      const s = document.createElement("script");
+      s.src = MQTT_CDNS[i++];
+      s.async = true;
+      s.onload = () => resolve(!!(window.mqtt && typeof window.mqtt.connect === "function"));
+      s.onerror = () => { try { s.remove(); } catch (e) {} tryNext(); };
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+}
 
-  setConnectionStatus("기준 호스트로 전환 중...", "warn");
-  showTakeoverBanner("busy");
-  setTakeoverButton("busy");
+function scheduleConnect(ms) {
+  if (reconnectTimer) return;
+  reconnectTimer = setTimeout(() => { reconnectTimer = null; connectBroker(); }, ms);
+}
 
-  // 이 창에 남아 있는 이전 연결 정리
-  const oldPeer = peer;
-  peer = null;
-  conns.forEach(c => { try { c.close(); } catch (e) {} });
-  conns.clear();
-  if (oldPeer && !oldPeer.destroyed) { try { oldPeer.destroy(); } catch (e) {} }
-  renderHost();
+function onBrokerConnected() {
+  if (role === "connecting") {
+    startupDeadline = Date.now() + STARTUP_WAIT_MS;
+  } else if (role === "standby") {
+    standbyDeadline = Date.now() + MASTER_TIMEOUT_MS;
+    setConnectionStatus("다른 창으로 넘김 (대기)", "gray");
+  } else if (role === "master") {
+    // 재연결: 다시 기준 호스트임을 알리고 상태를 publish한다.
+    publishCmd({ type: "yield_host", newHostSessionId: hostSessionId, claimAt: myClaimAt, forced: false, ts: Date.now() });
+    publishState();
+    setConnectionStatus("실시간 연결 준비됨 · 기준 호스트", "ok");
+  }
+}
 
-  let tmp = null;
-  let finished = false;
-  let yieldSent = false;
-  let graceTimer = null;
+function connectBroker() {
+  if (!window.mqtt || typeof window.mqtt.connect !== "function") return;
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (mqttClient) {
+    const oldClient = mqttClient;
+    mqttClient = null;
+    try { oldClient.removeAllListeners(); } catch (e) {}
+    try { oldClient.end(true); } catch (e) {}
+  }
 
-  const finish = ok => {
-    if (finished) return;
-    finished = true;
-    if (takeoverTimer) { clearTimeout(takeoverTimer); takeoverTimer = null; }
-    if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
-    if (takeoverConn) { try { takeoverConn.close(); } catch (e) {} takeoverConn = null; }
-    if (tmp && !tmp.destroyed) { try { tmp.destroy(); } catch (e) {} }
-    if (takeoverPeer === tmp) takeoverPeer = null;
-    takeoverBusy = false;
-    if (ok) {
-      justTookOver = true;
-      hideTakeoverBanner();
-      setTakeoverButton("idle");
-      setConnectionStatus("기준 호스트 재연결 중...", "warn");
-      initPeer();
-    } else {
-      setConnectionStatus("다른 진행자 화면이 이미 열려 있음", "warn");
-      showTakeoverBanner("noresponse");
-      setTakeoverButton("alert");
-      schedulePeerRetry(3000);
+  const url = MQTT_BROKERS[brokerIndex % MQTT_BROKERS.length];
+  let c;
+  try {
+    c = window.mqtt.connect(url, {
+      clientId: "fsp-host-" + Math.random().toString(36).slice(2, 10),
+      protocolVersion: 4,
+      clean: true,
+      keepalive: 20,
+      reconnectPeriod: 0,
+      connectTimeout: 8000
+    });
+  } catch (e) {
+    setConnectionStatus("재연결 중…", "warn");
+    scheduleConnect(2000);
+    return;
+  }
+  mqttClient = c;
+  let down = false;
+  let guard = null;
+
+  const handleDown = () => {
+    if (mqttClient !== c || down) return;
+    down = true;
+    if (guard) { clearTimeout(guard); guard = null; }
+    mqttConnected = false;
+    connectFailStreak += 1;
+    if (connectFailStreak >= 3) {
+      brokerIndex = (brokerIndex + 1) % MQTT_BROKERS.length;
+      connectFailStreak = 0;
     }
+    setConnectionStatus("재연결 중…", "warn");
+    scheduleConnect(2000);
   };
 
-  try { tmp = new Peer(); }
-  catch (e) { finish(false); return; }
-  takeoverPeer = tmp;
+  guard = setTimeout(() => { if (mqttClient === c && !mqttConnected) handleDown(); }, 11000);
 
-  // 전체 안전 제한 10초 (PeerJS 서버가 느릴 때도 끊임없이 기다리지 않게)
-  takeoverTimer = setTimeout(() => finish(false), 10000);
-
-  tmp.on("error", () => finish(false));
-  tmp.on("disconnected", () => { if (!finished && !yieldSent) finish(false); });
-
-  tmp.on("open", () => {
-    if (finished) return;
-    // 임시 피어가 열린 뒤 연결 시도는 4초 제한 (닫힌 창의 잔여 소켓에는 연결이 닿지 않는다)
-    if (takeoverTimer) clearTimeout(takeoverTimer);
-    takeoverTimer = setTimeout(() => finish(false), 4000);
-    let conn;
-    try { conn = tmp.connect(HOST_PEER_ID, { reliable: true }); }
-    catch (e) { finish(false); return; }
-    takeoverConn = conn;
-
-    conn.on("open", () => {
-      if (finished) return;
-      try {
-        conn.send({ type: "yield_host", ts: Date.now() });
-        yieldSent = true;
-      } catch (e) { finish(false); return; }
-      // 옛 호스트가 peer.destroy()로 자리를 비울 때까지 약 1.2초 기다린 뒤 HOST_PEER_ID를 차지한다.
-      if (takeoverTimer) clearTimeout(takeoverTimer);
-      takeoverTimer = setTimeout(() => finish(true), 1200);
+  c.on("connect", () => {
+    if (mqttClient !== c) return;
+    if (guard) { clearTimeout(guard); guard = null; }
+    down = false;
+    mqttConnected = true;
+    connectFailStreak = 0;
+    c.subscribe([{ topic: TOPIC_STATE, qos: 0 }, { topic: TOPIC_CMD, qos: 0 }], err => {
+      if (err) console.warn("MQTT subscribe error", err && err.message);
     });
-    conn.on("close", () => {
-      // 옛 호스트가 연결을 닫으면(넘김 완료) 잠깐의 여유를 두고 바로 재점유
-      if (finished || !yieldSent || graceTimer) return;
-      graceTimer = setTimeout(() => finish(true), 450);
-    });
-    conn.on("error", () => { if (!yieldSent) finish(false); });
+    onBrokerConnected();
   });
+  c.on("message", (topic, payload, packet) => {
+    if (mqttClient !== c) return;
+    onMqttMessage(topic, payload, packet);
+  });
+  c.on("close", handleDown);
+  c.on("offline", handleDown);
+  c.on("error", () => {});
 }
 
-function initPeer() {
-  if (typeof Peer === "undefined") {
-    setConnectionStatus("오프라인 모드 · 실시간 연결 없음", "bad");
-    return;
+/* 0.5초마다: 기준 호스트 인수 판단 + 35초 이상 조용한 참가자 정리 */
+function housekeeping() {
+  const now = Date.now();
+  if (mqttConnected) {
+    if (role === "connecting" && startupDeadline && now >= startupDeadline) {
+      claimMaster(false);
+    } else if (role === "standby" && standbyDeadline && now >= standbyDeadline) {
+      // 기준 호스트의 상태가 오래 끊겼다 → 이 창이 기준 호스트를 이어받는다.
+      claimMaster(false);
+    }
   }
-  // 다른 창에 기준 호스트를 넘긴 창은 사용자가 버튼을 누르기 전까지 되찾지 않는다.
-  if (isYielded) return;
-  if (peer && !peer.destroyed) {
-    try { peer.destroy(); } catch (e) {}
+  if (participants.size) {
+    let changed = false;
+    participants.forEach((p, id) => {
+      if (now - p.lastSeen > PARTICIPANT_TTL_MS) { participants.delete(id); changed = true; }
+    });
+    if (changed) renderHost();
   }
-  peer = null;
-  conns.clear();
-  renderHost();
+}
 
-  let me = null;
-  try {
-    me = new Peer(HOST_PEER_ID);
-    peer = me;
-  } catch (e) {
-    setConnectionStatus("연결 재시도 중...", "warn");
-    schedulePeerRetry(3000);
-    return;
-  }
-
-  me.on("open", () => {
-    if (me !== peer) return;
-    clearPeerRetry();
-    justTookOver = false;
-    setConnectionStatus("실시간 연결 준비됨", "ok");
-    hideTakeoverBanner();
-    setTakeoverButton("idle");
-    renderHost();
-  });
-
-  me.on("connection", conn => {
-    if (me !== peer || isYielded) {
-      try { conn.close(); } catch (e) {}
+function initSync() {
+  loadMqttLib().then(ok => {
+    if (!ok) {
+      setConnectionStatus("오프라인 모드 · 실시간 연결 없음", "bad");
       return;
     }
-    const prev = conns.get(conn.peer);
-    if (prev && prev !== conn) {
-      try { prev.close(); } catch (e) {}
-    }
-    conns.set(conn.peer, conn);
-
-    let initialSyncSent = false;
-    const onOpen = () => {
-      if (!initialSyncSent) {
-        initialSyncSent = true;
-        sendSyncTo(conn, false);
-      }
-      renderHost();
-    };
-    if (conn.open) onOpen();
-    conn.on("open", onOpen);
-    conn.on("data", msg => handleIncoming(conn, msg));
-    const onDown = () => {
-      if (conns.get(conn.peer) === conn) {
-        conns.delete(conn.peer);
-        renderHost();
-      }
-    };
-    conn.on("close", onDown);
-    conn.on("error", onDown);
-    renderHost();
+    setConnectionStatus("연결 준비 중...", "warn");
+    connectBroker();
   });
-
-  me.on("disconnected", () => {
-    if (me !== peer || isYielded) return;
-    if (bannerMode !== "unavailable" && bannerMode !== "noresponse") {
-      setConnectionStatus("연결 재시도 중...", "warn");
-    }
-    if (me && !me.destroyed) {
-      try { me.reconnect(); } catch (e) {}
-    }
-    schedulePeerRetry(3000);
-  });
-
-  me.on("error", err => {
-    if (me !== peer || isYielded) return;
-    if (err && err.type === "unavailable-id") {
-      setConnectionStatus("다른 진행자 화면이 이미 열려 있음", "warn");
-      const delay = justTookOver ? 1500 : (bannerMode === "noresponse" ? 3000 : 4000);
-      justTookOver = false;
-      if (bannerMode !== "noresponse") showTakeoverBanner("unavailable");
-      setTakeoverButton("alert");
-      schedulePeerRetry(delay);
-    } else {
-      setConnectionStatus("연결 재시도 중...", "warn");
-      schedulePeerRetry(3000);
-    }
-  });
-}
-
-function schedulePeerRetry(ms) {
-  if (peerRetryTimer) return;
-  peerRetryTimer = setTimeout(() => {
-    peerRetryTimer = null;
-    initPeer();
-  }, ms);
 }
 
 function resetHost() {
@@ -1260,7 +1410,12 @@ function resetHost() {
     maxStage: 0
   };
   saveHostState();
-  broadcastSync(true);
+  if (role !== "master" && window.mqtt) {
+    // 대기 중인 창에서 초기화를 누르면 이 창이 기준 호스트를 이어받아 새 세션을 연다.
+    claimMaster(true);
+  } else {
+    publishState();
+  }
   renderHost();
 }
 
@@ -1275,19 +1430,18 @@ document.getElementById("btn-qr-next").addEventListener("click", () => setView("
 document.getElementById("btn-timer-prev").addEventListener("click", () => setView("qr"));
 document.getElementById("takeover-btn").addEventListener("click", takeOverHost);
 window.addEventListener("beforeunload", () => {
-  if (takeoverTimer) clearTimeout(takeoverTimer);
-  if (takeoverPeer && !takeoverPeer.destroyed) {
-    try { takeoverPeer.destroy(); } catch (e) {}
-  }
-  if (peer && !peer.destroyed) {
-    try { peer.destroy(); } catch (e) {}
+  stopBeat();
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (mqttClient) {
+    try { mqttClient.end(true); } catch (e) {}
   }
 });
 
 applyView();
 renderHost();
-initPeer();
+initSync();
 setInterval(applyTimerView, 200);
+setInterval(housekeeping, 500);
 </script>
 </body>
 </html>
