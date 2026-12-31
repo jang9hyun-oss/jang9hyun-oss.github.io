@@ -789,6 +789,15 @@ function applyHostSync(msg){
   const prevEpoch = Number(state.hostEpoch) || 0;
   let doReset = !!(msg && msg.reset);
   if(!doReset && prevEpoch && incomingEpoch && prevEpoch !== incomingEpoch) doReset = true;
+  if(!doReset && !prevEpoch && incomingEpoch){
+    // 예전 테스트/이전 버전에서 남은 로컬 기록: 이 진행 세션(epoch)보다 한참 전에 시작된 타이머라면 새 세션으로 초기화한다.
+    const STALE_MARGIN_MS = 120000;
+    const ls = Number(state.startTime);
+    const lc = Number(state.clearedAt);
+    const staleStart = Number.isFinite(ls) && ls > 0 && ls < incomingEpoch - STALE_MARGIN_MS;
+    const staleClear = Number.isFinite(lc) && lc > 0 && lc < incomingEpoch - STALE_MARGIN_MS;
+    if(staleStart || staleClear) doReset = true;
+  }
 
   if(doReset){
     state = blankState(incomingEpoch || prevEpoch || null);
@@ -934,6 +943,7 @@ function render(){
   normalizeTimerState();
   renderProg();
   renderTimer();
+  renderTimeover(); // 열려 있던 TIME OVER 창은 상태가 초기화되면 어떤 화면에서든 바로 닫는다
   const hp = document.getElementById("hero-pitch");
   if(hp) hp.style.display = (state.cur===1 && !(state.qrUnlocked && state.qrUnlocked[1])) ? "none" : "block";
   const root = document.getElementById("stage-root");
