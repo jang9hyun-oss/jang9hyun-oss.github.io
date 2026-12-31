@@ -1114,14 +1114,17 @@ function takeOverHost() {
   catch (e) { finish(false); return; }
   takeoverPeer = tmp;
 
-  // 살아 있는 옛 창이 없으면(닫힌 창의 잔여 연결 등) 4초 뒤 안내 후 자동 재시도
-  takeoverTimer = setTimeout(() => finish(false), 4000);
+  // 전체 안전 제한 10초 (PeerJS 서버가 느릴 때도 끊임없이 기다리지 않게)
+  takeoverTimer = setTimeout(() => finish(false), 10000);
 
   tmp.on("error", () => finish(false));
   tmp.on("disconnected", () => { if (!finished && !yieldSent) finish(false); });
 
   tmp.on("open", () => {
     if (finished) return;
+    // 임시 피어가 열린 뒤 연결 시도는 4초 제한 (닫힌 창의 잔여 소켓에는 연결이 닿지 않는다)
+    if (takeoverTimer) clearTimeout(takeoverTimer);
+    takeoverTimer = setTimeout(() => finish(false), 4000);
     let conn;
     try { conn = tmp.connect(HOST_PEER_ID, { reliable: true }); }
     catch (e) { finish(false); return; }
@@ -1215,7 +1218,9 @@ function initPeer() {
 
   me.on("disconnected", () => {
     if (me !== peer || isYielded) return;
-    setConnectionStatus("연결 재시도 중...", "warn");
+    if (bannerMode !== "unavailable" && bannerMode !== "noresponse") {
+      setConnectionStatus("연결 재시도 중...", "warn");
+    }
     if (me && !me.destroyed) {
       try { me.reconnect(); } catch (e) {}
     }
