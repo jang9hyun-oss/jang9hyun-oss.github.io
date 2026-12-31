@@ -811,6 +811,7 @@ function applyHostSync(msg){
     }
   } else if(incomingEpoch && Number(state.hostEpoch) !== incomingEpoch){
     state.hostEpoch = incomingEpoch;
+    freshUrlUnlockStage = null; // URL QR로 들어온 직후의 1회성 보호는 첫 동기화를 마치면 끝난다
   }
 
   const hsStart = Number(hs.startTime);

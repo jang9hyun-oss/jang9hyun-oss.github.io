@@ -961,7 +961,7 @@ function renderDeviceList() {
   listEl.innerHTML = ids.map((id, i) => '<span class="qr-dev-chip"><span class="qr-dev-dot"></span>기기 ' + (i + 1) + '</span>').join("");
 }
 
-function statePayload() {
+function statePayload(reset) {
   const now = Date.now();
   return {
     v: 1,
@@ -969,7 +969,7 @@ function statePayload() {
     hostSessionId: hostSessionId,
     claimAt: myClaimAt,
     ts: now,
-    reset: false,
+    reset: !!reset,
     state: {
       epoch: state.epoch,
       startTime: state.startTime,
@@ -981,11 +981,14 @@ function statePayload() {
   };
 }
 
-/* 기준 호스트만 .../state 토픽에 상태를 publish한다 (retain: 새로 들어온 폰이 즉시 현재 상태를 받음) */
-function publishState() {
+/* 기준 호스트만 .../state 토픽에 상태를 publish한다 (retain: 새로 들어온 폰이 즉시 현재 상태를 받음)
+   reset=true는 '초기화했다'는 일회성 신호라 retain하지 않고 지금 듣고 있는 폰들에게만 보낸다.
+   (retained 메시지로 남으면 뒤늦게 들어온 폰이 reset을 다시 받게 되므로) */
+function publishState(reset) {
   if (role !== "master" || !mqttClient || !mqttConnected) return false;
   try {
-    mqttClient.publish(TOPIC_STATE, JSON.stringify(statePayload()), { qos: 0, retain: true });
+    const isReset = !!reset;
+    mqttClient.publish(TOPIC_STATE, JSON.stringify(statePayload(isReset)), { qos: 0, retain: !isReset });
     return true;
   } catch (e) { return false; }
 }
@@ -1413,8 +1416,10 @@ function resetHost() {
   if (role !== "master" && window.mqtt) {
     // 대기 중인 창에서 초기화를 누르면 이 창이 기준 호스트를 이어받아 새 세션을 연다.
     claimMaster(true);
+    publishState(true);
   } else {
-    publishState();
+    publishState(true);   // 지금 연결된 폰들: 초기화 신호(reset)를 즉시 받는다
+    publishState(false);  // 새로 들어올 폰들을 위해 초기화된 상태를 retained로 남긴다
   }
   renderHost();
 }
