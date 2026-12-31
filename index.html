@@ -344,6 +344,31 @@
   .clear-result-msg { font-size: 14px; font-weight: 900; }
   .clear-result.win .clear-result-msg { color: #0F6A3B; }
   .clear-result.over .clear-result-msg { color: #334155; }
+
+  /* ── 쿼터 순서 잠금 안내 모달 (기본 카메라 URL QR을 순서 없이 열었을 때) ── */
+  .seqlock {
+    position: fixed; inset: 0; z-index: 1100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+    background: rgba(7, 19, 12, 0.72);
+    animation: toFadeIn 0.2s ease-out;
+  }
+  .seqlock-card {
+    width: 100%; max-width: 340px; text-align: center;
+    background: #F8FBF9; border: 2.5px solid #E6B800; border-radius: 20px;
+    padding: 26px 20px 20px; box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+  }
+  .seqlock-msg {
+    white-space: pre-line; font-size: 18px; font-weight: 900; line-height: 1.65;
+    color: #102419; letter-spacing: -0.3px;
+  }
+  .seqlock-btn {
+    width: 100%; margin-top: 20px; border: none; border-radius: 14px;
+    padding: 15px 14px; font-size: 16px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(180deg, #1F8E53 0%, #135933 100%); color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(19,89,51,0.32);
+  }
+  .seqlock-btn:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
@@ -383,6 +408,7 @@
   </div>
 </div>
 <div id="timeover-root"></div>
+<div id="seq-lock-root"></div>
 
 <script src="jsQR.js"></script>
 <script>
@@ -452,10 +478,31 @@ function focusStageByQR(st){
   state.cur = st;
   unlockStage(st);
 }
+function stageSeqAllowed(st){ return st === 1 || maxUnlocked() >= st; }
+function showSeqLockNotice(st){
+  const host = document.getElementById("seq-lock-root");
+  if(!host) return;
+  host.innerHTML = `<div class="seqlock" role="dialog" aria-modal="true" aria-label="쿼터 순서 잠금 안내" data-stage="${st}">
+    <div class="seqlock-card">
+      <div class="seqlock-msg">🔒 아직 ${st - 1}쿼터를 풀지 않았어요!\n순서대로 ${maxUnlocked()}쿼터부터 먼저 풀어 주세요.</div>
+      <button type="button" class="seqlock-btn" onclick="dismissSeqLockNotice()">확인</button>
+    </div>
+  </div>`;
+}
+function dismissSeqLockNotice(){
+  const host = document.getElementById("seq-lock-root");
+  if(host) host.innerHTML = "";
+}
 function applyUrlUnlock(){
   if(!pendingUnlockStage) return;
   const st = pendingUnlockStage;
   pendingUnlockStage = null;
+  // URL QR도 순서 규칙을 지킨다: 1쿼터는 항상, 2~5쿼터는 이전 쿼터를 모두 풀었을 때(maxUnlocked() >= st)만 열린다.
+  if(!stageSeqAllowed(st)){
+    clearUnlockParam();
+    showSeqLockNotice(st);
+    return;
+  }
   focusStageByQR(st);
   freshUrlUnlockStage = st;
   clearUnlockParam();
@@ -800,14 +847,18 @@ function applyHostSync(msg){
   }
 
   if(doReset){
+    // 호스트 동기화로 초기화되더라도 잠금을 우회하지 못하게: URL QR이 순서 검사를 통과했을 때만 되살린다.
+    const urlUnlockAllowedBeforeReset = !!freshUrlUnlockStage && stageSeqAllowed(freshUrlUnlockStage);
     state = blankState(incomingEpoch || prevEpoch || null);
     if(msg && msg.reset){
       freshUrlUnlockStage = null;
-    } else if(freshUrlUnlockStage){
+    } else if(freshUrlUnlockStage && urlUnlockAllowedBeforeReset){
       // 이 페이지를 열자마자 URL QR로 들어온 경우: 이전 세션 캐시(옛 epoch) 때문에 초기화돼도 방금 찍은 쿼터는 유지한다.
       state.cur = freshUrlUnlockStage;
       state.qrUnlocked[freshUrlUnlockStage] = true;
       state.stageStart[freshUrlUnlockStage] = Date.now();
+    } else {
+      freshUrlUnlockStage = null;
     }
   } else if(incomingEpoch && Number(state.hostEpoch) !== incomingEpoch){
     state.hostEpoch = incomingEpoch;
